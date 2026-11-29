@@ -6,24 +6,24 @@
   :root,
   html.dark {
     color-scheme: dark;
-    --bg-canvas: #07080A;
-    --bg-canvas-glow: rgba(255, 99, 99, 0.09);
-    --bg-glass: rgba(18, 19, 23, 0.82);
-    --bg-inset: rgba(11, 12, 16, 0.88);
-    --border-glass: rgba(255, 255, 255, 0.08);
+    --bg-canvas: #09090B;
+    --bg-canvas-glow: rgba(244, 107, 82, 0.04);
+    --bg-glass: #0E0E10;
+    --bg-inset: rgba(255, 255, 255, 0.03);
+    --border-glass: rgba(255, 255, 255, 0.07);
     --card-shadow: none;
-    --text-primary: #F4F5F7;
+    --text-primary: #F3EFEA;
     --text-secondary: #9CA3AF;
-    --accent-primary: #FF6363;
-    --accent-primary-hover: #FF4D4D;
-    --accent-shadow: 0 0 24px rgba(255, 99, 99, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    --accent-shadow-hover: 0 0 34px rgba(255, 77, 77, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    --range-track: rgba(255, 255, 255, 0.16);
-    --range-thumb-border: #F4F5F7;
-    --range-thumb-shadow: 0 0 12px rgba(255, 99, 99, 0.45);
-    --spotlight-border: rgba(255, 99, 99, 0.45);
-    --spotlight-border-fade: rgba(139, 92, 246, 0.18);
-    --spotlight-fill: rgba(255, 99, 99, 0.07);
+    --accent-primary: #F46B52;
+    --accent-primary-hover: #FF7B63;
+    --accent-shadow: 0 0 20px -6px rgba(244, 107, 82, 0.35);
+    --accent-shadow-hover: 0 0 26px -4px rgba(244, 107, 82, 0.48);
+    --range-track: rgba(255, 255, 255, 0.14);
+    --range-thumb-border: #F3EFEA;
+    --range-thumb-shadow: 0 0 10px rgba(244, 107, 82, 0.45);
+    --spotlight-border: rgba(244, 107, 82, 0.4);
+    --spotlight-border-fade: rgba(244, 107, 82, 0.12);
+    --spotlight-fill: rgba(244, 107, 82, 0.05);
   }
 
   html:not(.dark) {
