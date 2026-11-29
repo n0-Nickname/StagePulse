@@ -1,17 +1,17 @@
 from collections.abc import Awaitable, Callable
 
 import pytest
-from app.filler_dictionary.schemas import (
-    MAX_FILLER_WORDS,
-    FillerDictionaryUpdate,
-    normalize_filler_words,
-)
 from httpx import AsyncClient
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.models import User
+from app.filler_dictionary.schemas import (
+    MAX_FILLER_WORDS,
+    FillerDictionaryUpdate,
+    normalize_filler_words,
+)
 
 
 @pytest.mark.parametrize(

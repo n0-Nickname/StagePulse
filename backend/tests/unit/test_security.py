@@ -5,7 +5,6 @@ from datetime import timedelta
 
 import jwt
 import pytest
-from app.core.logging import JsonFormatter, setup_logging
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import SecretStr, ValidationError
@@ -14,6 +13,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.core.config import Settings, settings
 from app.core.database import create_app_async_engine, get_db
+from app.core.logging import JsonFormatter, setup_logging
 from app.core.security import (
     create_access_token,
     decode_access_token,
