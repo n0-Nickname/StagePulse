@@ -229,17 +229,17 @@ export default function PracticePage() {
       {/* Rust/WASM Local Speech Engine Status & Progress Bar */}
       <div className="obsidian-glass rounded-xl px-3.5 py-2 space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 text-[#1F1E1C] dark:text-[#C4B5FD] font-medium">
-            <Cpu className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#8B5CF6]" />
+          <div className="flex items-center gap-2 text-[#1F1E1C] dark:text-[#F3EFEA] font-medium">
+            <Cpu className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#F46B52]/85" />
             <span>{t('practice.wasmEngineLabel')}</span>
             <span
               data-testid="wasm-mode-pill"
-              className="px-2 py-0.5 rounded-md bg-[#EDE9FE] dark:bg-[#8B5CF6]/15 border border-[#C4B5FD] dark:border-[#8B5CF6]/35 text-[10px] font-mono font-semibold text-[#5B21B6] dark:text-[#C4B5FD] tabular-nums"
+              className="px-2 py-0.5 rounded-md bg-[#EDE9FE] dark:bg-white/[0.03] border border-[#C4B5FD] dark:border-white/[0.08] text-[10px] font-mono font-semibold text-[#5B21B6] dark:text-zinc-400 tabular-nums"
             >
               {sessionStatus.wasmMode} · {sessionStatus.activeLang}
             </span>
           </div>
-          <span className="font-mono text-[11px] font-semibold dark:font-normal text-[#15803D] dark:text-[#10B981] tabular-nums">
+          <span className="font-mono text-[11px] font-semibold dark:font-normal text-[#15803D] dark:text-zinc-400 tabular-nums">
             {timer.isRunning ? t('practice.wasmActive') : t('practice.wasmReady')}
           </span>
         </div>
@@ -252,7 +252,7 @@ export default function PracticePage() {
           className="h-1.5 w-full rounded-full obsidian-inset overflow-hidden"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#6D28D9] via-[#C96A4B] to-[#15803D] dark:from-[#8B5CF6] dark:via-[#FF6363] dark:to-[#10B981] transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-[#6D28D9] via-[#C96A4B] to-[#15803D] dark:from-[#F46B52] dark:to-[#F46B52] transition-all duration-500"
             style={{ width: `${sessionStatus.modelProgress.percent}%` }}
           />
         </div>
@@ -323,11 +323,11 @@ export default function PracticePage() {
       <section className="obsidian-glass rounded-2xl p-3 sm:p-4 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Tag className="h-4 w-4 text-[#6D28D9] dark:text-[#8B5CF6]" />
-            <h2 className="text-sm font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
+            <Tag className="h-4 w-4 text-[#6D28D9] dark:text-[#F46B52]/85" />
+            <h2 className="text-sm font-semibold text-[#1F1E1C] dark:text-[#F3EFEA]">
               {t('practice.fillerDictTitle')}
             </h2>
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#FEF3C7] dark:bg-[#F59E0B]/15 border border-[#FCD34D] dark:border-[#F59E0B]/40 text-[#B45309] dark:text-[#FDE68A]">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#FEF3C7] dark:bg-[#F46B52]/10 border border-[#FCD34D] dark:border-[#F46B52]/30 text-[#B45309] dark:text-[#F46B52]">
               {t('nav.proBadge')}
             </span>
           </div>
@@ -342,7 +342,7 @@ export default function PracticePage() {
             className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl obsidian-inset p-3"
           >
             <div className="flex items-center gap-2.5 text-xs text-[#5C574F] dark:text-[#9CA3AF]">
-              <Lock className="h-4 w-4 shrink-0 text-[#B45309] dark:text-[#F59E0B]" />
+              <Lock className="h-4 w-4 shrink-0 text-[#B45309] dark:text-[#F46B52]" />
               <span>{t('practice.fillerDictLockedDesc')}</span>
             </div>
             <button
@@ -363,12 +363,12 @@ export default function PracticePage() {
                 value={fillerInput}
                 onChange={(e) => setFillerInput(e.target.value)}
                 placeholder={t('practice.fillerDictPlaceholder')}
-                className="flex-1 min-h-[44px] rounded-xl obsidian-inset px-3.5 py-2 text-sm text-[#1F1E1C] dark:text-[#F4F5F7] placeholder-[#5C574F] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#8B5CF6]"
+                className="flex-1 min-h-[44px] rounded-xl obsidian-inset px-3.5 py-2 text-sm text-[#1F1E1C] dark:text-[#F3EFEA] placeholder-[#5C574F] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#F46B52]"
               />
               <button
                 type="submit"
                 disabled={isSyncingDict}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#E8D6CE] dark:bg-[#8B5CF6]/20 border border-[#C96A4B]/45 dark:border-[#8B5CF6]/45 text-[#9A3412] dark:text-[#C4B5FD] hover:bg-[#DFC6BC] dark:hover:bg-[#8B5CF6]/30 disabled:opacity-50 transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#E8D6CE] dark:bg-[#F46B52]/15 border border-[#C96A4B]/45 dark:border-[#F46B52]/40 text-[#9A3412] dark:text-[#F46B52] hover:bg-[#DFC6BC] dark:hover:bg-[#F46B52]/25 disabled:opacity-50 transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {t('practice.fillerDictAdd')}

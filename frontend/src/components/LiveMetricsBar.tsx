@@ -115,7 +115,7 @@ function LiveMetricsBar({
           {rollingWpm > 0 && (
             <span
               data-testid="rolling-wpm-value"
-              className="ml-auto text-[11px] font-mono font-semibold dark:font-normal text-[#6D28D9] dark:text-[#C4B5FD] tabular-nums"
+              className="ml-auto text-[11px] font-mono font-semibold dark:font-normal text-[#6D28D9] dark:text-zinc-400 tabular-nums"
             >
               15s: {rollingWpm}
             </span>
@@ -126,7 +126,7 @@ function LiveMetricsBar({
       <div className="p-2.5 sm:p-3 flex flex-col justify-between gap-1.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-[#5C574F] dark:text-[#9CA3AF]">{t('metrics.words')}</span>
-          <span className="text-[11px] font-mono font-semibold dark:font-normal text-[#6D28D9] dark:text-[#8B5CF6]">
+          <span className="text-[11px] font-mono font-semibold dark:font-normal text-[#6D28D9] dark:text-zinc-400">
             {estimationMethod === 'speech_api' ? t('metrics.speechApi') : t('metrics.audioBurst')}
           </span>
         </div>
@@ -155,7 +155,7 @@ function LiveMetricsBar({
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-[#5C574F] dark:text-[#9CA3AF]">{t('metrics.fillers')}</span>
           {!isPro && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#FEF3C7] dark:bg-[#F59E0B]/15 border border-[#FCD34D] dark:border-[#F59E0B]/40 text-[#B45309] dark:text-[#FDE68A]">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#FEF3C7] dark:bg-[#F46B52]/10 border border-[#FCD34D] dark:border-[#F46B52]/30 text-[#B45309] dark:text-[#F46B52]">
               {t('nav.proBadge')}
             </span>
           )}
@@ -165,7 +165,7 @@ function LiveMetricsBar({
             <span
               data-testid="live-filler-count"
               className={`text-xl sm:text-2xl font-bold font-mono tabular-nums tracking-tight ${
-                fillerCount > 0 ? 'text-[#DC2626] dark:text-[#FF6363]' : 'text-[#15803D] dark:text-[#10B981]'
+                fillerCount > 0 ? 'text-[#DC2626] dark:text-[#F46B52]' : 'text-[#15803D] dark:text-[#F3EFEA]'
               }`}
             >
               {fillerCount}
@@ -173,11 +173,11 @@ function LiveMetricsBar({
           </div>
         ) : (
           <div data-testid="live-filler-locked" className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-[#B45309] dark:text-[#F59E0B] shrink-0" />
+            <Lock className="h-4 w-4 text-[#B45309] dark:text-[#F46B52] shrink-0" />
             <button
               type="button"
               onClick={onUnlockClick}
-              className="text-xs font-semibold text-[#B45309] dark:text-[#FDE68A] hover:text-[#92400E] dark:hover:text-white underline underline-offset-2 cursor-pointer text-left"
+              className="text-xs font-semibold text-[#B45309] dark:text-[#F46B52] hover:text-[#92400E] dark:hover:text-[#FF7B63] underline underline-offset-2 cursor-pointer text-left"
             >
               {t('practice.upgradePro')}
             </button>

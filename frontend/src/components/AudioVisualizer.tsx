@@ -120,8 +120,8 @@ function AudioVisualizer({
                 onClick={onToggleSimulatedMic}
                 className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                   isSimulatedMic
-                    ? 'bg-[#CE7355] hover:bg-[#BC6144] dark:bg-[#FF6363]/15 dark:hover:bg-[#FF6363]/20 border-[#B85D40]/40 dark:border-[#FF6363]/60 text-white dark:text-[#FF6363] font-semibold shadow-sm dark:shadow-none'
-                    : 'bg-[#FAF8F4] dark:bg-[#0B0C10]/88 border-[#C8C1B4] dark:border-white/[0.08] text-[#5C574F] dark:text-[#9CA3AF] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
+                    ? 'bg-[#CE7355] hover:bg-[#BC6144] dark:bg-[#F46B52]/15 dark:hover:bg-[#F46B52]/20 border-[#B85D40]/40 dark:border-[#F46B52]/50 text-white dark:text-[#F46B52] font-semibold shadow-sm dark:shadow-none'
+                    : 'bg-[#FAF8F4] dark:bg-white/[0.04] border-[#C8C1B4] dark:border-white/[0.1] text-[#5C574F] dark:text-zinc-300 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] dark:hover:border-[#F46B52]/40 hover:text-[#1F1E1C] dark:hover:text-[#F3EFEA]'
                 }`}
               >
                 {isSimulatedMic ? t('practice.simMicOn') : t('practice.simMicOff')}
@@ -133,8 +133,8 @@ function AudioVisualizer({
                   onClick={onToggleSimulatingSilence}
                   className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                     isSimulatingSilence
-                      ? 'bg-[#FEF3C7] dark:bg-[#F59E0B]/15 border-[#D97706] dark:border-[#F59E0B] text-[#B45309] dark:text-[#F59E0B] font-semibold'
-                      : 'bg-[#FAF8F4] dark:bg-[#0B0C10]/88 border-[#C8C1B4] dark:border-white/[0.08] text-[#5C574F] dark:text-[#9CA3AF] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
+                      ? 'bg-[#FEF3C7] dark:bg-[#F46B52]/15 border-[#D97706] dark:border-[#F46B52]/50 text-[#B45309] dark:text-[#F46B52] font-semibold'
+                      : 'bg-[#FAF8F4] dark:bg-white/[0.04] border-[#C8C1B4] dark:border-white/[0.1] text-[#5C574F] dark:text-zinc-300 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] dark:hover:border-[#F46B52]/40 hover:text-[#1F1E1C] dark:hover:text-[#F3EFEA]'
                   }`}
                 >
                   {isSimulatingSilence ? t('practice.simSilenceOn') : t('practice.simSilenceOff')}
@@ -191,7 +191,7 @@ function AudioVisualizer({
               step="0.005"
               value={noiseThreshold}
               onChange={(e) => onChangeThreshold?.(parseFloat(e.target.value))}
-              className="w-full min-h-[44px] touch-none accent-[#C96A4B] dark:accent-[#FF6363] cursor-pointer"
+              className="w-full min-h-[44px] touch-none accent-[#C96A4B] dark:accent-[#F46B52] cursor-pointer"
             />
           </div>
         </div>
@@ -204,7 +204,7 @@ function AudioVisualizer({
             ? 'bg-[#CFC9BC] dark:bg-white/[0.12]'
             : isSilentPause
             ? 'bg-[#D97706] dark:bg-[#F59E0B]/75'
-            : 'bg-gradient-to-t from-[#C96A4B] to-[#EA580C] dark:from-[#FF6363] dark:to-[#8B5CF6]';
+            : 'bg-gradient-to-t from-[#C96A4B] to-[#EA580C] dark:from-[#F46B52] dark:to-[#F3A683]';
           return (
             <div
               key={idx}

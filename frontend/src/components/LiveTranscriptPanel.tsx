@@ -52,7 +52,7 @@ const CommittedTranscriptBlock = memo(function CommittedTranscriptBlock({
         seg.isFiller ? (
           <mark
             key={idx}
-            className="bg-[#FF6363]/20 text-[#991B1B] dark:text-[#FCA5A5] px-1 rounded font-medium"
+            className="bg-[#FF6363]/20 dark:bg-[#F46B52]/18 border border-transparent dark:border-[#F46B52]/40 text-[#991B1B] dark:text-[#F3A683] px-1 rounded font-medium"
           >
             {seg.text}
           </mark>

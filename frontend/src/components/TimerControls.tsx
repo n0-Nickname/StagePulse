@@ -173,8 +173,8 @@ function TimerControls({
                 onClick={() => onSetTargetDuration(sec)}
                 className={`flex-1 sm:flex-none min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-mono font-medium border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                   active
-                    ? 'bg-[#CE7355] hover:bg-[#BC6144] dark:bg-[#FF6363]/15 dark:hover:bg-[#FF6363]/20 border-[#B85D40]/40 dark:border-[#FF6363]/60 text-white dark:text-[#FF6363] font-semibold shadow-sm dark:shadow-none'
-                    : 'bg-[#FAF8F4] dark:bg-[#0B0C10]/88 border-[#C8C1B4] dark:border-white/[0.08] text-[#5C574F] dark:text-[#9CA3AF] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
+                    ? 'bg-[#CE7355] hover:bg-[#BC6144] dark:bg-[#F46B52]/15 dark:hover:bg-[#F46B52]/20 border-[#B85D40]/40 dark:border-[#F46B52]/50 text-white dark:text-[#F46B52] font-semibold shadow-sm dark:shadow-none'
+                    : 'bg-[#FAF8F4] dark:bg-white/[0.04] border-[#C8C1B4] dark:border-white/[0.1] text-[#5C574F] dark:text-zinc-300 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] dark:hover:border-[#F46B52]/40 hover:text-[#1F1E1C] dark:hover:text-[#F3EFEA]'
                 }`}
               >
                 {t(`timer.presets.${mins}`)}
@@ -194,12 +194,12 @@ function TimerControls({
             onChange={(e) => setCustomMin(e.target.value)}
             placeholder={t('timer.customMinPlaceholder')}
             aria-label={t('timer.customMinPlaceholder')}
-            className="flex-1 min-w-[9.5rem] sm:flex-none sm:w-44 min-h-[44px] rounded-lg obsidian-inset px-3 py-1.5 text-xs font-mono text-[#1F1E1C] dark:text-[#F4F5F7] placeholder-[#5C574F] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#FF6363] disabled:opacity-50"
+            className="flex-1 min-w-[9.5rem] sm:flex-none sm:w-44 min-h-[44px] rounded-lg obsidian-inset px-3 py-1.5 text-xs font-mono text-[#1F1E1C] dark:text-[#F3EFEA] placeholder-[#5C574F] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#F46B52] disabled:opacity-50"
           />
           <button
             type="submit"
             disabled={isRunning || !customMin}
-            className="min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[#C8C1B4] dark:border-white/[0.08] bg-[#FAF8F4] dark:bg-[#0B0C10]/88 text-[#1F1E1C] dark:text-[#F4F5F7] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.08] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
+            className="min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[#C8C1B4] dark:border-white/[0.12] bg-[#FAF8F4] dark:bg-white/[0.06] text-[#1F1E1C] dark:text-zinc-200 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.09] dark:hover:border-[#F46B52]/40 disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
           >
             {t('timer.set')}
           </button>

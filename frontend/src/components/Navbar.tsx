@@ -29,7 +29,7 @@ export default function Navbar() {
           >
             <BrandLogo className="h-8 w-8 sm:h-9 sm:w-9" />
             <span className="text-base sm:text-lg font-semibold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7]">
-              Stage<span className="text-[#C96A4B] dark:text-[#FF6363]">Pulse</span>
+              Stage<span className="text-[#C96A4B] dark:text-[#F46B52]">Pulse</span>
             </span>
           </Link>
 
@@ -45,7 +45,7 @@ export default function Navbar() {
                   : 'text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
               }`}
             >
-              <Mic className="h-3.5 w-3.5 text-[#C96A4B] dark:text-[#FF6363]" />
+              <Mic className="h-3.5 w-3.5 text-[#C96A4B] dark:text-[#F46B52]" />
               {t('nav.practice')}
             </Link>
             <Link
@@ -56,7 +56,7 @@ export default function Navbar() {
                   : 'text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
               }`}
             >
-              <BarChart3 className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#8B5CF6]" />
+              <BarChart3 className="h-3.5 w-3.5 text-[#6D28D9] dark:text-zinc-400" />
               {t('nav.dashboard')}
             </Link>
           </nav>
@@ -67,7 +67,7 @@ export default function Navbar() {
           <LanguageSwitcher />
 
           {user.is_pro ? (
-            <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#DCFCE7] dark:bg-[#10B981]/15 border border-[#86EFAC] dark:border-[#10B981]/35 px-2.5 sm:px-3 py-1 text-xs font-semibold text-[#15803D] dark:text-[#10B981]">
+            <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#DCFCE7] dark:bg-[#F46B52]/10 border border-[#86EFAC] dark:border-[#F46B52]/30 px-2.5 sm:px-3 py-1 text-xs font-semibold text-[#15803D] dark:text-[#F46B52]">
               <Crown className="h-3.5 w-3.5" />
               {t('nav.proBadge')}
             </span>
@@ -102,7 +102,7 @@ export default function Navbar() {
       </div>
 
       {/* Mobile Nav */}
-      <div className="flex sm:hidden border-t border-[#CFC9BC] dark:border-white/[0.08] bg-[#EFECE6] dark:bg-[#07080A] px-3 py-2 gap-2">
+      <div className="flex sm:hidden border-t border-[#CFC9BC] dark:border-white/[0.08] bg-[#EFECE6] dark:bg-[#09090B] px-3 py-2 gap-2">
         <Link
           to="/practice"
           className={`flex-1 min-h-[44px] flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium cursor-pointer ${
@@ -111,7 +111,7 @@ export default function Navbar() {
               : 'text-[#5C574F] dark:text-[#9CA3AF]'
           }`}
         >
-          <Mic className="h-3.5 w-3.5 text-[#C96A4B] dark:text-[#FF6363]" />
+          <Mic className="h-3.5 w-3.5 text-[#C96A4B] dark:text-[#F46B52]" />
           {t('nav.practice')}
         </Link>
         <Link
@@ -122,7 +122,7 @@ export default function Navbar() {
               : 'text-[#5C574F] dark:text-[#9CA3AF]'
           }`}
         >
-          <BarChart3 className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#8B5CF6]" />
+          <BarChart3 className="h-3.5 w-3.5 text-[#6D28D9] dark:text-zinc-400" />
           {t('nav.dashboard')}
         </Link>
       </div>
