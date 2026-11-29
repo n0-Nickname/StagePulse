@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, type CSSProperties } from 'react';
 import { Lock, Sparkles, Calendar, ChevronDown, ChevronRight } from 'lucide-react';
-import { useTranslation } from '../context/LanguageContext.jsx';
+import { useTranslation } from '../context/LanguageContext';
+import type { AppLang, FillerBreakdown, PacingPoint, PresentationItem } from '../types/domain';
 
-function formatDuration(seconds) {
+function formatDuration(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined) return '0:00';
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function formatDate(iso, lang) {
+function formatDate(iso: string | null | undefined, lang: AppLang): string {
   if (!iso) return '';
   try {
     return new Date(iso).toLocaleDateString(lang === 'uk' ? 'uk-UA' : 'en-US', {
@@ -21,25 +22,26 @@ function formatDate(iso, lang) {
   }
 }
 
-function safeJsonParse(raw, fallback) {
+function safeJsonParse<T>(raw: string | T | null | undefined, fallback: T): T {
   if (!raw) return fallback;
   if (typeof raw !== 'string') return raw;
   try {
-    return JSON.parse(raw);
+    return JSON.parse(raw) as T;
   } catch {
     return fallback;
   }
 }
 
-function PacingCurveSvg({ timeline }) {
-  const points = Array.isArray(timeline) && timeline.length > 0
-    ? timeline
-    : [
-        { sec: 10, wpm: 122 },
-        { sec: 20, wpm: 138 },
-        { sec: 30, wpm: 145 },
-        { sec: 40, wpm: 132 },
-      ];
+function PacingCurveSvg({ timeline }: { timeline: PacingPoint[] }) {
+  const points: PacingPoint[] =
+    Array.isArray(timeline) && timeline.length > 0
+      ? timeline
+      : [
+          { sec: 10, wpm: 122 },
+          { sec: 20, wpm: 138 },
+          { sec: 30, wpm: 145 },
+          { sec: 40, wpm: 132 },
+        ];
 
   const width = 320;
   const height = 88;
@@ -48,11 +50,11 @@ function PacingCurveSvg({ timeline }) {
   const maxWpm = Math.max(180, ...points.map((p) => p.wpm || 0));
   const minWpm = 0;
 
-  const toX = (i) =>
+  const toX = (i: number) =>
     points.length === 1
       ? width / 2
       : padX + (i / (points.length - 1)) * (width - padX * 2);
-  const toY = (wpm) =>
+  const toY = (wpm: number) =>
     height - padY - ((wpm - minWpm) / (maxWpm - minWpm || 1)) * (height - padY * 2);
 
   const polyPoints = points
@@ -87,7 +89,7 @@ function PacingCurveSvg({ timeline }) {
       />
       {points.map((p, i) => (
         <circle
-          key={`${p.sec}-${i}`}
+          key={`${p.sec ?? p.t ?? i}-${i}`}
           cx={toX(i)}
           cy={toY(p.wpm || 0)}
           r="2.8"
@@ -100,53 +102,60 @@ function PacingCurveSvg({ timeline }) {
   );
 }
 
+export interface HistoryTableProps {
+  items?: PresentationItem[] | undefined;
+  isPro: boolean;
+  lockedHistoryCount?: number | undefined;
+  onUnlockClick?: (() => void) | undefined;
+}
+
 export default function HistoryTable({
   items = [],
   isPro,
   lockedHistoryCount = 0,
   onUnlockClick,
-}) {
+}: HistoryTableProps) {
   const { lang, t } = useTranslation();
-  const [expandedId, setExpandedId] = useState(null);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
 
-  const TIMING_BADGES = {
+  const TIMING_BADGES: Record<string, { label: string; cls: string }> = {
     on_time: {
       label: t('dashboard.onTime'),
-      cls: 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30',
+      cls: 'bg-[#DCFCE7] dark:bg-[#10B981]/15 text-[#15803D] dark:text-[#10B981] border-[#86EFAC] dark:border-[#10B981]/30',
     },
     under_time: {
       label: t('dashboard.onTime'),
-      cls: 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30',
+      cls: 'bg-[#FEF3C7] dark:bg-[#F59E0B]/15 text-[#B45309] dark:text-[#F59E0B] border-[#FCD34D] dark:border-[#F59E0B]/30',
     },
     overtime: {
       label: t('dashboard.overtime'),
-      cls: 'bg-[#FF6363]/15 text-[#FF6363] border-[#FF6363]/30',
+      cls: 'bg-[#FEE2E2] dark:bg-[#FF6363]/15 text-[#DC2626] dark:text-[#FF6363] border-[#FCA5A5] dark:border-[#FF6363]/30',
     },
   };
 
-  const PACING_BADGES = {
+  const PACING_BADGES: Record<string, { label: string; cls: string }> = {
     optimal: {
       label: t('dashboard.paceOptimal'),
-      cls: 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30',
+      cls: 'bg-[#DCFCE7] dark:bg-[#10B981]/15 text-[#15803D] dark:text-[#10B981] border-[#86EFAC] dark:border-[#10B981]/30',
     },
     too_slow: {
       label: t('dashboard.paceSlow'),
-      cls: 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30',
+      cls: 'bg-[#FEF3C7] dark:bg-[#F59E0B]/15 text-[#B45309] dark:text-[#F59E0B] border-[#FCD34D] dark:border-[#F59E0B]/30',
     },
     too_fast: {
       label: t('dashboard.paceFast'),
-      cls: 'bg-[#FF6363]/15 text-[#FF6363] border-[#FF6363]/30',
+      cls: 'bg-[#FEE2E2] dark:bg-[#FF6363]/15 text-[#DC2626] dark:text-[#FF6363] border-[#FCA5A5] dark:border-[#FF6363]/30',
     },
   };
 
   if (items.length === 0) {
     return (
-      <div className="obsidian-glass rounded-2xl p-10 text-center shadow-lg">
-        <Calendar className="mx-auto h-8 w-8 text-[#9CA3AF]/60" />
-        <h3 className="mt-3 text-xl font-semibold text-[#F4F5F7]">
+      <div className="obsidian-glass rounded-2xl p-10 text-center shadow-sm dark:shadow-lg">
+        <Calendar className="mx-auto h-8 w-8 text-[#57534E]/60 dark:text-[#9CA3AF]/60" />
+        <h3 className="mt-3 text-xl font-semibold text-[#191919] dark:text-[#F4F5F7]">
           {t('dashboard.historyTitle')}
         </h3>
-        <p className="mt-1 text-sm text-[#9CA3AF]">
+        <p className="mt-1 text-sm text-[#57534E] dark:text-[#9CA3AF]">
           {t('dashboard.emptyHistory')}
         </p>
       </div>
@@ -154,11 +163,11 @@ export default function HistoryTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl obsidian-glass shadow-lg">
+    <div className="overflow-hidden rounded-2xl obsidian-glass shadow-sm dark:shadow-lg">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-white/[0.08] bg-[#0B0C10]/70 text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+            <tr className="border-b border-[#DCD9CE] dark:border-white/[0.08] bg-[#F3F1EA] dark:bg-[#0B0C10]/70 text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
               <th className="px-5 py-3.5">{t('dashboard.colTitle')}</th>
               <th className="px-4 py-3.5">{t('dashboard.colDuration')}</th>
               <th className="px-4 py-3.5">{t('dashboard.colStatus')}</th>
@@ -167,14 +176,16 @@ export default function HistoryTable({
               <th className="px-5 py-3.5 text-right">{t('dashboard.colDate')}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.08]">
+          <tbody className="divide-y divide-[#DCD9CE] dark:divide-white/[0.08]">
             {items.map((item, idx) => {
-              const timing = TIMING_BADGES[item.timing_status] || TIMING_BADGES.on_time;
-              const pacing = PACING_BADGES[item.pacing_status];
-              const locked = !isPro || item.is_analytics_locked;
+              const timing =
+                (item.timing_status ? TIMING_BADGES[item.timing_status] : undefined) ??
+                TIMING_BADGES['on_time']!;
+              const pacing = item.pacing_status ? PACING_BADGES[item.pacing_status] : undefined;
+              const locked = !isPro || Boolean(item.is_analytics_locked);
               const isExpanded = expandedId === item.id;
-              const timeline = safeJsonParse(item.pacing_timeline_json, []);
-              const fillersObj = safeJsonParse(item.top_fillers_json, {});
+              const timeline = safeJsonParse<PacingPoint[]>(item.pacing_timeline_json, []);
+              const fillersObj = safeJsonParse<FillerBreakdown>(item.top_fillers_json, {});
               const fillerEntries = Object.entries(fillersObj || {}).sort(
                 (a, b) => b[1] - a[1]
               );
@@ -184,28 +195,28 @@ export default function HistoryTable({
               return (
                 <React.Fragment key={item.id}>
                   <tr
-                    style={{ '--stagger-index': idx + 3 }}
+                    style={{ '--stagger-index': idx + 3 } as CSSProperties}
                     onClick={() => setExpandedId(isExpanded ? null : item.id)}
-                    className="stagger-item cursor-pointer transition-colors hover:bg-white/[0.04]"
+                    className="stagger-item cursor-pointer transition-colors hover:bg-[#F3F1EA]/60 dark:hover:bg-white/[0.04]"
                   >
-                    <td className="px-5 py-4 font-medium text-[#F4F5F7]">
+                    <td className="px-5 py-4 font-medium text-[#191919] dark:text-[#F4F5F7]">
                       <div className="flex items-center gap-2">
                         {isExpanded ? (
-                          <ChevronDown className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                          <ChevronDown className="h-4 w-4 shrink-0 text-[#57534E] dark:text-[#9CA3AF]" />
                         ) : (
-                          <ChevronRight className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                          <ChevronRight className="h-4 w-4 shrink-0 text-[#57534E] dark:text-[#9CA3AF]" />
                         )}
                         <span>{item.title}</span>
                         {scoreVal !== null && (
-                          <span className="ml-1 inline-flex items-center rounded-md border border-white/[0.08] bg-[#0B0C10] px-1.5 py-0.5 text-[11px] font-mono font-semibold text-[#F4F5F7]">
+                          <span className="ml-1 inline-flex items-center rounded-md border border-[#DCD9CE] dark:border-white/[0.08] bg-[#F3F1EA] dark:bg-[#0B0C10] px-1.5 py-0.5 text-[11px] font-mono font-semibold text-[#191919] dark:text-[#F4F5F7]">
                             {scoreVal}/100
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-4 font-mono text-xs text-[#9CA3AF]">
+                    <td className="px-4 py-4 font-mono text-xs text-[#57534E] dark:text-[#9CA3AF]">
                       {formatDuration(item.actual_duration_sec)}{' '}
-                      <span className="text-[#6B7280]">
+                      <span className="text-[#57534E]/75 dark:text-[#6B7280]">
                         / {formatDuration(item.target_duration_sec)}
                       </span>
                     </td>
@@ -224,14 +235,14 @@ export default function HistoryTable({
                             e.stopPropagation();
                             onUnlockClick?.();
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#9CA3AF] hover:text-[#FF6363] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#57534E] dark:text-[#9CA3AF] hover:text-[#D97757] dark:hover:text-[#FF6363] cursor-pointer"
                         >
                           <span className="font-mono blur-[4px] select-none">142</span>
-                          <Lock className="h-3 w-3 text-[#FF6363]" />
+                          <Lock className="h-3 w-3 text-[#D97757] dark:text-[#FF6363]" />
                         </button>
                       ) : (
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-semibold text-[#F4F5F7]">
+                          <span className="font-mono font-semibold text-[#191919] dark:text-[#F4F5F7]">
                             {item.wpm !== null && item.wpm !== undefined
                               ? Math.round(item.wpm)
                               : '—'}
@@ -254,67 +265,69 @@ export default function HistoryTable({
                             e.stopPropagation();
                             onUnlockClick?.();
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#9CA3AF] hover:text-[#FF6363] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#57534E] dark:text-[#9CA3AF] hover:text-[#D97757] dark:hover:text-[#FF6363] cursor-pointer"
                         >
                           <span className="font-mono blur-[4px] select-none">2 (4.1s)</span>
-                          <Lock className="h-3 w-3 text-[#FF6363]" />
+                          <Lock className="h-3 w-3 text-[#D97757] dark:text-[#FF6363]" />
                         </button>
                       ) : (
-                        <span className="font-mono text-[#F4F5F7]">
+                        <span className="font-mono text-[#191919] dark:text-[#F4F5F7]">
                           {item.pause_count ?? 0}{' '}
-                          <span className="text-xs text-[#9CA3AF]">
+                          <span className="text-xs text-[#57534E] dark:text-[#9CA3AF]">
                             ({Number(item.total_pause_sec ?? 0).toFixed(1)}{t('common.sec')})
                           </span>
                         </span>
                       )}
                     </td>
-                    <td className="px-5 py-4 text-right font-mono text-xs text-[#9CA3AF]">
+                    <td className="px-5 py-4 text-right font-mono text-xs text-[#57534E] dark:text-[#9CA3AF]">
                       {formatDate(item.created_at, lang)}
                     </td>
                   </tr>
 
                   {isExpanded && (
-                    <tr className="bg-[#0B0C10]/65">
+                    <tr className="bg-[#F3F1EA]/70 dark:bg-[#0B0C10]/65">
                       <td colSpan={6} className="px-5 py-4">
                         <div className="space-y-4">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#121317]/90 p-3.5">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#DCD9CE] dark:border-white/[0.08] bg-[#FFFFFF] dark:bg-[#121317]/90 p-3.5">
                             <div className="space-y-1">
-                              <div className="text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
+                              <div className="text-xs font-semibold uppercase tracking-wider text-[#B45309] dark:text-[#F59E0B]">
                                 {t('dashboard.verdictTitle')}
                               </div>
-                              <p className="text-sm text-[#F4F5F7]">
+                              <p className="text-sm text-[#191919] dark:text-[#F4F5F7]">
                                 {item.verdict || t('dashboard.noVerdict')}
                               </p>
                             </div>
-                            <div className="shrink-0 text-right">
-                              <div className="text-xs uppercase tracking-wider text-[#9CA3AF]">
-                                {t('dashboard.scoreTitle')}
+                            {scoreVal !== null && (
+                              <div className="shrink-0 text-right">
+                                <div className="text-xs uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
+                                  {t('dashboard.scoreTitle')}
+                                </div>
+                                <div className="font-mono text-2xl font-bold text-[#D97757] dark:text-[#FF6363]">
+                                  {scoreVal}
+                                  <span className="text-xs font-normal text-[#57534E] dark:text-[#9CA3AF]">/100</span>
+                                </div>
                               </div>
-                              <div className="font-mono text-2xl font-bold text-[#FF6363]">
-                                {scoreVal !== null ? `${scoreVal}` : '—'}
-                                <span className="text-xs font-normal text-[#9CA3AF]">/100</span>
-                              </div>
-                            </div>
+                            )}
                           </div>
 
-                          <div className="relative rounded-xl border border-white/[0.08] bg-[#121317]/75 p-3.5">
+                          <div className="relative rounded-xl border border-[#DCD9CE] dark:border-white/[0.08] bg-[#FFFFFF] dark:bg-[#121317]/75 p-3.5">
                             <div
                               className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${
                                 locked ? 'blur-[5px] select-none pointer-events-none' : ''
                               }`}
                             >
                               <div>
-                                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
                                   {t('dashboard.pacingCurveTitle')}
                                 </div>
                                 <PacingCurveSvg timeline={locked ? [] : timeline} />
                               </div>
 
                               <div>
-                                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
                                   {t('dashboard.fillersTitle')}
                                   {!locked && item.filler_count !== null && item.filler_count !== undefined && (
-                                    <span className="ml-2 font-mono text-[#F4F5F7]">({item.filler_count})</span>
+                                    <span className="ml-2 font-mono text-[#191919] dark:text-[#F4F5F7]">({item.filler_count})</span>
                                   )}
                                 </div>
                                 {fillerEntries.length > 0 ? (
@@ -322,15 +335,15 @@ export default function HistoryTable({
                                     {fillerEntries.map(([word, count]) => (
                                       <span
                                         key={word}
-                                        className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6363]/40 bg-[#FF6363]/15 px-2.5 py-1 text-xs font-medium text-[#F4F5F7]"
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-[#D97757]/40 dark:border-[#FF6363]/40 bg-[#FBECE7] dark:bg-[#FF6363]/15 px-2.5 py-1 text-xs font-medium text-[#191919] dark:text-[#F4F5F7]"
                                       >
                                         <span>{word}</span>
-                                        <span className="font-mono text-[#FF6363]">×{count}</span>
+                                        <span className="font-mono text-[#D97757] dark:text-[#FF6363]">×{count}</span>
                                       </span>
                                     ))}
                                   </div>
                                 ) : (
-                                  <p className="text-xs text-[#10B981]">
+                                  <p className="text-xs text-[#15803D] dark:text-[#10B981]">
                                     {t('dashboard.noFillers')}
                                   </p>
                                 )}
@@ -338,7 +351,7 @@ export default function HistoryTable({
                             </div>
 
                             {locked && (
-                              <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-[#07080A]/55 backdrop-blur-[2px]">
+                              <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-[#FAF9F5]/65 dark:bg-[#07080A]/55 backdrop-blur-[2px]">
                                 <button
                                   type="button"
                                   onClick={onUnlockClick}
@@ -362,11 +375,11 @@ export default function HistoryTable({
       </div>
 
       {!isPro && lockedHistoryCount > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/[0.08] bg-[#0B0C10]/70 px-5 py-4">
-          <div className="flex items-center gap-2.5 text-sm text-[#9CA3AF]">
-            <Lock className="h-4 w-4 text-[#FF6363] shrink-0" />
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#DCD9CE] dark:border-white/[0.08] bg-[#F3F1EA] dark:bg-[#0B0C10]/70 px-5 py-4">
+          <div className="flex items-center gap-2.5 text-sm text-[#57534E] dark:text-[#9CA3AF]">
+            <Lock className="h-4 w-4 text-[#D97757] dark:text-[#FF6363] shrink-0" />
             <span>
-              <strong className="font-mono font-semibold text-[#F4F5F7]">
+              <strong className="font-mono font-semibold text-[#191919] dark:text-[#F4F5F7]">
                 +{lockedHistoryCount}
               </strong>{' '}
               {t('slots.subtitle')}

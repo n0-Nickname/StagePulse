@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { useTranslation } from '../context/LanguageContext.jsx';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function Footer() {
   const { lang } = useTranslation();

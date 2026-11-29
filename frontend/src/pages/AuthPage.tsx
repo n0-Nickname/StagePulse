@@ -1,20 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Mic, AlertCircle, ArrowLeft } from 'lucide-react';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useTranslation } from '../context/LanguageContext.jsx';
-import { formatApiError } from '../api/client.js';
-import LanguageSwitcher from '../components/LanguageSwitcher.jsx';
-import ThemeToggle from '../components/ThemeToggle.jsx';
+import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../context/LanguageContext';
+import { formatApiError } from '../api/client';
+import LanguageSwitcher from '../components/LanguageSwitcher';
+import ThemeToggle from '../components/ThemeToggle';
+
+type AuthMode = 'login' | 'register';
 
 export default function AuthPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialMode = searchParams.get('mode') === 'register' ? 'register' : 'login';
+  const initialMode: AuthMode = searchParams.get('mode') === 'register' ? 'register' : 'login';
 
-  const [mode, setMode] = useState(initialMode);
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errorObj, setErrorObj] = useState(null);
+  const [errorObj, setErrorObj] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const { login, register } = useAuth();
@@ -29,13 +31,13 @@ export default function AuthPage() {
     }
   }, [searchParams]);
 
-  const switchMode = (nextMode) => {
+  const switchMode = (nextMode: AuthMode) => {
     setMode(nextMode);
     setErrorObj(null);
     setSearchParams({ mode: nextMode }, { replace: true });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorObj(null);
     setSubmitting(true);
@@ -184,9 +186,9 @@ export default function AuthPage() {
                 <div
                   role="alert"
                   aria-live="polite"
-                  className="flex items-start gap-2.5 rounded-xl bg-[#FF6363]/12 border border-[#FF6363]/60 px-3.5 py-2.5 text-xs font-medium text-[#FCA5A5]"
+                  className="flex items-start gap-2.5 rounded-xl bg-[#FEE2E2] dark:bg-[#FF6363]/12 border border-[#FCA5A5] dark:border-[#FF6363]/60 px-3.5 py-2.5 text-xs font-medium text-[#991B1B] dark:text-[#FCA5A5]"
                 >
-                  <AlertCircle className="h-4 w-4 shrink-0 text-[#FF6363] mt-0.5" />
+                  <AlertCircle className="h-4 w-4 shrink-0 text-[#DC2626] dark:text-[#FF6363] mt-0.5" />
                   <span>{inlineError}</span>
                 </div>
               )}

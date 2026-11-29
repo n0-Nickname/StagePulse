@@ -1,7 +1,11 @@
 import React from 'react';
-import { useTranslation } from '../context/LanguageContext.jsx';
+import { useTranslation } from '../context/LanguageContext';
 
-export default function LanguageSwitcher({ className = '' }) {
+export interface LanguageSwitcherProps {
+  className?: string | undefined;
+}
+
+export default function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
   const { lang, setLang } = useTranslation();
 
   return (

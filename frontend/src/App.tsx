@@ -1,15 +1,15 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, type ReactNode } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext.jsx';
-import { LanguageProvider } from './context/LanguageContext.jsx';
-import { ThemeProvider } from './context/ThemeContext.jsx';
-import Navbar from './components/Navbar.jsx';
-import LandingPage from './pages/LandingPage.jsx';
-import PracticePage from './pages/PracticePage.jsx';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { LanguageProvider } from './context/LanguageContext';
+import { ThemeProvider } from './context/ThemeContext';
+import Navbar from './components/Navbar';
+import LandingPage from './pages/LandingPage';
+import PracticePage from './pages/PracticePage';
 
-const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
-const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
-const SlotMachineModal = lazy(() => import('./components/SlotMachineModal.jsx'));
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const SlotMachineModal = lazy(() => import('./components/SlotMachineModal'));
 
 function PageSpinner() {
   return (
@@ -19,7 +19,7 @@ function PageSpinner() {
   );
 }
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -30,7 +30,7 @@ function ProtectedRoute({ children }) {
     return <Navigate to="/auth?mode=login" replace />;
   }
 
-  return children;
+  return <>{children}</>;
 }
 
 function AppShell() {

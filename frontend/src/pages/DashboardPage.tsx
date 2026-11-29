@@ -1,16 +1,17 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, Mic, RefreshCw } from 'lucide-react';
-import { presentationsApi, formatApiError } from '../api/client.js';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useTranslation } from '../context/LanguageContext.jsx';
-import StatsOverview from '../components/StatsOverview.jsx';
-import HistoryTable from '../components/HistoryTable.jsx';
+import { presentationsApi, formatApiError } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../context/LanguageContext';
+import StatsOverview from '../components/StatsOverview';
+import HistoryTable from '../components/HistoryTable';
+import type { DashboardResponse } from '../types/domain';
 
 export default function DashboardPage() {
   const { user, openSlotModal } = useAuth();
   const { t } = useTranslation();
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<DashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -28,7 +29,7 @@ export default function DashboardPage() {
   }, [t]);
 
   useEffect(() => {
-    fetchPresentations();
+    void fetchPresentations();
   }, [fetchPresentations, user?.is_pro]);
 
   const isPro = Boolean(data?.is_pro ?? user?.is_pro);

@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Mic, BarChart3, Crown, Sparkles, LogOut } from 'lucide-react';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useTranslation } from '../context/LanguageContext.jsx';
-import LanguageSwitcher from './LanguageSwitcher.jsx';
-import ThemeToggle from './ThemeToggle.jsx';
+import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../context/LanguageContext';
+import LanguageSwitcher from './LanguageSwitcher';
+import ThemeToggle from './ThemeToggle';
 
 export default function Navbar() {
   const { user, logout, openSlotModal } = useAuth();

@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Mic,
@@ -10,13 +10,19 @@ import {
   ShieldCheck,
   BarChart3,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useTranslation } from '../context/LanguageContext.jsx';
-import LanguageSwitcher from '../components/LanguageSwitcher.jsx';
-import ThemeToggle from '../components/ThemeToggle.jsx';
+import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../context/LanguageContext';
+import LanguageSwitcher from '../components/LanguageSwitcher';
+import ThemeToggle from '../components/ThemeToggle';
 
-function BentoCard({ children, className = '', index = 0 }) {
-  const handleMouseMove = useCallback((e) => {
+interface BentoCardProps {
+  children: ReactNode;
+  className?: string | undefined;
+  index?: number | undefined;
+}
+
+function BentoCard({ children, className = '', index = 0 }: BentoCardProps) {
+  const handleMouseMove = useCallback((e: MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -27,7 +33,7 @@ function BentoCard({ children, className = '', index = 0 }) {
   return (
     <article
       onMouseMove={handleMouseMove}
-      style={{ '--stagger-index': index }}
+      style={{ '--stagger-index': index } as CSSProperties}
       className={`bento-card stagger-item rounded-2xl p-6 sm:p-7 ${className}`}
     >
       {children}

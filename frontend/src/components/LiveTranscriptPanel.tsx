@@ -1,20 +1,38 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type UIEvent,
+} from 'react';
 import { Copy, Check, Download, ArrowDown } from 'lucide-react';
-import { useTranslation } from '../context/LanguageContext.jsx';
+import { useTranslation } from '../context/LanguageContext';
 import {
   speechStore,
   useTranscriptCommitted,
   useTranscriptTail,
   useFillerMetrics,
   segmentTextByFillers,
-} from '../stores/speechStore.js';
+  type CommittedBlock,
+  type SpeechStore,
+} from '../stores/speechStore';
+
+interface CommittedTranscriptBlockProps {
+  block: CommittedBlock;
+  isPro: boolean;
+  userFillerWords: readonly string[];
+  deferOffscreen: boolean;
+}
 
 const CommittedTranscriptBlock = memo(function CommittedTranscriptBlock({
   block,
   isPro,
   userFillerWords,
   deferOffscreen,
-}) {
+}: CommittedTranscriptBlockProps) {
   const segments = useMemo(
     () => segmentTextByFillers(block.text, userFillerWords, isPro),
     [block.text, userFillerWords, isPro]
@@ -34,7 +52,7 @@ const CommittedTranscriptBlock = memo(function CommittedTranscriptBlock({
         seg.isFiller ? (
           <mark
             key={idx}
-            className="bg-[#FF6363]/20 text-[#FCA5A5] px-1 rounded font-medium"
+            className="bg-[#FF6363]/20 text-[#991B1B] dark:text-[#FCA5A5] px-1 rounded font-medium"
           >
             {seg.text}
           </mark>
@@ -46,11 +64,17 @@ const CommittedTranscriptBlock = memo(function CommittedTranscriptBlock({
   );
 });
 
+interface LiveTranscriptTailProps {
+  store: SpeechStore;
+  partialOverride?: string | undefined;
+  onTailChange?: ((text: string) => void) | undefined;
+}
+
 const LiveTranscriptTail = memo(function LiveTranscriptTail({
   store,
   partialOverride,
   onTailChange,
-}) {
+}: LiveTranscriptTailProps) {
   const { partialText } = useTranscriptTail(store);
   const text = partialOverride !== undefined ? partialOverride : partialText;
 
@@ -62,12 +86,20 @@ const LiveTranscriptTail = memo(function LiveTranscriptTail({
   return (
     <span
       data-testid="live-transcript-tail"
-      className="text-[#C4B5FD]/90 italic"
+      className="text-[#6D28D9] dark:text-[#C4B5FD]/90 italic"
     >
       {text}
     </span>
   );
 });
+
+export interface LiveTranscriptPanelProps {
+  title: string;
+  transcript?: string | undefined;
+  isPro?: boolean | undefined;
+  userFillerWords?: readonly string[] | undefined;
+  store?: SpeechStore | undefined;
+}
 
 function LiveTranscriptPanel({
   title,
@@ -75,14 +107,14 @@ function LiveTranscriptPanel({
   isPro: isProProp,
   userFillerWords: userFillerWordsProp,
   store = speechStore,
-}) {
+}: LiveTranscriptPanelProps) {
   const { t } = useTranslation();
   const { committedBlocks, committedText } = useTranscriptCommitted(store);
   const fillerMetrics = useFillerMetrics(store);
   const isPro = isProProp !== undefined ? isProProp : fillerMetrics.isPro;
   const userFillerWords =
     userFillerWordsProp !== undefined ? userFillerWordsProp : fillerMetrics.userFillerWords;
-  const scrollContainerRef = useRef(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const isUserScrolledUpRef = useRef(false);
   const [showJumpBtn, setShowJumpBtn] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -97,6 +129,7 @@ function LiveTranscriptPanel({
 
   const scrollToBottom = useCallback(() => {
     const el = scrollContainerRef.current;
+    if (!el) return;
     el.scrollTop = el.scrollHeight;
     isUserScrolledUpRef.current = false;
     setShowJumpBtn(false);
@@ -117,7 +150,7 @@ function LiveTranscriptPanel({
 
   if (!hasContent) return null;
 
-  const handleScroll = (e) => {
+  const handleScroll = (e: UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
     const scrolledUp = distanceFromBottom > 24;

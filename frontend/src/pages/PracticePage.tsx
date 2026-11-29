@@ -1,38 +1,42 @@
-import React, { lazy, Suspense, useState, useEffect, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Cpu, AlertCircle, Lock, Plus, Sparkles, Tag, X } from 'lucide-react';
-import { useTimer } from '../hooks/useTimer.js';
-import { useSpeechAnalytics } from '../hooks/useSpeechAnalytics.js';
-import { useTranslation } from '../context/LanguageContext.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useTimer } from '../hooks/useTimer';
+import { useSpeechAnalytics } from '../hooks/useSpeechAnalytics';
+import { useTranslation } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import {
   presentationsApi,
   getFillerDictionary,
   updateFillerDictionary,
   formatApiError,
-} from '../api/client.js';
-import { calculatePresentationScore, generateProfessorVerdict } from '../utils/roastGenerator.js';
+} from '../api/client';
+import { calculatePresentationScore, generateProfessorVerdict } from '../utils/roastGenerator';
 import {
   speechStore,
   useSessionStatus,
   normalizeFillerWords,
-} from '../stores/speechStore.js';
-import TimerControls from '../components/TimerControls.jsx';
-import AudioVisualizer from '../components/AudioVisualizer.jsx';
-import LiveMetricsBar from '../components/LiveMetricsBar.jsx';
-import LiveTranscriptPanel from '../components/LiveTranscriptPanel.jsx';
+} from '../stores/speechStore';
+import TimerControls from '../components/TimerControls';
+import AudioVisualizer from '../components/AudioVisualizer';
+import LiveMetricsBar from '../components/LiveMetricsBar';
+import LiveTranscriptPanel from '../components/LiveTranscriptPanel';
+import type { SessionSummaryData } from '../components/SessionSummaryModal';
+import type { SpeechLang, TimingStatus } from '../types/domain';
 
-const SessionSummaryModal = lazy(() => import('../components/SessionSummaryModal.jsx'));
+const SessionSummaryModal = lazy(() => import('../components/SessionSummaryModal'));
 
 export default function PracticePage() {
   const navigate = useNavigate();
   const { lang, t } = useTranslation();
   const { user, openSlotModal } = useAuth();
   const isPro = Boolean(user?.is_pro);
-  const [speechLang, setSpeechLang] = useState(() => (lang === 'uk' ? 'uk-UA' : 'en-US'));
-  const [userFillerWords, setUserFillerWords] = useState([]);
+  const [speechLang, setSpeechLang] = useState<SpeechLang>(() =>
+    lang === 'uk' ? 'uk-UA' : 'en-US'
+  );
+  const [userFillerWords, setUserFillerWords] = useState<readonly string[]>([]);
   const [fillerInput, setFillerInput] = useState('');
-  const [dictError, setDictError] = useState(null);
+  const [dictError, setDictError] = useState<string | null>(null);
   const [isSyncingDict, setIsSyncingDict] = useState(false);
 
   useEffect(() => {
@@ -53,7 +57,7 @@ export default function PracticePage() {
         setUserFillerWords(normalizeFillerWords(rawWords));
         setDictError(null);
       })
-      .catch((err) => {
+      .catch((err: unknown) => {
         if (cancelled) return;
         setDictError(formatApiError(err, t));
       });
@@ -78,9 +82,9 @@ export default function PracticePage() {
   const sessionStatus = useSessionStatus(speechStore);
 
   const [summaryOpen, setSummaryOpen] = useState(false);
-  const [summaryData, setSummaryData] = useState(null);
+  const [summaryData, setSummaryData] = useState<SessionSummaryData | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [saveError, setSaveError] = useState(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const handleFinishSession = useCallback(() => {
     if (timer.isRunning) {
@@ -88,7 +92,7 @@ export default function PracticePage() {
     }
     const actualDurationSec = timer.getElapsedSec();
     const snap = speechStore.getState();
-    const timingStatus =
+    const timingStatus: TimingStatus =
       actualDurationSec > timer.targetDurationSec ? 'overtime' : 'on_time';
     const score = calculatePresentationScore({
       targetDurationSec: timer.targetDurationSec,
@@ -139,12 +143,12 @@ export default function PracticePage() {
   }, []);
 
   const syncFillerWords = useCallback(
-    async (nextWords, prevWords) => {
+    async (nextWords: readonly string[], prevWords: readonly string[]) => {
       setUserFillerWords(nextWords);
       setDictError(null);
       setIsSyncingDict(true);
       try {
-        await updateFillerDictionary(nextWords);
+        await updateFillerDictionary([...nextWords]);
       } catch (err) {
         setUserFillerWords(prevWords);
         setDictError(formatApiError(err, t));
@@ -156,7 +160,7 @@ export default function PracticePage() {
   );
 
   const handleAddFillerWord = useCallback(
-    async (e) => {
+    async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       const [normalized] = normalizeFillerWords([fillerInput]);
       setFillerInput('');
@@ -169,7 +173,7 @@ export default function PracticePage() {
   );
 
   const handleRemoveFillerWord = useCallback(
-    async (wordToRemove) => {
+    async (wordToRemove: string) => {
       const nextWords = userFillerWords.filter((w) => w !== wordToRemove);
       await syncFillerWords(nextWords, userFillerWords);
     },
@@ -177,7 +181,8 @@ export default function PracticePage() {
   );
 
   const handleSaveSession = useCallback(
-    async ({ title }) => {
+    async ({ title }: { title: string; notes: string | null }) => {
+      if (!summaryData) return;
       setIsSaving(true);
       setSaveError(null);
       try {
@@ -392,7 +397,7 @@ export default function PracticePage() {
                     <span>{word}</span>
                     <button
                       type="button"
-                      onClick={() => handleRemoveFillerWord(word)}
+                      onClick={() => void handleRemoveFillerWord(word)}
                       disabled={isSyncingDict}
                       aria-label={`${t('practice.fillerDictRemove')} ${word}`}
                       className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#57534E] dark:text-[#9CA3AF] hover:text-[#DC2626] dark:hover:text-[#FF6363] disabled:opacity-50 transition-colors cursor-pointer"

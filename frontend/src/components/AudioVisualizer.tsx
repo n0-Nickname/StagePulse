@@ -1,6 +1,25 @@
-import React, { memo, useEffect, useRef } from 'react';
-import { useTranslation } from '../context/LanguageContext.jsx';
-import { usePauseMetrics, speechStore } from '../stores/speechStore.js';
+import React, { memo, useEffect, useRef, type RefObject } from 'react';
+import { useTranslation } from '../context/LanguageContext';
+import { usePauseMetrics, speechStore, type SpeechStore } from '../stores/speechStore';
+import type { SpeechLang } from '../types/domain';
+
+export interface AudioVisualizerProps {
+  frequencyBars?: readonly number[] | undefined;
+  rmsLevel?: number | undefined;
+  rmsRef?: RefObject<number> | null | undefined;
+  barsRef?: RefObject<number[]> | null | undefined;
+  isSilentPause?: boolean | undefined;
+  isRunning?: boolean | undefined;
+  noiseThreshold?: number | undefined;
+  onChangeThreshold?: ((nextThreshold: number) => void) | undefined;
+  speechLang?: SpeechLang | undefined;
+  onChangeSpeechLang?: ((nextLang: SpeechLang) => void) | undefined;
+  isSimulatedMic?: boolean | undefined;
+  onToggleSimulatedMic?: (() => void) | undefined;
+  isSimulatingSilence?: boolean | undefined;
+  onToggleSimulatingSilence?: (() => void) | undefined;
+  store?: SpeechStore | undefined;
+}
 
 function AudioVisualizer({
   frequencyBars = [],
@@ -18,29 +37,28 @@ function AudioVisualizer({
   isSimulatingSilence = false,
   onToggleSimulatingSilence,
   store = speechStore,
-}) {
+}: AudioVisualizerProps) {
   const { t } = useTranslation();
   const pauseMetrics = usePauseMetrics(store);
   const isSilentPause =
     isSilentPauseProp !== undefined ? isSilentPauseProp : pauseMetrics.isPausedLive;
 
-  const barElsRef = useRef([]);
-  const rmsTextRef = useRef(null);
+  const barElsRef = useRef<Array<HTMLDivElement | null>>([]);
+  const rmsTextRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
-    if (!barsRef && !rmsRef) {
+    if (!isRunning || (!barsRef && !rmsRef)) {
       if (rmsTextRef.current) {
-        rmsTextRef.current.textContent = `RMS ${Number(rmsLevel || 0).toFixed(3)}`;
+        rmsTextRef.current.textContent = `RMS ${rmsLevel.toFixed(3)}`;
       }
-      return undefined;
-    }
-
-    if (!isRunning) {
-      for (const el of barElsRef.current) {
-        if (el) el.style.transform = 'scaleY(0.08)';
-      }
-      if (rmsTextRef.current) {
-        rmsTextRef.current.textContent = 'RMS 0.000';
+      if (!isRunning) {
+        for (let i = 0; i < barElsRef.current.length; i += 1) {
+          const el = barElsRef.current[i];
+          if (el) {
+            const scale = Math.max(0.08, Math.min(1, Number(frequencyBars[i] ?? 0.05)));
+            el.style.transform = `scaleY(${scale})`;
+          }
+        }
       }
       return undefined;
     }
@@ -138,7 +156,7 @@ function AudioVisualizer({
               <select
                 id="speech-lang-select"
                 value={speechLang}
-                onChange={(e) => onChangeSpeechLang(e.target.value)}
+                onChange={(e) => onChangeSpeechLang(e.target.value as SpeechLang)}
                 className="min-h-[44px] rounded-lg obsidian-inset px-2.5 py-1.5 text-xs text-[#191919] dark:text-[#F4F5F7] focus:outline-none focus:border-[#D97757] dark:focus:border-[#FF6363] cursor-pointer"
               >
                 <option value="uk-UA">{t('audio.speechLangUk')}</option>

@@ -1,9 +1,29 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useState, type FormEvent, type RefObject } from 'react';
 import { Play, Pause, RotateCcw, CheckCircle2 } from 'lucide-react';
-import { useTranslation } from '../context/LanguageContext.jsx';
-import { formatTime } from '../hooks/useTimer.js';
+import { useTranslation } from '../context/LanguageContext';
+import { formatTime } from '../hooks/useTimer';
+import type { TimerStatus } from '../types/domain';
 
-const PRESET_MINUTES = [1, 3, 5, 10];
+const PRESET_MINUTES = [1, 3, 5, 10] as const;
+
+export interface TimerControlsProps {
+  targetDurationSec: number;
+  elapsedSec: number;
+  remainingSec: number;
+  progressPct: number;
+  timerStatus: Exclude<TimerStatus, 'idle'>;
+  isRunning: boolean;
+  isPaused: boolean;
+  remainingDisplayRef: RefObject<HTMLDivElement>;
+  elapsedDisplayRef: RefObject<HTMLSpanElement>;
+  progressBarRef: RefObject<HTMLDivElement>;
+  onStart: () => void;
+  onPause: () => void;
+  onResume: () => void;
+  onReset: () => void;
+  onFinish: () => void;
+  onSetTargetDuration: (sec: number) => void;
+}
 
 function TimerControls({
   targetDurationSec,
@@ -22,11 +42,11 @@ function TimerControls({
   onReset,
   onFinish,
   onSetTargetDuration,
-}) {
+}: TimerControlsProps) {
   const { t } = useTranslation();
   const [customMin, setCustomMin] = useState('');
 
-  const handleCustomSubmit = (e) => {
+  const handleCustomSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const mins = parseFloat(customMin);
     if (!Number.isNaN(mins) && mins > 0) {

@@ -1,13 +1,32 @@
 import React, { memo } from 'react';
 import { Lock } from 'lucide-react';
-import { useTranslation } from '../context/LanguageContext.jsx';
+import { useTranslation } from '../context/LanguageContext';
 import {
   speechStore,
   useWpmMetrics,
   usePauseMetrics,
   useFillerMetrics,
   useSessionStatus,
-} from '../stores/speechStore.js';
+  type SpeechStore,
+} from '../stores/speechStore';
+import type { EstimationMethod, PacingZone } from '../types/domain';
+
+export interface LiveMetricsBarProps {
+  wpm?: number | undefined;
+  rollingWpm?: number | undefined;
+  pacingZone?: PacingZone | undefined;
+  wordCount?: number | undefined;
+  pauseCount?: number | undefined;
+  totalPauseSec?: number | undefined;
+  fillerCount?: number | undefined;
+  isPro?: boolean | undefined;
+  onUnlockClick?: (() => void) | undefined;
+  isRunning?: boolean | undefined;
+  isSilentPause?: boolean | undefined;
+  currentSilenceSec?: number | undefined;
+  estimationMethod?: EstimationMethod | undefined;
+  store?: SpeechStore | undefined;
+}
 
 function LiveMetricsBar({
   wpm: wpmProp,
@@ -24,7 +43,7 @@ function LiveMetricsBar({
   currentSilenceSec: currentSilenceSecProp,
   estimationMethod: estimationMethodProp,
   store = speechStore,
-}) {
+}: LiveMetricsBarProps) {
   const { t } = useTranslation();
   const wpmSlice = useWpmMetrics(store);
   const pauseSlice = usePauseMetrics(store);
@@ -50,7 +69,7 @@ function LiveMetricsBar({
   const estimationMethod =
     estimationMethodProp !== undefined ? estimationMethodProp : statusSlice.estimationMethod;
 
-  const PACING_STATES = {
+  const PACING_STATES: Record<PacingZone, { label: string; dot: string; text: string }> = {
     warming_up: {
       label: t('metrics.warmingUp'),
       dot: 'bg-[#78716C] dark:bg-[#9CA3AF]',

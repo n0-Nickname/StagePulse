@@ -1,19 +1,19 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Sparkles, Crown, RotateCw, Volume2, VolumeX } from 'lucide-react';
-import { slotsApi, formatApiError } from '../api/client.js';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useTranslation } from '../context/LanguageContext.jsx';
+import { slotsApi, formatApiError } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../context/LanguageContext';
 import {
   unlockAudio,
   playReelTick,
   playReelLock,
   playMilestoneWin,
-} from '../utils/slotSounds.js';
+} from '../utils/slotSounds';
 
-const SYMBOL_KEYS = ['MIC', 'TIMER', 'DIAMOND', 'FIRE', 'CLOWN'];
+const SYMBOL_KEYS = ['MIC', 'TIMER', 'DIAMOND', 'FIRE', 'CLOWN'] as const;
 
-const SYMBOL_MAP = {
+const SYMBOL_MAP: Record<string, { emoji: string; label: string }> = {
   MIC: { emoji: '🎙️', label: 'Mic' },
   TIMER: { emoji: '⏱️', label: 'Timer' },
   DIAMOND: { emoji: '💎', label: 'Diamond' },
@@ -22,13 +22,33 @@ const SYMBOL_MAP = {
 };
 
 const DEFAULT_REELS = ['DIAMOND', 'MIC', 'TIMER'];
-const REEL_HEIGHT_PX = 96; // h-24 = 96px
-const STOP_DURATIONS_MS = [1000, 1600, 2300];
+const REEL_HEIGHT_PX = 96;
+const STOP_DURATIONS_MS = [1000, 1600, 2300] as const;
 const FINALIZE_MS = 2350;
-const CONFETTI_COLORS = ['#F59E0B', '#FF6363', '#8B5CF6', '#10B981'];
+const CONFETTI_COLORS = ['#F59E0B', '#FF6363', '#8B5CF6', '#10B981'] as const;
 
-function buildStrip(targetSymbol, cycles = 3) {
-  const strip = [];
+interface ConfettiParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  isCoin: boolean;
+  rotation: number;
+  vRot: number;
+  tilt: number;
+  vTilt: number;
+  alpha: number;
+}
+
+export interface SlotMachineModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+function buildStrip(targetSymbol: string, cycles = 3): string[] {
+  const strip: string[] = [];
   for (let c = 0; c < cycles; c++) {
     for (const key of SYMBOL_KEYS) {
       strip.push(key);
@@ -38,25 +58,25 @@ function buildStrip(targetSymbol, cycles = 3) {
   return strip;
 }
 
-export default function SlotMachineModal({ isOpen, onClose }) {
+export default function SlotMachineModal({ isOpen, onClose }: SlotMachineModalProps) {
   const { user, refreshUser, updateUser } = useAuth();
   const { t } = useTranslation();
-  const [strips, setStrips] = useState(() =>
+  const [strips, setStrips] = useState<string[][]>(() =>
     DEFAULT_REELS.map((sym) => [sym])
   );
-  const [offsets, setOffsets] = useState([0, 0, 0]);
-  const [durations, setDurations] = useState([0, 0, 0]);
-  const [spinningReels, setSpinningReels] = useState([false, false, false]);
-  const [landedReels, setLandedReels] = useState([false, false, false]);
-  const [spinPhase, setSpinPhase] = useState('idle'); // 'idle' | 'spinning' | 'won' | 'lost'
+  const [offsets, setOffsets] = useState<number[]>([0, 0, 0]);
+  const [durations, setDurations] = useState<number[]>([0, 0, 0]);
+  const [spinningReels, setSpinningReels] = useState<boolean[]>([false, false, false]);
+  const [landedReels, setLandedReels] = useState<boolean[]>([false, false, false]);
+  const [spinPhase, setSpinPhase] = useState<'idle' | 'spinning' | 'won' | 'lost'>('idle');
   const [muted, setMuted] = useState(false);
   const [bannerMessage, setBannerMessage] = useState('');
   const [error, setError] = useState('');
 
-  const timersRef = useRef([]);
-  const tickIntervalRef = useRef(null);
-  const canvasRef = useRef(null);
-  const confettiRafRef = useRef(null);
+  const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const tickIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const confettiRafRef = useRef<number | null>(null);
   const mutedRef = useRef(muted);
 
   useEffect(() => {
@@ -93,7 +113,7 @@ export default function SlotMachineModal({ isOpen, onClose }) {
     const originX = canvas.width / 2;
     const originY = canvas.height / 2;
 
-    const particles = Array.from({ length: 160 }, () => {
+    const particles: ConfettiParticle[] = Array.from({ length: 160 }, () => {
       const angle = Math.random() * Math.PI * 2;
       const speed = 5 + Math.random() * 12;
       const isCoin = Math.random() < 0.38;
@@ -105,7 +125,7 @@ export default function SlotMachineModal({ isOpen, onClose }) {
         size: isCoin ? 7 + Math.random() * 4 : 6 + Math.random() * 6,
         color: isCoin
           ? '#F59E0B'
-          : CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+          : (CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)] ?? '#F59E0B'),
         isCoin,
         rotation: Math.random() * Math.PI * 2,
         vRot: (Math.random() - 0.5) * 0.25,
@@ -197,7 +217,7 @@ export default function SlotMachineModal({ isOpen, onClose }) {
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    const onKeyDown = (e) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && spinPhase !== 'spinning') {
         onClose();
       }
@@ -246,7 +266,7 @@ export default function SlotMachineModal({ isOpen, onClose }) {
 
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          setDurations(STOP_DURATIONS_MS);
+          setDurations([...STOP_DURATIONS_MS]);
           setOffsets(
             newStrips.map((strip) => -(strip.length - 1) * REEL_HEIGHT_PX)
           );
@@ -284,7 +304,7 @@ export default function SlotMachineModal({ isOpen, onClose }) {
         }
 
         updateUser({
-          is_pro: result.is_pro,
+          is_pro: Boolean(result.is_pro),
           spin_count: result.spin_count,
           spins_remaining: result.spins_remaining,
         });
@@ -306,7 +326,6 @@ export default function SlotMachineModal({ isOpen, onClose }) {
       aria-modal="true"
       aria-labelledby="slot-modal-title"
     >
-      {/* Full-screen Celebration Confetti Canvas Portal */}
       {typeof document !== 'undefined' &&
         createPortal(
           <canvas
@@ -332,7 +351,6 @@ export default function SlotMachineModal({ isOpen, onClose }) {
             : ''
         }`}
       >
-        {/* Rotating Golden Sunburst behind housing on Milestone Unlock */}
         {isMilestoneUnlocked && (
           <div
             aria-hidden="true"
@@ -340,13 +358,12 @@ export default function SlotMachineModal({ isOpen, onClose }) {
           />
         )}
 
-        {/* Top-right Mute & Close controls */}
         <div className="relative z-10 flex items-center justify-end gap-1.5">
           <button
             type="button"
             onClick={() => setMuted((prev) => !prev)}
             aria-label={muted ? 'Unmute sound' : 'Mute sound'}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-[#9CA3AF] hover:bg-white/[0.08] hover:text-[#F4F5F7] transition-colors cursor-pointer"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-[#57534E] dark:text-[#9CA3AF] hover:bg-[#F3F1EA] dark:hover:bg-white/[0.08] hover:text-[#191919] dark:hover:text-[#F4F5F7] transition-colors cursor-pointer"
           >
             {muted ? (
               <VolumeX className="h-4 w-4" />
@@ -359,32 +376,31 @@ export default function SlotMachineModal({ isOpen, onClose }) {
             onClick={onClose}
             disabled={isSpinning}
             aria-label={t('common.close')}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-[#9CA3AF] hover:bg-white/[0.08] hover:text-[#F4F5F7] transition-colors cursor-pointer disabled:opacity-40"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-[#57534E] dark:text-[#9CA3AF] hover:bg-[#F3F1EA] dark:hover:bg-white/[0.08] hover:text-[#191919] dark:hover:text-[#F4F5F7] transition-colors cursor-pointer disabled:opacity-40"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <div className="relative z-10 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#FF6363]/15 border border-[#FF6363]/35 text-[#FF6363]">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBECE7] dark:bg-[#FF6363]/15 border border-[#D97757]/40 dark:border-[#FF6363]/35 text-[#D97757] dark:text-[#FF6363]">
             {isMilestoneUnlocked ? (
-              <Crown className="h-6 w-6 text-[#F59E0B]" />
+              <Crown className="h-6 w-6 text-[#B45309] dark:text-[#F59E0B]" />
             ) : (
               <Sparkles className="h-6 w-6" />
             )}
           </div>
           <h2
             id="slot-modal-title"
-            className="text-xl sm:text-2xl font-bold tracking-tight text-[#F4F5F7]"
+            className="text-xl sm:text-2xl font-bold tracking-tight text-[#191919] dark:text-[#F4F5F7]"
           >
             {isMilestoneUnlocked ? t('slots.milestoneTitle') : t('slots.title')}
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-[#9CA3AF]">
+          <p className="mt-1 text-xs sm:text-sm text-[#57534E] dark:text-[#9CA3AF]">
             {isMilestoneUnlocked ? t('slots.milestoneDesc') : t('slots.subtitle')}
           </p>
         </div>
 
-        {/* 3-Reel Pace Milestone Window */}
         <div
           data-testid="slot-reels-container"
           className="relative z-10 mt-4 sm:mt-6 grid grid-cols-3 gap-2 sm:gap-4 rounded-2xl obsidian-inset p-3 sm:p-6 shadow-inner"
@@ -395,10 +411,10 @@ export default function SlotMachineModal({ isOpen, onClose }) {
             return (
               <div
                 key={idx}
-                className={`relative h-24 min-w-0 w-full overflow-hidden rounded-xl border bg-[#121317] ${
+                className={`relative h-24 min-w-0 w-full overflow-hidden rounded-xl border bg-[#FFFFFF] dark:bg-[#121317] ${
                   isMilestoneUnlocked
-                    ? 'border-[#F59E0B]/70 bg-[#F59E0B]/10'
-                    : 'border-white/[0.08]'
+                    ? 'border-[#F59E0B]/70 bg-[#FEF3C7]/40 dark:bg-[#F59E0B]/10'
+                    : 'border-[#DCD9CE] dark:border-white/[0.08]'
                 }`}
               >
                 {isMilestoneUnlocked && (
@@ -416,15 +432,15 @@ export default function SlotMachineModal({ isOpen, onClose }) {
                       : ''
                   }
                   style={{
-                    transform: `translateY(${offsets[idx]}px)`,
+                    transform: `translateY(${offsets[idx] ?? 0}px)`,
                     transitionProperty: 'transform',
-                    transitionDuration: `${durations[idx]}ms`,
+                    transitionDuration: `${durations[idx] ?? 0}ms`,
                     transitionTimingFunction: 'cubic-bezier(0.15, 0.85, 0.25, 1)',
                     filter: spinning ? 'blur(1.5px)' : 'none',
                   }}
                 >
                   {strip.map((symbolKey, itemIdx) => {
-                    const sym = SYMBOL_MAP[symbolKey] || SYMBOL_MAP.DIAMOND;
+                    const sym = SYMBOL_MAP[symbolKey] ?? SYMBOL_MAP['DIAMOND']!;
                     return (
                       <div
                         key={itemIdx}
@@ -437,7 +453,7 @@ export default function SlotMachineModal({ isOpen, onClose }) {
                         >
                           {sym.emoji}
                         </span>
-                        <span className="mt-1.5 max-w-full truncate text-[clamp(9px,2.5vw,10px)] font-mono font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                        <span className="mt-1.5 max-w-full truncate text-[clamp(9px,2.5vw,10px)] font-mono font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
                           {sym.label}
                         </span>
                       </div>
@@ -449,11 +465,10 @@ export default function SlotMachineModal({ isOpen, onClose }) {
           })}
         </div>
 
-        {/* Status / Error Banner */}
         {error && (
           <div
             role="alert"
-            className="relative z-10 mt-4 rounded-xl border border-[#FF6363]/50 bg-[#FF6363]/12 px-3.5 py-2.5 text-center text-xs font-medium text-[#FCA5A5]"
+            className="relative z-10 mt-4 rounded-xl border border-[#FCA5A5] dark:border-[#FF6363]/50 bg-[#FEE2E2] dark:bg-[#FF6363]/12 px-3.5 py-2.5 text-center text-xs font-medium text-[#991B1B] dark:text-[#FCA5A5]"
           >
             {error}
           </div>
@@ -464,15 +479,14 @@ export default function SlotMachineModal({ isOpen, onClose }) {
             data-testid="slot-banner-message"
             className={`relative z-10 mt-4 rounded-xl border px-3.5 py-2.5 text-center text-xs font-semibold ${
               isMilestoneUnlocked
-                ? 'badge-slam-in border-[#F59E0B]/60 bg-[#10B981]/20 text-[#FDE68A]'
-                : 'border-white/[0.08] bg-[#0B0C10] text-[#9CA3AF]'
+                ? 'badge-slam-in border-[#F59E0B]/60 bg-[#DCFCE7] dark:bg-[#10B981]/20 text-[#92400E] dark:text-[#FDE68A]'
+                : 'border-[#DCD9CE] dark:border-white/[0.08] bg-[#F3F1EA] dark:bg-[#0B0C10] text-[#57534E] dark:text-[#9CA3AF]'
             }`}
           >
             {bannerMessage}
           </div>
         )}
 
-        {/* Action Button */}
         <div className="relative z-10 mt-4 sm:mt-6 flex flex-col gap-2">
           <button
             type="button"
@@ -492,7 +506,7 @@ export default function SlotMachineModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] w-full rounded-xl bg-[#10B981] hover:bg-[#059669] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors cursor-pointer"
+              className="min-h-[44px] w-full rounded-xl bg-[#15803D] hover:bg-[#166534] dark:bg-[#10B981] dark:hover:bg-[#059669] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors cursor-pointer"
             >
               {t('slots.done')}
             </button>

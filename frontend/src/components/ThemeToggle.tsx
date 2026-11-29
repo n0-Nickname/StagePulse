@@ -1,9 +1,13 @@
 import React from 'react';
 import { Sun, Moon } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext.jsx';
-import { useTranslation } from '../context/LanguageContext.jsx';
+import { useTheme } from '../context/ThemeContext';
+import { useTranslation } from '../context/LanguageContext';
 
-export default function ThemeToggle({ className = '' }) {
+export interface ThemeToggleProps {
+  className?: string | undefined;
+}
+
+export default function ThemeToggle({ className = '' }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
   const { lang } = useTranslation();
   const isLight = theme === 'light';
