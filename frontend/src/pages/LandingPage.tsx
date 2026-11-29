@@ -110,7 +110,7 @@ export default function LandingPage() {
                 <span>{t('landing.heroBadge')}</span>
               </div>
 
-              <h1 className="text-4xl lg:text-[2.45rem] font-semibold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7] leading-[1.16] max-w-2xl">
+              <h1 className="text-3xl sm:text-4xl lg:text-[2.25rem] font-semibold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7] leading-[1.15] max-w-2xl">
                 {t('landing.heroTitle')}
               </h1>
 
@@ -215,10 +215,11 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <BentoCard index={0} className="dark:bg-[#0D0E12] dark:border-white/[0.07] flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.04] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-zinc-200">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
                   <Cpu className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-zinc-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-zinc-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C96A4B] dark:bg-[#FF6363]" aria-hidden="true" />
                   {t('landing.bento1Tag')}
                 </span>
               </div>
@@ -234,10 +235,11 @@ export default function LandingPage() {
 
             <BentoCard index={1} className="dark:bg-[#0D0E12] dark:border-white/[0.07] flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.04] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-zinc-200">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
                   <Timer className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-zinc-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-zinc-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C96A4B] dark:bg-[#FF6363]" aria-hidden="true" />
                   {t('landing.bento2Tag')}
                 </span>
               </div>
@@ -253,10 +255,11 @@ export default function LandingPage() {
 
             <BentoCard index={2} className="dark:bg-[#0D0E12] dark:border-white/[0.07] flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.04] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-zinc-200">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
                   <Activity className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-zinc-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-zinc-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C96A4B] dark:bg-[#FF6363]" aria-hidden="true" />
                   {t('landing.bento3Tag')}
                 </span>
               </div>
@@ -272,10 +275,10 @@ export default function LandingPage() {
 
             <BentoCard index={3} className="dark:bg-[#0D0E12] dark:border-white/[0.07] flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.04] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-zinc-200">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
                   <Sparkles className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-zinc-400">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-amber-500/25 bg-[#CE7355]/10 dark:bg-amber-500/[0.06] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-amber-400">
                   {t('landing.bento4Tag')}
                 </span>
               </div>
