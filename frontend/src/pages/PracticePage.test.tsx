@@ -108,8 +108,9 @@ describe('PracticePage', () => {
     fireEvent.change(screen.getByLabelText(/Mic sensitivity/i), { target: { value: '0.060' } });
     expect(screen.getByTestId('noise-gate-value')).toHaveTextContent('0.060');
 
-    // Mic status sync: both top visualizer badge and bottom mic card show idle before Start
-    expect(screen.getAllByText('Microphone idle')).toHaveLength(2);
+    // Mic status sync: top visualizer shows full idle label and bottom mic card shows compact Idle before Start
+    expect(screen.getByText('Microphone idle')).toBeInTheDocument();
+    expect(screen.getByTestId('live-mic-status-card')).toHaveTextContent('Idle');
 
     // Start, Pause, Resume, Finish & Save
     fireEvent.click(screen.getByRole('button', { name: /Start rehearsal/i }));

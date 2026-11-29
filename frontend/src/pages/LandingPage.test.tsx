@@ -39,7 +39,7 @@ describe('LandingPage', () => {
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
 
     expect(screen.getByText(/32МБ клієнтський Rust\/WASM нейронний рушій мовлення/i)).toBeInTheDocument();
-    const firstCard = screen.getByText(/Локальне Rust\/WASM нейронне розпізнавання/i).closest('article');
+    const firstCard = screen.getByText(/Локальний Silero VAD \+ TinyASR у WASM/i).closest('article');
     expect(firstCard).not.toBeNull();
     if (firstCard) {
       fireEvent.mouseMove(firstCard, { clientX: 120, clientY: 60 });
@@ -48,7 +48,7 @@ describe('LandingPage', () => {
 
     expect(screen.getByText(/Точне виявлення пауз із мітками часу/i)).toBeInTheDocument();
     expect(screen.getByText(/Аналіз слів-паразитів і темпу/i)).toBeInTheDocument();
-    expect(screen.getByText(/PRO-досягнення та майстерність темпу/i)).toBeInTheDocument();
+    expect(screen.getByText(/Власний словник слів-паразитів/i)).toBeInTheDocument();
 
     const startCta = screen.getByRole('link', { name: /Почати репетицію/i });
     expect(startCta).toHaveAttribute('href', '/auth?mode=register');
