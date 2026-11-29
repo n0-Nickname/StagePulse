@@ -370,7 +370,7 @@ export const translations = {
       speakingPace: 'Темп мовлення',
       warmingUp: 'Розігрів',
       tooSlow: 'Заповільно',
-      optimal: 'Оптимальний темп',
+      optimal: 'Оптимально',
       tooFast: 'Зашвидко',
       words: 'Слова',
       speechApi: 'Нейро-STT',
