@@ -1,24 +1,42 @@
 ---
-name: exhaustive-testing
-description: Mandatory multi-layer testing protocol (parametrized unit, real-DB integration, and E2E flows). Use whenever creating or modifying features or fixing bugs.
+name: testing
+description: Strict 100% line and branch coverage protocol for modified modules across unit, integration, and e2e layers without duplicate tests or mock bloat. Load before writing or editing tests, features, or bugfixes.
 ---
 
-# Exhaustive Testing Standard
+# Testing & 100% Coverage Protocol
 
-A feature is NOT done until all 3 layers exist and pass. Two happy-path mock tests are strictly forbidden.
+Target **100% line and branch coverage** across the combined test suite (`unit` + `integration` + `e2e`) for all modified modules.
 
-## 1. Mandatory Test Pyramid
-1. **Unit Tests (`tests/unit/`):**
-   - Test pure domain logic, validators, state machines, and edge cases in isolation.
-   - Use `@pytest.mark.parametrize` to cover: valid inputs, boundary values (`0`, `-1`, empty string/list, max limits), invalid types/formats, and domain exceptions (`pytest.raises(..., match=...)`).
-   - **Mocking discipline:** NEVER use bare `Mock()` or `MagicMock()`. Always use `create_autospec(TargetClass, instance=True)` or `AsyncMock(spec=...)` so signature drift fails tests immediately.
-2. **Integration Tests (`tests/integration/`):**
-   - Test repositories, SQL queries, constraints, and Redis atomic operations against **real test PostgreSQL and Redis instances** (never `sqlite:///:memory:`).
-   - Isolate each test via transaction rollback or clean fixture state.
-   - Explicitly test concurrency/race conditions (e.g., `asyncio.gather` of 2 competing requests for the same resource) and DB integrity errors (`IntegrityError` on duplicates/FK violations).
-3. **E2E Tests (`tests/e2e/`):**
-   - Test the full vertical slice from entrypoint to DB and back: HTTP requests via `httpx.AsyncClient(transport=ASGITransport(app=app))` or Telegram update dispatch -> service -> DB -> response payload.
-   - Verify HTTP status codes, response schemas, auth/RBAC denials (`401`/`403`), and side effects in DB/Redis.
+## 1. Core Rules & Anti-Bloat
+- **Test each path once at its lowest realistic boundary:** Count coverage across all suites combined. If `integration` or `e2e` already exercises a path, do NOT write a duplicate mocked `unit` test for it.
+- **No `# pragma: no cover`:** Coverage exclusions are forbidden. An unreachable branch means dead code — delete the branch from production code instead of hiding or mocking it.
+- **Never weaken or delete a failing test** to make the suite pass; fix the root cause in production code. Update existing assertions ONLY when the task explicitly changed the specification, and call out that spec change in your final summary.
+- **No tautological tests:** Never assert only `mock.assert_called_once()` or test Pydantic field declarations. Assert concrete return values, HTTP/bot payloads, or persisted DB/Redis state.
+- **Zero `sleep()` in tests:** Never use `time.sleep()` or `asyncio.sleep()` for timing/retries; use deterministic timestamps, `asyncio.Event`/`Barrier`, or Redis/DB state checks.
 
-## 2. Bugfix Rule
-- Before fixing any bug, write a failing test reproducing the exact bug first, verify it fails, then apply the fix and verify all layers pass.
+## 2. Layer Placement & Isolation
+- **Unit (`tests/unit/`):**
+  - Pure logic, parsers, validators, authorization branches, and `service.py` orchestration (`@pytest.mark.parametrize` for edge cases, invalid inputs, and `pytest.raises(DomainError)`).
+  - **Mocking rule:** Bare `Mock()` / `MagicMock()` are forbidden. Patch `repo` functions (`AsyncMock(spec=repo.fn, return_value=...)`) **ONLY** in `tests/unit/` when testing `service.py` orchestration — never mock `AsyncSession.execute()` internals. Mock external HTTP via `httpx.MockTransport` or `respx`.
+- **Integration (`tests/integration/`):**
+  - Raw SQL queries (`repo.py`), `asyncpg` casts, `UNNEST` batches, DB constraints (`ON CONFLICT`, FKs), transactions/savepoints, and Redis Lua/atomic ops against **real test PostgreSQL and Redis** (never SQLite or mocked DBs).
+  - **Isolation:** Use a fresh schema/DB per test session + `TRUNCATE ... RESTART IDENTITY CASCADE` between tests — NOT transaction rollback, because entrypoint `service` functions call `session.commit()`.
+  - **Concurrency tests:** Write `asyncio.gather` race tests ONLY for shared-state locking (`FOR UPDATE`, seat holds, quotas, balances). Synchronize start with `asyncio.Barrier` / `asyncio.Event` and repeat N times (or assert aggregate invariants like `sum(held) <= capacity`) so tests never flake on scheduling order.
+- **E2E (`tests/e2e/`):**
+  - Thin vertical-slice smoke tests verifying routing, auth (`401`/`403`), `DomainError` HTTP status mapping, response schema, and DB side effects.
+  - Wrap FastAPI app in `asgi_lifespan.LifespanManager` before passing to `httpx.AsyncClient(transport=ASGITransport(app=app))` so startup/shutdown hooks and DB/Redis pools initialize properly.
+- **Frontend (`vitest`):** See `frontend-craft` for component and API-mock testing conventions.
+
+## 3. Execution Workflow (Sandbox vs Host)
+1. **Bugfixes (TDD):** Write a failing test reproducing the exact bug first, verify it fails for the expected reason, then implement the fix.
+2. **Sandbox execution (no Postgres/Redis):**
+   - Write all required `unit`, `integration`, and `e2e` tests, then run unit tests in the sandbox:
+     ```bash
+     timeout -k 3 25s uv run pytest tests/unit/ --cov=<modified_pkg> --cov-branch --cov-report=term-missing:skip-covered -q -x --tb=short
+     ```
+   - Never mock Postgres/Redis inside `tests/integration/` just to make them run in the sandbox.
+   - Because integration/e2e cannot run here, treat overall coverage in the sandbox as **UNVERIFIED** and report explicitly: `Coverage: unit X%, integration/e2e pending host`.
+3. **Host verification:** Close any remaining SQL/endpoint branches on the host against real Postgres/Redis until uncovered lines and branches = `0`:
+   ```bash
+   uv run pytest --cov=<modified_pkg> --cov-branch --cov-report=term-missing:skip-covered -q -x --tb=short
+   ```

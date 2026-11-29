@@ -1,32 +1,36 @@
-# Workspace Rules & Engineering Standards
+# Workspace Rules
 
-## 1. Role Boundary & Boot
-- **Main Agent (Orchestrator):** Before executing or delegating any multi-step task, load the `lean-delegation` skill for Human-in-the-Loop gates, quota triage, and Task Packet protocols.
-- Orchestrator MUST NOT call `read_file` with >80 lines on source/test files—delegate file inspection to `explorer-flash` or inspect exact line windows after `rg -n`.
-- **Subagents (`explorer`, `coder`, `devops`):** Execute your assigned Task Packet directly within `SCOPE`. Do NOT load `lean-delegation` or spawn subagents.
+## 1. Human-in-the-Loop Gate (HARD STOP)
+Never jump straight into code. Before editing >1 file, changing API contracts, altering DB schema, adding dependencies, or resolving ambiguous logic:
+- Ask direct clarifying questions if requirements have gaps, then output a **3–5 bullet plan** (files to touch, data flow, key trade-off).
+- **END YOUR TURN** and edit nothing until the user explicitly approves.
 
-## 2. Context & Token Hygiene (Mandatory for All Agents)
-- **NEVER** call `schedule` or `manage_subagents` in a polling loop to check subagent progress.
-- **After** calling `invoke_subagent` or `send_message`, IMMEDIATELY end your turn and wait for the reactive system wakeup when the subagent finishes.
-- **Zero Narration & Compact Output:** Omit greetings, filler, and step-by-step narration. Reference exact `path/to/file.ext:line` locations and concise diffs. Subagents must return `<=15` lines matching their Required Output Format.
-- **Targeted Reads Only:** Never read entire large files blindly. Locate symbols with `rg -n` first, then read exact `StartLine`/`EndLine` ranges. Never re-read files already in your context.
-- **Do Not Read Injected Rules:** `.agents/AGENTS.md` and `.agents/rules/*.md` are already loaded in your system prompt—edit them directly via `edit_file` without calling `read_file`.
-- **Log Offloading (`/tmp`):** Never allow raw test suites, `docker compose` build streams, or stack traces (`>40` lines) into context. Always redirect and tail:
-  `L="/tmp/agent_cmd.log"; <cmd> > "$L" 2>&1; echo "exit=$?"; tail -n 40 "$L"`
+## 2. Skills & Delegation
+- **Always obey `tokenleak` skill**
+- **Single-agent default:** Work alone. Call `invoke_subagent` ONLY if the user mentions `lean-delegation` or asks to delegate; then load that skill and follow it.
+- **Domain skills:** Load the matching skill (`backend-craft`, `frontend-craft`, `modern-web-guidance`, `frontend-design`, `exhaustive-testing`) before touching files in that domain.
 
-## 3. Code Quality & Safety Guardrails
-- **Root-Cause Fixes:** No dummy stubs, commented-out tests, or arbitrary `sleep` hacks. Keep edits minimal and idiomatic to the repository stack.
-- **Strict Scope & Safety:** Never edit files outside your assigned `SCOPE`. Never read/mutate `.env` secrets, spawn detached background daemons, or alter DB schemas/dependencies without explicit approval.
-## Token-Efficiency & Execution Guardrails
+## 3. Architecture (Vertical Slices)
+- Organize by feature (`api` → `service` → `repo`). One direction only; never skip layers or import internals across sibling features.
+- Cross-feature calls go through the other feature's `service` only; never its `repo` or its `api`.
+- `api`: HTTP/transport only (parse, validate, status codes). No business logic, no SQL.
+- `service`: explicit business rules and orchestration, no hidden branching or magic. No transport types, no SQL.
+- `repo`: data access only (SQL, cache). No business rules.
+- Backend owns logic, validation, and authorization. Frontend renders and calls the API; never shift backend complexity onto it.
+- A layer exists for a responsibility, not for ceremony: no pass-through wrappers, no single-use helpers, no DTOs that mirror another type.
+- Extract a helper/component only at 3+ real usages or >40 lines of pure logic.
+- Performance is a requirement: no N+1 queries, no blocking calls in async code, bounded queries and payloads.
 
-1. **Bounded Command Output (No Raw Test Dumps):**
-   - Never run raw `pytest` or `vitest` without output filtering.
-   - Always pipe or restrict logs: `pytest ... --tb=short -q | grep -m 5 -E "FAIL|ERROR|TOTAL"` or `vitest run --reporter=dot | tail -n 15`.
-   - Never use `tail -n 40` or higher on failing test runs.
+## 4. Code Style (Minimalism)
+- Primitive, flat, top-to-bottom readable code; minimum net LOC. Readability beats cleverness and beats brevity.
+- Fix root causes. No stubs, no commented-out code or tests, no `sleep` workarounds.
+- Comment only non-obvious invariants, locks, and workarounds.
+- Keep changes minimal and local to the task; no drive-by refactors.
+- Follow existing patterns in the file before introducing new ones.
 
-2. **Read Signatures Before Editing:**
-   - Before editing any call site across modules, locate the target definition via `rg -n "<symbol>"` and read the exact 10–15 line signature window first. Do not guess parameter names or types.
-
-3. **Sandbox Environment Constraints (Do Not Probe):**
-   - **No internet access** inside sandbox: never run `npm install`, `pip install`, or `uv sync`.
-   - **No host PostgreSQL** inside sandbox: never run `tests/integration/` inside sandbox unless explicitly instructed that host DB is exposed; run unit/mocked suites (`tests/unit/`) in sandbox and leave full DB integration runs for the host verification step.
+## 5. Environment & Hygiene
+- Sandbox has no internet and no host Postgres: run unit tests here, leave integration for the host.
+- Never install dependencies in the sandbox.
+- Never read lockfiles, `.env`, or whole large files blindly: search first, then read a window.
+- Never re-read files already in context unless they changed.
+- Zero narration or filler. Reference `path:line`.
