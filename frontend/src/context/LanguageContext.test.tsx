@@ -1,14 +1,14 @@
 import React from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { translations } from '../i18n/translations.js';
-import { LanguageProvider, useTranslation } from './LanguageContext.jsx';
+import { translations } from '../i18n/translations';
+import { LanguageProvider, useTranslation } from './LanguageContext';
 
-function collectKeys(obj, prefix = '') {
+function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
   return Object.entries(obj).flatMap(([key, val]) => {
     const full = prefix ? `${prefix}.${key}` : key;
     if (val && typeof val === 'object' && !Array.isArray(val)) {
-      return collectKeys(val, full);
+      return collectKeys(val as Record<string, unknown>, full);
     }
     return [full];
   });
@@ -74,7 +74,7 @@ describe('LanguageContext & translations', () => {
         <LangProbe />
       </LanguageProvider>
     );
-    expect(screen.getAllByTestId('active-lang')[1].textContent).toBe('en');
+    expect(screen.getAllByTestId('active-lang')[1]?.textContent).toBe('en');
 
     // Verify storage error resilience on mount and setLang
     const origStorage = window.localStorage;
@@ -97,7 +97,8 @@ describe('LanguageContext & translations', () => {
       </LanguageProvider>
     );
     const buttons = screen.getAllByRole('button', { name: 'UA' });
-    fireEvent.click(buttons[buttons.length - 1]);
+    const lastBtn = buttons[buttons.length - 1];
+    if (lastBtn) fireEvent.click(lastBtn);
 
     Object.defineProperty(window, 'localStorage', {
       value: origStorage,

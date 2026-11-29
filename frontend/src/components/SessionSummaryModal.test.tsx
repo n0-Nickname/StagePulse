@@ -1,8 +1,8 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import SessionSummaryModal from './SessionSummaryModal.jsx';
-import { LanguageProvider } from '../context/LanguageContext.jsx';
+import SessionSummaryModal from './SessionSummaryModal';
+import { LanguageProvider } from '../context/LanguageContext';
 
 const mockOpenSlotModal = vi.fn();
 const authState = {
@@ -10,7 +10,7 @@ const authState = {
   openSlotModal: mockOpenSlotModal,
 };
 
-vi.mock('../context/AuthContext.jsx', () => ({
+vi.mock('../context/AuthContext', () => ({
   useAuth: () => authState,
 }));
 
@@ -21,6 +21,7 @@ const baseSummary = {
   wpm: 134,
   pauseCount: 2,
   totalPauseSec: 3.4,
+  estimationMethod: 'speech_api' as const,
   fillerCount: 3,
   fillerBreakdown: { like: 2, um: 1 },
   userFillerWords: ['like', 'um'],
@@ -91,13 +92,14 @@ describe('SessionSummaryModal', () => {
     expect(screen.getByText(/×2/)).toBeInTheDocument();
     const transcriptMarks = document.querySelectorAll('mark');
     expect(transcriptMarks).toHaveLength(2);
-    expect(transcriptMarks[0].textContent).toBe('like');
+    expect(transcriptMarks[0]?.textContent).toBe('like');
     const titleInput = screen.getByLabelText(/Presentation title/i);
     const notesInput = screen.getByLabelText(/Notes/i);
 
     fireEvent.change(titleInput, { target: { value: '  Board Pitch  ' } });
     fireEvent.change(notesInput, { target: { value: '  Strong finish  ' } });
-    fireEvent.submit(titleInput.closest('form'));
+    const formEl = titleInput.closest('form');
+    if (formEl) fireEvent.submit(formEl);
 
     expect(onSave).toHaveBeenCalledWith({
       title: 'Board Pitch',
@@ -115,11 +117,11 @@ describe('SessionSummaryModal', () => {
           summary={{
             ...baseSummary,
             fillerCount: 0,
-            fillerBreakdown: undefined,
+            fillerBreakdown: {} as typeof baseSummary.fillerBreakdown,
             userFillerWords: [],
             pacingTimeline: [],
             transcript: 'Ну це типу тест',
-            score: undefined,
+            score: undefined as unknown as number,
             defaultTitle: '',
           }}
           isSaving={true}
@@ -132,7 +134,8 @@ describe('SessionSummaryModal', () => {
     const nextNotesInput = screen.getByLabelText(/Notes/i);
     fireEvent.change(nextTitleInput, { target: { value: '   ' } });
     fireEvent.change(nextNotesInput, { target: { value: '' } });
-    fireEvent.submit(nextTitleInput.closest('form'));
+    const nextFormEl = nextTitleInput.closest('form');
+    if (nextFormEl) fireEvent.submit(nextFormEl);
     expect(onSave).toHaveBeenLastCalledWith({
       title: 'Practice Presentation',
       notes: null,

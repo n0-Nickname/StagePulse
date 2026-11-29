@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createLogger, getLoggerConfig, LOG_LEVELS } from './logger.js';
+import { createLogger, getLoggerConfig, LOG_LEVELS } from './logger';
 
 describe('utils/logger.js', () => {
   beforeEach(() => {
@@ -56,20 +56,23 @@ describe('utils/logger.js', () => {
     log.error('init failed', { err: new Error('boom') });
 
     expect(debugSpy).toHaveBeenCalledTimes(1);
-    expect(debugSpy.mock.calls[0][0]).toMatch(
+    expect(debugSpy.mock.calls[0]?.[0]).toMatch(
       /^%c\d{4}-\d{2}-\d{2}T.* \[DEBUG\] \[ASR:Worker\] chunk pushed$/
     );
-    expect(debugSpy.mock.calls[0][1]).toContain('color:');
-    expect(debugSpy.mock.calls[0][2]).toEqual({ len: 640 });
+    expect(debugSpy.mock.calls[0]?.[1]).toContain('color:');
+    expect(debugSpy.mock.calls[0]?.[2]).toEqual({ len: 640 });
 
     expect(infoSpy).toHaveBeenCalledTimes(1);
     expect(infoSpy.mock.calls[0]).toHaveLength(2); // no empty meta arg
 
     expect(warnSpy).toHaveBeenCalledTimes(1);
-    expect(warnSpy.mock.calls[0][0]).toContain('[WARN] [ASR:Worker] cache evicted');
+    expect(warnSpy.mock.calls[0]?.[0]).toContain('[WARN] [ASR:Worker] cache evicted');
 
     expect(errorSpy).toHaveBeenCalledTimes(1);
-    expect(errorSpy.mock.calls[0][2].err).toMatchObject({ name: 'Error', message: 'boom' });
+    expect((errorSpy.mock.calls[0]?.[2] as { err: unknown }).err).toMatchObject({
+      name: 'Error',
+      message: 'boom',
+    });
   });
 
   it('emits single-line JSON in prod mode, filters below VITE_LOG_LEVEL, and handles circular/BigInt meta', () => {
@@ -86,7 +89,7 @@ describe('utils/logger.js', () => {
 
     log.info('AudioContext opened', { sampleRate: 48000 });
     expect(logSpy).toHaveBeenCalledTimes(1);
-    const parsedInfo = JSON.parse(logSpy.mock.calls[0][0]);
+    const parsedInfo = JSON.parse(String(logSpy.mock.calls[0]?.[0] ?? '{}'));
     expect(parsedInfo).toMatchObject({
       level: 'info',
       logger: 'Audio:Mic',
@@ -95,18 +98,18 @@ describe('utils/logger.js', () => {
     });
     expect(typeof parsedInfo.ts).toBe('string');
 
-    const circular = { label: 'self' };
+    const circular: { label: string; self?: unknown } = { label: 'self' };
     circular.self = circular;
     log.warn('circular meta', { circular, count: 42n, tags: ['a', new Error('nested')] });
     expect(warnSpy).toHaveBeenCalledTimes(1);
-    const parsedWarn = JSON.parse(warnSpy.mock.calls[0][0]);
+    const parsedWarn = JSON.parse(String(warnSpy.mock.calls[0]?.[0] ?? '{}'));
     expect(parsedWarn.level).toBe('warn');
     expect(parsedWarn.logger).toBe('Audio:Mic');
     expect(parsedWarn.count).toBe('42');
 
     log.error('ENGINE_ERROR', { err: new Error('WASM link error') });
     expect(errorSpy).toHaveBeenCalledTimes(1);
-    const parsedErr = JSON.parse(errorSpy.mock.calls[0][0]);
+    const parsedErr = JSON.parse(String(errorSpy.mock.calls[0]?.[0] ?? '{}'));
     expect(parsedErr).toMatchObject({
       level: 'error',
       logger: 'Audio:Mic',
@@ -127,7 +130,7 @@ describe('utils/logger.js', () => {
     workerLog.debug('worker context ok', { worker: true });
 
     expect(logSpy).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(logSpy.mock.calls[0][0])).toMatchObject({
+    expect(JSON.parse(String(logSpy.mock.calls[0]?.[0] ?? '{}'))).toMatchObject({
       level: 'debug',
       logger: 'ASR:Adapter',
       msg: 'worker context ok',

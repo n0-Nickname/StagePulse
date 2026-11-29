@@ -1,8 +1,8 @@
 import React from 'react';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import Footer from './Footer.jsx';
-import { LanguageProvider } from '../context/LanguageContext.jsx';
+import Footer from './Footer';
+import { LanguageProvider } from '../context/LanguageContext';
 
 describe('Footer', () => {
   beforeEach(() => {

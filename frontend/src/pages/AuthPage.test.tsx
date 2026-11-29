@@ -2,8 +2,8 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import AuthPage from './AuthPage.jsx';
-import { LanguageProvider } from '../context/LanguageContext.jsx';
+import AuthPage from './AuthPage';
+import { LanguageProvider } from '../context/LanguageContext';
 
 const mockLogin = vi.fn();
 const mockRegister = vi.fn();
@@ -17,7 +17,7 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-vi.mock('../context/AuthContext.jsx', () => ({
+vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({
     login: mockLogin,
     register: mockRegister,
@@ -58,24 +58,26 @@ describe('AuthPage', () => {
   });
 
   it('displays localized inline crimson alert banner for 422 and 401 errors', async () => {
-    const err422 = new Error('password too short');
-    err422.status = 422;
-    err422.data = {
-      detail: [
-        {
-          type: 'string_too_short',
-          loc: ['body', 'password'],
-          msg: 'String should have at least 6 characters',
-        },
-      ],
-    };
+    const err422 = Object.assign(new Error('password too short'), {
+      status: 422,
+      data: {
+        detail: [
+          {
+            type: 'string_too_short',
+            loc: ['body', 'password'],
+            msg: 'String should have at least 6 characters',
+          },
+        ],
+      },
+    });
     mockRegister.mockRejectedValueOnce(err422);
 
     renderAuth('/auth?mode=register');
 
     fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'a@b.com' } });
     fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: '123' } });
-    fireEvent.submit(screen.getByRole('button', { name: /Create account/i }).closest('form'));
+    const createForm = screen.getByRole('button', { name: /Create account/i }).closest('form');
+    if (createForm) fireEvent.submit(createForm);
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(/6 characters/i);
@@ -89,7 +91,8 @@ describe('AuthPage', () => {
 
     fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'speaker@example.com' } });
     fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: 'password123' } });
-    fireEvent.submit(screen.getByRole('button', { name: /Log in/i }).closest('form'));
+    const loginForm = screen.getByRole('button', { name: /Log in/i }).closest('form');
+    if (loginForm) fireEvent.submit(loginForm);
 
     await waitFor(() => {
       expect(mockLogin).toHaveBeenCalledWith({
@@ -100,7 +103,8 @@ describe('AuthPage', () => {
     });
 
     fireEvent.click(screen.getByRole('tab', { name: /Sign up/i }));
-    fireEvent.submit(screen.getByRole('button', { name: /Create account/i }).closest('form'));
+    const signUpForm = screen.getByRole('button', { name: /Create account/i }).closest('form');
+    if (signUpForm) fireEvent.submit(signUpForm);
 
     await waitFor(() => {
       expect(mockRegister).toHaveBeenCalledWith({

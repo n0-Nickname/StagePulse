@@ -2,8 +2,8 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import DashboardPage from './DashboardPage.jsx';
-import { LanguageProvider } from '../context/LanguageContext.jsx';
+import DashboardPage from './DashboardPage';
+import { LanguageProvider } from '../context/LanguageContext';
 
 const mockOpenSlotModal = vi.fn();
 const authState = {
@@ -11,18 +11,18 @@ const authState = {
   openSlotModal: mockOpenSlotModal,
 };
 
-vi.mock('../context/AuthContext.jsx', () => ({
+vi.mock('../context/AuthContext', () => ({
   useAuth: () => authState,
 }));
 
 const mockListPresentations = vi.fn();
 
-vi.mock('../api/client.js', async () => {
-  const actual = await vi.importActual('../api/client.js');
+vi.mock('../api/client', async () => {
+  const actual = await vi.importActual('../api/client');
   return {
     ...actual,
     presentationsApi: {
-      list: (...args) => mockListPresentations(...args),
+      list: () => mockListPresentations(),
     },
   };
 });
@@ -105,14 +105,14 @@ describe('DashboardPage, StatsOverview, and HistoryTable', () => {
     expect(screen.getByText(/No verdict recorded/i)).toBeInTheDocument();
 
     // Click inline locked WPM and Pause blur buttons in table
-    fireEvent.click(screen.getByText('142').closest('button'));
-    fireEvent.click(screen.getByText('2 (4.1s)').closest('button'));
+    fireEvent.click(screen.getByText('142').closest('button')!);
+    fireEvent.click(screen.getByText('2 (4.1s)').closest('button')!);
     // Click locked stat card blur buttons
-    fireEvent.click(screen.getByText('138').closest('button'));
-    fireEvent.click(screen.getByText('2.4').closest('button'));
+    fireEvent.click(screen.getByText('138').closest('button')!);
+    fireEvent.click(screen.getByText('2.4').closest('button')!);
 
     const unlockButtons = screen.getAllByRole('button', { name: /Unlock PRO/i });
-    fireEvent.click(unlockButtons[0]);
+    fireEvent.click(unlockButtons[0]!);
     expect(mockOpenSlotModal).toHaveBeenCalledTimes(5);
     unmount();
 

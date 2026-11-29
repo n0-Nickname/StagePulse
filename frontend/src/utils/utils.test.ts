@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { calculatePresentationScore, generateProfessorVerdict } from './roastGenerator.js';
-import { unlockAudio, playReelTick, playReelLock, playMilestoneWin } from './slotSounds.js';
+import { calculatePresentationScore, generateProfessorVerdict } from './roastGenerator';
+import { unlockAudio, playReelTick, playReelLock, playMilestoneWin } from './slotSounds';
 
 describe('roastGenerator', () => {
   it('calculates presentation scores across optimal, edge, and poor ranges', () => {
@@ -97,8 +97,10 @@ describe('slotSounds', () => {
 
     const ctx = unlockAudio();
     expect(ctx).toBeTruthy();
-    ctx.state = 'suspended';
-    ctx.resume = vi.fn().mockRejectedValue(new Error('suspended'));
+    if (ctx) {
+      Object.defineProperty(ctx, 'state', { value: 'suspended', configurable: true });
+      ctx.resume = vi.fn().mockRejectedValue(new Error('suspended'));
+    }
     unlockAudio();
 
     playReelTick(false);
@@ -107,17 +109,21 @@ describe('slotSounds', () => {
     playMilestoneWin(false);
 
     // Test fresh import with AudioContext unavailable
-    const origAC = window.AudioContext;
-    const origWac = window.webkitAudioContext;
-    delete window.AudioContext;
-    delete window.webkitAudioContext;
+    const win = window as Window & {
+      AudioContext?: typeof AudioContext;
+      webkitAudioContext?: typeof AudioContext;
+    };
+    const origAC = win.AudioContext;
+    const origWac = win.webkitAudioContext;
+    delete win.AudioContext;
+    delete win.webkitAudioContext;
     vi.resetModules();
-    const freshSounds = await import('./slotSounds.js');
+    const freshSounds = await import('./slotSounds');
     expect(freshSounds.unlockAudio()).toBeNull();
     freshSounds.playReelTick(false);
     freshSounds.playReelLock(0, false);
     freshSounds.playMilestoneWin(false);
-    window.AudioContext = origAC;
-    window.webkitAudioContext = origWac;
+    if (origAC) win.AudioContext = origAC;
+    if (origWac) win.webkitAudioContext = origWac;
   });
 });

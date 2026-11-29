@@ -7,13 +7,17 @@ import {
   getFillerDictionary,
   updateFillerDictionary,
   formatApiError,
-} from './client.js';
-import { translations } from '../i18n/translations.js';
+} from './client';
+import { translations } from '../i18n/translations';
+import type { AppLang, TranslateFn } from '../types/domain';
 
-function makeT(lang = 'en') {
-  return (key, fallback) => {
-    const val = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), translations[lang]);
-    return val !== undefined ? val : fallback ?? key;
+function makeT(lang: AppLang = 'en'): TranslateFn {
+  return (key: string, fallback?: string) => {
+    let acc: unknown = translations[lang];
+    for (const part of key.split('.')) {
+      acc = acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[part] : undefined;
+    }
+    return typeof acc === 'string' ? acc : (fallback ?? key);
   };
 }
 
@@ -129,7 +133,7 @@ describe('api/client.js', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await authApi.register({ email: 'u@test.com', password: 'password1' });
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}'))).toEqual({
       email: 'u@test.com',
       password: 'password1',
     });
@@ -137,7 +141,21 @@ describe('api/client.js', () => {
     await authApi.login({ email: 'u@test.com', password: 'password1' });
     await authApi.me();
     await slotsApi.spin();
-    await presentationsApi.create({ title: 'Talk' });
+    await presentationsApi.create({
+      title: 'Talk',
+      target_duration_sec: 180,
+      actual_duration_sec: 170,
+      word_count: 250,
+      wpm: 130,
+      pause_count: 1,
+      total_pause_sec: 2.0,
+      estimation_method: 'speech_api',
+      score: 90,
+      filler_count: 0,
+      top_fillers_json: '{}',
+      pacing_timeline_json: '[]',
+      verdict: 'Good',
+    });
     await presentationsApi.list();
     await getFillerDictionary();
     await updateFillerDictionary(['like', 'як би']);

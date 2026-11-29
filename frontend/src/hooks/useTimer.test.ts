@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { useTimer } from './useTimer.js';
+import { useTimer } from './useTimer';
 
 describe('useTimer', () => {
   let fakeNow = 1000;
@@ -91,9 +91,9 @@ describe('useTimer', () => {
     const progressEl = document.createElement('div');
 
     const { result, unmount } = renderHook(() => useTimer(20));
-    result.current.remainingDisplayRef.current = remainingEl;
-    result.current.elapsedDisplayRef.current = elapsedEl;
-    result.current.progressBarRef.current = progressEl;
+    (result.current.remainingDisplayRef as { current: HTMLDivElement | null }).current = remainingEl;
+    (result.current.elapsedDisplayRef as { current: HTMLSpanElement | null }).current = elapsedEl;
+    (result.current.progressBarRef as { current: HTMLDivElement | null }).current = progressEl;
 
     act(() => {
       result.current.start();

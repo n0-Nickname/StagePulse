@@ -1,9 +1,9 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import LiveTranscriptPanel from './LiveTranscriptPanel.jsx';
-import { LanguageProvider } from '../context/LanguageContext.jsx';
-import { createSpeechStore, buildCommittedBlocks } from '../stores/speechStore.js';
+import LiveTranscriptPanel from './LiveTranscriptPanel';
+import { LanguageProvider } from '../context/LanguageContext';
+import { createSpeechStore, buildCommittedBlocks } from '../stores/speechStore';
 
 describe('LiveTranscriptPanel', () => {
   beforeEach(() => {
@@ -29,6 +29,8 @@ describe('LiveTranscriptPanel', () => {
     const store = createSpeechStore();
     const words1500 = Array.from({ length: 1500 }, (_, i) => ({
       text: i === 5 ? 'basically' : `token${i}`,
+      startMs: i * 100,
+      endMs: i * 100 + 80,
       join: false,
     }));
     const blocks = buildCommittedBlocks(words1500, []);
@@ -48,19 +50,21 @@ describe('LiveTranscriptPanel', () => {
 
     render(
       <LanguageProvider>
-        <LiveTranscriptPanel title="Live transcript" store={store} speechLang="en-US" />
+        <LiveTranscriptPanel title="Live transcript" store={store} />
       </LanguageProvider>
     );
 
     const renderedBlocks = screen.getAllByTestId('committed-transcript-block');
     expect(renderedBlocks.length).toBe(blocks.length);
-    // Earlier blocks use content-visibility: auto + contain-intrinsic-size
-    expect(renderedBlocks[0].style.contentVisibility).toBe('auto');
-    expect(renderedBlocks[0].style.containIntrinsicSize).toContain('auto');
-    // Filler highlight inside block 0
-    const marks = renderedBlocks[0].querySelectorAll('mark');
-    expect(marks.length).toBe(1);
-    expect(marks[0].textContent).toBe('basically');
+    const firstBlock = renderedBlocks[0];
+    expect(firstBlock).toBeDefined();
+    if (firstBlock) {
+      expect(firstBlock.style.contentVisibility).toBe('auto');
+      expect(firstBlock.style.containIntrinsicSize).toContain('auto');
+      const marks = firstBlock.querySelectorAll('mark');
+      expect(marks.length).toBe(1);
+      expect(marks[0]?.textContent).toBe('basically');
+    }
 
     // Tail renders partial hypothesis
     const tail = screen.getByTestId('live-transcript-tail');
@@ -144,7 +148,6 @@ describe('LiveTranscriptPanel', () => {
         <LiveTranscriptPanel
           title="Live transcript"
           transcript="Hello world like test"
-          speechLang="en-US"
         />
       </LanguageProvider>
     );
@@ -176,9 +179,9 @@ describe('LiveTranscriptPanel', () => {
   it('produces zero transcript highlights when !isPro or when userFillerWords is empty', () => {
     const store = createSpeechStore();
     const words = [
-      { text: 'like', join: false },
-      { text: 'ну', join: false },
-      { text: 'basically', join: false },
+      { text: 'like', startMs: 0, endMs: 80, join: false },
+      { text: 'ну', startMs: 100, endMs: 180, join: false },
+      { text: 'basically', startMs: 200, endMs: 280, join: false },
     ];
     const blocks = buildCommittedBlocks(words, []);
 
@@ -213,6 +216,6 @@ describe('LiveTranscriptPanel', () => {
     });
     const marks = screen.getByTestId('committed-transcript-block').querySelectorAll('mark');
     expect(marks).toHaveLength(1);
-    expect(marks[0].textContent).toBe('ну');
+    expect(marks[0]?.textContent).toBe('ну');
   });
 });

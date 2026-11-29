@@ -1,20 +1,25 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import SlotMachineModal from './SlotMachineModal.jsx';
-import { LanguageProvider } from '../context/LanguageContext.jsx';
-import { slotsApi } from '../api/client.js';
+import SlotMachineModal from './SlotMachineModal';
+import { LanguageProvider } from '../context/LanguageContext';
+import { slotsApi } from '../api/client';
+import type { SlotSpinResponse, UserProfile } from '../types/domain';
 
 const mockRefreshUser = vi.fn().mockResolvedValue({});
 const mockUpdateUser = vi.fn();
-const authState = {
+const authState: {
+  user: UserProfile;
+  refreshUser: typeof mockRefreshUser;
+  updateUser: typeof mockUpdateUser;
+} = {
   user: { id: 1, email: 'tester@example.com', is_pro: false, spin_count: 0, spins_remaining: 3 },
   refreshUser: mockRefreshUser,
   updateUser: mockUpdateUser,
 };
 
-vi.mock('../api/client.js', async () => {
-  const actual = await vi.importActual('../api/client.js');
+vi.mock('../api/client', async () => {
+  const actual = await vi.importActual('../api/client');
   return {
     ...actual,
     slotsApi: {
@@ -23,7 +28,7 @@ vi.mock('../api/client.js', async () => {
   };
 });
 
-vi.mock('../context/AuthContext.jsx', () => ({
+vi.mock('../context/AuthContext', () => ({
   useAuth: () => authState,
 }));
 
@@ -56,12 +61,11 @@ describe('SlotMachineModal', () => {
   });
 
   it('triggers milestone celebration, shake class, staggered 1.0/1.6/2.3s stops, and z-index 99999 confetti canvas', async () => {
-    slotsApi.spin.mockResolvedValue({
+    vi.mocked(slotsApi.spin).mockResolvedValue({
       reels: ['DIAMOND', 'DIAMOND', 'DIAMOND'],
       is_pro: true,
       spin_count: 1,
       spins_remaining: 0,
-      message: 'Milestone unlocked!',
     });
 
     const onClose = vi.fn();
@@ -123,7 +127,7 @@ describe('SlotMachineModal', () => {
       is_pro: false,
       spin_count: 1,
     };
-    slotsApi.spin
+    vi.mocked(slotsApi.spin)
       .mockResolvedValueOnce({
         reels: ['UNKNOWN_SYM', 'MIC', 'FIRE'],
         is_pro: false,
@@ -134,7 +138,7 @@ describe('SlotMachineModal', () => {
         is_pro: false,
         spin_count: 3,
         spins_remaining: 0,
-      })
+      } as unknown as SlotSpinResponse)
       .mockRejectedValueOnce({ status: 400, data: { detail: 'No spins remaining' } });
 
     const onClose = vi.fn();
@@ -174,7 +178,7 @@ describe('SlotMachineModal', () => {
     // Milestone win when canvas getContext returns null skips confetti gracefully
     const origGetCtx = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = vi.fn(() => null);
-    slotsApi.spin.mockResolvedValueOnce({
+    vi.mocked(slotsApi.spin).mockResolvedValueOnce({
       reels: ['DIAMOND', 'DIAMOND', 'DIAMOND'],
       is_pro: true,
       spin_count: 1,
@@ -190,7 +194,7 @@ describe('SlotMachineModal', () => {
 
     // Also test user with undefined spin_count and unmount while spinning
     authState.user = { id: 1, email: 'fresh@example.com', is_pro: false };
-    slotsApi.spin.mockResolvedValueOnce({
+    vi.mocked(slotsApi.spin).mockResolvedValueOnce({
       reels: ['MIC', 'TIMER', 'FIRE'],
       is_pro: false,
       spin_count: 1,
@@ -202,7 +206,8 @@ describe('SlotMachineModal', () => {
       </LanguageProvider>
     );
     await act(async () => {
-      fireEvent.click(screen.getAllByRole('button', { name: /Check Milestone/i })[1]);
+      const checkBtn = screen.getAllByRole('button', { name: /Check Milestone/i })[1];
+      if (checkBtn) fireEvent.click(checkBtn);
     });
     unmount();
 

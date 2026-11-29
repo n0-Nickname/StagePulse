@@ -8,7 +8,28 @@ import {
   computeRollingWpm,
   countNormalizedWords,
   analyzeFillers,
-} from './useSpeechAnalytics.js';
+} from './useSpeechAnalytics';
+import type { AsrEngineAdapter, AsrEngineInitOptions } from '../services/asrAdapter';
+import type { StartMicCaptureOptions } from '../audio/micCapture';
+import type { MicCaptureHandle, TranscriptWord } from '../types/asr';
+import type { SpeechLang } from '../types/domain';
+
+interface MockSpeechRecognition {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: { resultIndex: number; results: unknown[] }) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  abort(): void;
+}
+
+type WinWithSpeech = Window & {
+  SpeechRecognition?: new () => MockSpeechRecognition;
+  webkitSpeechRecognition?: new () => MockSpeechRecognition;
+  AudioContext?: typeof AudioContext;
+};
 
 describe('speech analytics helpers', () => {
   it('computes inter-word timestamp pauses and trailing silence >= 1500ms', () => {
@@ -112,30 +133,30 @@ describe('speech analytics helpers', () => {
 });
 
 describe('useSpeechAnalytics', () => {
-  let rafCallbacks = [];
+  let rafCallbacks: Array<{ id: number; cb: FrameRequestCallback }> = [];
   let rafIdCounter = 1;
 
   beforeEach(() => {
     rafCallbacks = [];
     rafIdCounter = 1;
-    vi.stubGlobal('requestAnimationFrame', (cb) => {
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
       const id = rafIdCounter++;
       rafCallbacks.push({ id, cb });
       return id;
     });
-    vi.stubGlobal('cancelAnimationFrame', (id) => {
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => {
       rafCallbacks = rafCallbacks.filter((item) => item.id !== id);
     });
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
-    delete window.SpeechRecognition;
-    delete window.webkitSpeechRecognition;
-    delete globalThis.Worker;
+    delete (window as WinWithSpeech).SpeechRecognition;
+    delete (window as WinWithSpeech).webkitSpeechRecognition;
+    delete (globalThis as { Worker?: typeof Worker }).Worker;
   });
 
-  const flushRafFrame = async (nowMs) => {
+  const flushRafFrame = async (nowMs: number) => {
     const batch = [...rafCallbacks];
     rafCallbacks = [];
     await act(async () => {
@@ -146,14 +167,14 @@ describe('useSpeechAnalytics', () => {
   };
 
   it('streams audio to injectable AsrEngineAdapter, computes timestamp pauses, WPM, and model progress', async () => {
-    let callbacks = null;
+    let callbacks: AsrEngineInitOptions | null = null;
     const pushAudio = vi.fn();
     const destroy = vi.fn();
     const stopCapture = vi.fn();
-    let captureCallbacks = null;
+    let captureCallbacks: StartMicCaptureOptions | null = null;
 
     const engineFactory = () => ({
-      init: vi.fn(async (opts) => {
+      init: vi.fn(async (opts: AsrEngineInitOptions = {}) => {
         callbacks = opts;
         opts.onProgress?.({ percent: 45, cached: false });
         opts.onProgress?.({ percent: 100, cached: true });
@@ -162,20 +183,20 @@ describe('useSpeechAnalytics', () => {
       destroy,
     });
 
-    const micCaptureFactory = vi.fn(async (opts) => {
+    const micCaptureFactory = vi.fn(async (opts: StartMicCaptureOptions = {}) => {
       captureCallbacks = opts;
-      return { stop: stopCapture };
+      return { stop: stopCapture } as unknown as MicCaptureHandle;
     });
 
     const { result, rerender, unmount } = renderHook(
-      ({ running, elapsed, lang, isPro = true, userFillerWords = ['like'] }) =>
+      ({ running, elapsed, lang, isPro = true, userFillerWords = ['like'] }: { running: boolean; elapsed: number; lang: SpeechLang; isPro?: boolean; userFillerWords?: string[] }) =>
         useSpeechAnalytics(running, elapsed, lang, {
-          engineFactory,
+          engineFactory: engineFactory as unknown as () => AsrEngineAdapter,
           micCaptureFactory,
           isPro,
           userFillerWords,
         }),
-      { initialProps: { running: true, elapsed: 6, lang: 'en-US', isPro: true, userFillerWords: ['like'] } }
+      { initialProps: { running: true, elapsed: 6, lang: 'en-US' as SpeechLang, isPro: true, userFillerWords: ['like'] } }
     );
 
     await waitFor(() => expect(captureCallbacks).not.toBeNull());
@@ -184,19 +205,19 @@ describe('useSpeechAnalytics', () => {
     // Stream mic chunk & RMS
     act(() => {
       const chunk = new Float32Array([0.05, -0.05]);
-      captureCallbacks.onRms(0.08);
-      captureCallbacks.onChunk(chunk);
+      captureCallbacks!.onRms?.(0.08);
+      captureCallbacks!.onChunk?.(chunk);
     });
     expect(pushAudio).toHaveBeenCalledTimes(1);
     expect(result.current.rmsLevel).toBeGreaterThan(0);
 
     // Emit timestamped words with a 1.8s committed word gap (2500 - 700 = 1800ms >= 1500ms)
     act(() => {
-      callbacks.onTranscript({
+      callbacks!.onTranscript?.({
         words: [
-          { text: 'Hello', startMs: 200, endMs: 700 },
-          { text: 'like', startMs: 2500, endMs: 2900 },
-          { text: 'world', startMs: 3000, endMs: 3400 },
+          { text: 'Hello', startMs: 200, endMs: 700, join: false },
+          { text: 'like', startMs: 2500, endMs: 2900, join: false },
+          { text: 'world', startMs: 3000, endMs: 3400, join: false },
         ],
         fullText: 'Hello like world',
         isFinal: true,
@@ -225,12 +246,12 @@ describe('useSpeechAnalytics', () => {
 
     // Empty transcript payload resets words safely
     act(() => {
-      callbacks.onTranscript({ words: null, fullText: '' });
+      callbacks!.onTranscript?.({ words: null as unknown as TranscriptWord[], fullText: '', isFinal: true });
     });
     expect(result.current.wordCount).toBe(0);
 
     await act(async () => {
-      rerender({ running: false, elapsed: 6, lang: 'en-US' });
+      rerender({ running: false, elapsed: 6, lang: 'en-US', isPro: false, userFillerWords: [] });
     });
     expect(stopCapture).toHaveBeenCalled();
     expect(destroy).toHaveBeenCalled();
@@ -244,7 +265,7 @@ describe('useSpeechAnalytics', () => {
       destroy: vi.fn(),
     });
     const { result: r1 } = renderHook(() =>
-      useSpeechAnalytics(true, 0, 'uk-UA', { engineFactory: permEngineFactory })
+      useSpeechAnalytics(true, 0, 'uk-UA', { engineFactory: permEngineFactory as unknown as () => AsrEngineAdapter })
     );
     await waitFor(() => expect(r1.current.isSimulatedMic).toBe(true));
     expect(r1.current.micError).toBe('Permission denied');
@@ -255,17 +276,17 @@ describe('useSpeechAnalytics', () => {
       destroy: vi.fn(),
     });
     const { result: r2 } = renderHook(() =>
-      useSpeechAnalytics(true, 0, 'uk-UA', { engineFactory: wasmFailFactory })
+      useSpeechAnalytics(true, 0, 'uk-UA', { engineFactory: wasmFailFactory as unknown as () => AsrEngineAdapter })
     );
     await waitFor(() => expect(r2.current.estimationMethod).toBe('audio_burst'));
 
     // 3. Cancellation right after adapter.init resolves & right after micCapture resolves
-    let resolveInit;
+    let resolveInit!: () => void;
     const destroySpy = vi.fn();
     const stopSpy = vi.fn();
     const lateEngineFactory = () => ({
       init: () =>
-        new Promise((res) => {
+        new Promise<void>((res) => {
           if (!resolveInit) resolveInit = res;
         }),
       destroy: destroySpy,
@@ -273,7 +294,7 @@ describe('useSpeechAnalytics', () => {
 
     const { rerender: rerenderLate } = renderHook(
       ({ running }) =>
-        useSpeechAnalytics(running, 0, 'uk-UA', { engineFactory: lateEngineFactory }),
+        useSpeechAnalytics(running, 0, 'uk-UA', { engineFactory: lateEngineFactory as unknown as () => AsrEngineAdapter }),
       { initialProps: { running: true } }
     );
     await act(async () => {
@@ -284,9 +305,9 @@ describe('useSpeechAnalytics', () => {
     });
     expect(destroySpy).toHaveBeenCalled();
 
-    let resolveCap;
+    let resolveCap!: (h: MicCaptureHandle) => void;
     const lateCapFactory = () =>
-      new Promise((res) => {
+      new Promise<MicCaptureHandle>((res) => {
         resolveCap = res;
       });
     const okEngineFactory = () => ({
@@ -296,7 +317,7 @@ describe('useSpeechAnalytics', () => {
     const { rerender: rerenderCap } = renderHook(
       ({ running }) =>
         useSpeechAnalytics(running, 0, 'uk-UA', {
-          engineFactory: okEngineFactory,
+          engineFactory: okEngineFactory as unknown as () => AsrEngineAdapter,
           micCaptureFactory: lateCapFactory,
         }),
       { initialProps: { running: true } }
@@ -305,17 +326,17 @@ describe('useSpeechAnalytics', () => {
       rerenderCap({ running: false });
     });
     await act(async () => {
-      resolveCap({ stop: stopSpy });
+      resolveCap({ stop: stopSpy } as unknown as MicCaptureHandle);
     });
     expect(stopSpy).toHaveBeenCalled();
 
     // 4. Late onProgress / onTranscript / Permission catch after cancellation + default Worker path
-    let lateOpts = null;
-    let rejectLateInit = null;
+    let lateOpts: AsrEngineInitOptions | null = null;
+    let rejectLateInit: ((e: Error) => void) | null = null;
     const lateCancelledEngine = () => ({
-      init: (opts) => {
+      init: (opts: AsrEngineInitOptions = {}) => {
         if (!lateOpts) lateOpts = opts;
-        return new Promise((_, rej) => {
+        return new Promise<void>((_, rej) => {
           if (!rejectLateInit) rejectLateInit = rej;
         });
       },
@@ -323,67 +344,66 @@ describe('useSpeechAnalytics', () => {
     });
     const { rerender: rerenderLateCb } = renderHook(
       ({ running }) =>
-        useSpeechAnalytics(running, 0, 'uk-UA', { engineFactory: lateCancelledEngine }),
+        useSpeechAnalytics(running, 0, 'uk-UA', { engineFactory: lateCancelledEngine as unknown as () => AsrEngineAdapter }),
       { initialProps: { running: true } }
     );
     await act(async () => {
       rerenderLateCb({ running: false });
     });
     await act(async () => {
-      lateOpts.onProgress({ percent: 50, cached: false });
-      lateOpts.onTranscript({ words: [{ text: 'late', startMs: 0, endMs: 100 }], fullText: 'late' });
-      rejectLateInit(new Error('Permission denied late'));
+      lateOpts!.onProgress?.({ percent: 50, cached: false });
+      lateOpts!.onTranscript?.({ words: [{ text: 'late', startMs: 0, endMs: 100, join: false }], fullText: 'late', isFinal: true });
+      rejectLateInit?.(new Error('Permission denied late'));
     });
 
     // 5. Default Worker path without engineFactory
     globalThis.Worker = class {
-      constructor() {
-        this.onmessage = null;
-        this.onerror = null;
-        this.postMessage = () => {
-          this.onmessage?.({ data: { type: 'ENGINE_ERROR', message: 'offline' } });
-        };
-        this.terminate = vi.fn();
-      }
-    };
+      onmessage: ((e: { data: unknown }) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      postMessage = () => {
+        this.onmessage?.({ data: { type: 'ENGINE_ERROR', message: 'offline' } });
+      };
+      terminate = vi.fn();
+    } as unknown as typeof Worker;
     const { result: rWorker } = renderHook(() => useSpeechAnalytics(true, 0, 'en-US'));
     await waitFor(() => expect(rWorker.current.estimationMethod).toBe('audio_burst'));
   });
 
   it('uses Web Speech API when available, tracks transcripts, fillers, pacing timeline, and audio bursts', async () => {
-    let lastRec = null;
-    class MockSpeechRecognition {
+    let lastRec: MockSpeechRecognition | null = null;
+    class MockSpeechRecognitionImpl implements MockSpeechRecognition {
+      continuous = false;
+      interimResults = false;
+      lang = '';
+      onresult: ((event: { resultIndex: number; results: unknown[] }) => void) | null = null;
+      onerror: ((event: { error?: string }) => void) | null = null;
+      onend: (() => void) | null = null;
       constructor() {
-        this.continuous = false;
-        this.interimResults = false;
-        this.lang = '';
-        this.onresult = null;
-        this.onerror = null;
-        this.onend = null;
         lastRec = this;
       }
       start() {}
       abort() {}
     }
-    window.SpeechRecognition = MockSpeechRecognition;
+    (window as WinWithSpeech).SpeechRecognition = MockSpeechRecognitionImpl;
 
-    const getFloat = vi.fn((arr) => arr.fill(0.08));
+    const getFloat = vi.fn((arr: Float32Array) => arr.fill(0.08));
     const origCreateAnalyser = window.AudioContext.prototype.createAnalyser;
-    window.AudioContext.prototype.createAnalyser = () => ({
-      fftSize: 512,
-      frequencyBinCount: 256,
-      smoothingTimeConstant: 0.75,
-      getFloatTimeDomainData: getFloat,
-      getByteFrequencyData: vi.fn((arr) => arr.fill(120)),
-    });
+    window.AudioContext.prototype.createAnalyser = () =>
+      ({
+        fftSize: 512,
+        frequencyBinCount: 256,
+        smoothingTimeConstant: 0.75,
+        getFloatTimeDomainData: getFloat,
+        getByteFrequencyData: vi.fn((arr: Uint8Array) => arr.fill(120)),
+      }) as unknown as AnalyserNode;
 
     const { result, rerender, unmount } = renderHook(
-      ({ running, elapsed, lang }) =>
+      ({ running, elapsed, lang }: { running: boolean; elapsed: number; lang: SpeechLang }) =>
         useSpeechAnalytics(running, elapsed, lang, {
           isPro: true,
           userFillerWords: ['like', 'um', 'basically'],
         }),
-      { initialProps: { running: false, elapsed: 0, lang: 'en-US' } }
+      { initialProps: { running: false, elapsed: 0, lang: 'en-US' as SpeechLang } }
     );
 
     expect(result.current.wpm).toBe(0);
@@ -393,14 +413,14 @@ describe('useSpeechAnalytics', () => {
       rerender({ running: true, elapsed: 0, lang: 'en-US' });
     });
     await waitFor(() => expect(lastRec).not.toBeNull());
-    expect(lastRec.lang).toBe('en-US');
+    expect(lastRec!.lang).toBe('en-US');
 
     await act(async () => {
-      lastRec.onresult({
+      lastRec!.onresult?.({
         resultIndex: 0,
         results: [Object.assign([{ transcript: '   ' }], { isFinal: true })],
       });
-      lastRec.onresult({
+      lastRec!.onresult?.({
         resultIndex: 0,
         results: [
           Object.assign([{ transcript: '   ' }], { isFinal: true }),
@@ -418,20 +438,20 @@ describe('useSpeechAnalytics', () => {
     await flushRafFrame(100);
     await flushRafFrame(1200);
 
-    getFloat.mockImplementation((arr) => arr.fill(0.005));
+    getFloat.mockImplementation((arr: Float32Array) => arr.fill(0.005));
     await flushRafFrame(1300);
-    getFloat.mockImplementation((arr) => arr.fill(0.4));
+    getFloat.mockImplementation((arr: Float32Array) => arr.fill(0.4));
     await flushRafFrame(1500);
 
     // RMS remains purely visual; no RMS-driven pauses
-    getFloat.mockImplementation((arr) => arr.fill(0.002));
+    getFloat.mockImplementation((arr: Float32Array) => arr.fill(0.002));
     await flushRafFrame(1600);
     await flushRafFrame(3200);
     await flushRafFrame(3400);
     expect(result.current.pauseCount).toBe(0);
     expect(result.current.isSilentPause).toBe(false);
 
-    getFloat.mockImplementation((arr) => arr.fill(0.4));
+    getFloat.mockImplementation((arr: Float32Array) => arr.fill(0.4));
     await flushRafFrame(3500);
     expect(result.current.liveRmsRef.current).toBeGreaterThan(0);
 
@@ -442,9 +462,9 @@ describe('useSpeechAnalytics', () => {
     expect(['too_slow', 'optimal', 'too_fast']).toContain(result.current.pacingZone);
 
     await act(async () => {
-      lastRec.onend();
-      lastRec.onerror({ error: '' });
-      lastRec.onerror({ error: 'network' });
+      lastRec!.onend?.();
+      lastRec!.onerror?.({ error: '' });
+      lastRec!.onerror?.({ error: 'network' });
     });
     expect(result.current.estimationMethod).toBe('audio_burst');
 
@@ -471,24 +491,24 @@ describe('useSpeechAnalytics', () => {
   it('falls back to simulated mic when getUserMedia rejects or mediaDevices missing, and supports uk-UA fillers & webkitAudioContext', async () => {
     const origMediaDevices = navigator.mediaDevices;
     const origAC = window.AudioContext;
-    delete window.AudioContext;
-    let ukRec = null;
-    window.SpeechRecognition = class {
+    delete (window as WinWithSpeech).AudioContext;
+    let ukRec: { onresult?: ((e: unknown) => void) | null } | null = null;
+    (window as WinWithSpeech).SpeechRecognition = class {
       start() {
-        ukRec = this;
+        ukRec = this as unknown as { onresult?: ((e: unknown) => void) | null };
       }
       abort() {}
-    };
+    } as unknown as new () => MockSpeechRecognition;
 
     vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockRejectedValueOnce(undefined);
 
     const { result, rerender, unmount } = renderHook(
-      ({ running, elapsed, lang }) =>
+      ({ running, elapsed, lang }: { running: boolean; elapsed: number; lang: SpeechLang }) =>
         useSpeechAnalytics(running, elapsed, lang, {
           isPro: true,
           userFillerWords: ['ну', 'типу', 'власне'],
         }),
-      { initialProps: { running: true, elapsed: 15, lang: 'uk-UA' } }
+      { initialProps: { running: true, elapsed: 15, lang: 'uk-UA' as SpeechLang } }
     );
 
     await waitFor(() => expect(result.current.isSimulatedMic).toBe(true));
@@ -519,7 +539,7 @@ describe('useSpeechAnalytics', () => {
     });
     await waitFor(() => expect(ukRec).not.toBeNull());
     await act(async () => {
-      ukRec.onresult({
+      ukRec!.onresult?.({
         resultIndex: 0,
         results: [Object.assign([{ transcript: 'Ну типу це власне тест' }], { isFinal: true })],
       });
@@ -543,26 +563,26 @@ describe('useSpeechAnalytics', () => {
       configurable: true,
     });
     window.AudioContext = origAC;
-    delete window.SpeechRecognition;
+    delete (window as WinWithSpeech).SpeechRecognition;
     unmount();
   });
 
   it('handles SpeechRecognition start/restart errors, missing constructor, and all pacingZone bounds', async () => {
     const { result, rerender } = renderHook(
-      ({ running, elapsed, lang }) => useSpeechAnalytics(running, elapsed, lang),
-      { initialProps: { running: true, elapsed: 0, lang: 'uk-UA' } }
+      ({ running, elapsed, lang }: { running: boolean; elapsed: number; lang: SpeechLang }) => useSpeechAnalytics(running, elapsed, lang),
+      { initialProps: { running: true, elapsed: 0, lang: 'uk-UA' as SpeechLang } }
     );
 
     await waitFor(() => expect(result.current.estimationMethod).toBe('audio_burst'));
 
-    window.webkitSpeechRecognition = class {
+    (window as WinWithSpeech).webkitSpeechRecognition = class {
       start() {
         throw new Error('start failed');
       }
       abort() {
         throw new Error('abort failed');
       }
-    };
+    } as unknown as new () => MockSpeechRecognition;
 
     await act(async () => {
       rerender({ running: false, elapsed: 0, lang: 'uk-UA' });
@@ -572,18 +592,18 @@ describe('useSpeechAnalytics', () => {
     });
     await waitFor(() => expect(result.current.estimationMethod).toBe('audio_burst'));
 
-    let recInstance = null;
-    window.webkitSpeechRecognition = class {
+    let recInstance: { onend?: (() => void) | null } | null = null;
+    (window as WinWithSpeech).webkitSpeechRecognition = class {
+      calls = 0;
       constructor() {
-        recInstance = this;
-        this.calls = 0;
+        recInstance = this as unknown as { onend?: (() => void) | null };
       }
       start() {
         this.calls += 1;
         if (this.calls > 1) throw new Error('restart failed');
       }
       abort() {}
-    };
+    } as unknown as new () => MockSpeechRecognition;
 
     await act(async () => {
       result.current.resetAnalytics();
@@ -603,13 +623,14 @@ describe('useSpeechAnalytics', () => {
     // Exercise syllable burst > speechWords branch in speech_api mode
     const origAnalyser = window.AudioContext.prototype.createAnalyser;
     let fakeSample = 0.01;
-    window.AudioContext.prototype.createAnalyser = () => ({
-      fftSize: 512,
-      frequencyBinCount: 256,
-      smoothingTimeConstant: 0.75,
-      getFloatTimeDomainData: (arr) => arr.fill(fakeSample),
-      getByteFrequencyData: (arr) => arr.fill(50),
-    });
+    window.AudioContext.prototype.createAnalyser = () =>
+      ({
+        fftSize: 512,
+        frequencyBinCount: 256,
+        smoothingTimeConstant: 0.75,
+        getFloatTimeDomainData: (arr: Float32Array) => arr.fill(fakeSample),
+        getByteFrequencyData: (arr: Uint8Array) => arr.fill(50),
+      }) as unknown as AnalyserNode;
     await act(async () => {
       rerender({ running: false, elapsed: 0, lang: 'uk-UA' });
     });
@@ -627,7 +648,7 @@ describe('useSpeechAnalytics', () => {
     window.AudioContext.prototype.createAnalyser = origAnalyser;
 
     await act(async () => {
-      recInstance.onend();
+      recInstance!.onend?.();
     });
     expect(result.current.estimationMethod).toBe('audio_burst');
 
@@ -650,8 +671,8 @@ describe('useSpeechAnalytics', () => {
 
   it('stops media stream tracks or ignores rejection if getUserMedia settles after running stops', async () => {
     const stopTrack = vi.fn();
-    let resolveMedia;
-    let rejectMedia;
+    let resolveMedia!: (s: MediaStream) => void;
+    let rejectMedia!: (e: Error) => void;
     vi.spyOn(navigator.mediaDevices, 'getUserMedia')
       .mockImplementationOnce(
         () =>
@@ -676,7 +697,7 @@ describe('useSpeechAnalytics', () => {
     });
 
     await act(async () => {
-      resolveMedia({ getTracks: () => [{ stop: stopTrack }] });
+      resolveMedia({ getTracks: () => [{ stop: stopTrack } as unknown as MediaStreamTrack] } as unknown as MediaStream);
     });
 
     expect(stopTrack).toHaveBeenCalledTimes(1);
@@ -703,7 +724,7 @@ describe('useSpeechAnalytics', () => {
       destroy: vi.fn(),
     });
     const { result, unmount } = renderHook(() =>
-      useSpeechAnalytics(true, 0, 'en-US', { engineFactory: failFactory })
+      useSpeechAnalytics(true, 0, 'en-US', { engineFactory: failFactory as unknown as () => AsrEngineAdapter })
     );
     await waitFor(() => expect(result.current.engineError).toBe('HTML 404 fallback for model'));
     expect(errorSpy).toHaveBeenCalled();
@@ -715,24 +736,24 @@ describe('useSpeechAnalytics', () => {
     unmount();
 
     // Case 2: Runtime onError callback after init resolves
-    let initOpts = null;
+    let initOpts: AsrEngineInitOptions | null = null;
     const runtimeErrFactory = () => ({
-      init: vi.fn(async (opts) => {
+      init: vi.fn(async (opts: AsrEngineInitOptions = {}) => {
         initOpts = opts;
       }),
       pushAudio: vi.fn(),
       destroy: vi.fn(),
     });
-    const runtimeCapFactory = vi.fn(async () => ({ stop: vi.fn() }));
+    const runtimeCapFactory = vi.fn(async () => ({ stop: vi.fn() } as unknown as MicCaptureHandle));
     const { result: r2, unmount: u2 } = renderHook(() =>
       useSpeechAnalytics(true, 0, 'en-US', {
-        engineFactory: runtimeErrFactory,
+        engineFactory: runtimeErrFactory as unknown as () => AsrEngineAdapter,
         micCaptureFactory: runtimeCapFactory,
       })
     );
     await waitFor(() => expect(initOpts).not.toBeNull());
     act(() => {
-      initOpts.onError(new Error('Runtime WASM trap'));
+      initOpts!.onError?.(new Error('Runtime WASM trap'));
     });
     expect(r2.current.engineError).toBe('Runtime WASM trap');
     u2();
@@ -780,19 +801,19 @@ describe('useSpeechAnalytics', () => {
       )
     ).toBe(120);
 
-    let callbacks = null;
+    let callbacks: AsrEngineInitOptions | null = null;
     const engineFactory = () => ({
-      init: vi.fn(async (opts) => {
+      init: vi.fn(async (opts: AsrEngineInitOptions = {}) => {
         callbacks = opts;
       }),
       pushAudio: vi.fn(),
       destroy: vi.fn(),
     });
-    const micCaptureFactory = vi.fn(async () => ({ stop: vi.fn() }));
+    const micCaptureFactory = vi.fn(async () => ({ stop: vi.fn() } as unknown as MicCaptureHandle));
 
     const { result, rerender, unmount } = renderHook(
       ({ running, elapsed }) =>
-        useSpeechAnalytics(running, elapsed, 'en-US', { engineFactory, micCaptureFactory }),
+        useSpeechAnalytics(running, elapsed, 'en-US', { engineFactory: engineFactory as unknown as () => AsrEngineAdapter, micCaptureFactory }),
       { initialProps: { running: true, elapsed: 0 } }
     );
     await waitFor(() => expect(callbacks).not.toBeNull());
@@ -805,7 +826,7 @@ describe('useSpeechAnalytics', () => {
 
     // First speech detected at elapsed=10s via partial fullText (committed words still empty)
     act(() => {
-      callbacks.onTranscript({
+      callbacks!.onTranscript?.({
         words: [],
         fullText: 'One two three four five',
         isFinal: false,
@@ -819,8 +840,8 @@ describe('useSpeechAnalytics', () => {
       rerender({ running: true, elapsed: 20 });
     });
     act(() => {
-      callbacks.onTranscript({
-        words: new Array(20).fill(0).map((_, i) => ({ text: `w${i}`, startMs: 10000 + i * 400, endMs: 10300 + i * 400 })),
+      callbacks!.onTranscript?.({
+        words: new Array(20).fill(0).map((_, i) => ({ text: `w${i}`, startMs: 10000 + i * 400, endMs: 10300 + i * 400, join: false })),
         fullText: new Array(20).fill('word').join(' '),
         isFinal: true,
       });
@@ -832,8 +853,8 @@ describe('useSpeechAnalytics', () => {
 
   it('coalesces rapid partial TRANSCRIPT_UPDATE messages (~135ms) and pre-warms WASM + CacheStorage on mount', async () => {
     vi.useFakeTimers();
-    let callbacks = null;
-    const initSpy = vi.fn(async (opts) => {
+    let callbacks: AsrEngineInitOptions | null = null;
+    const initSpy = vi.fn(async (opts: AsrEngineInitOptions = {}) => {
       callbacks = opts;
     });
     const engineFactory = vi.fn(() => ({
@@ -841,12 +862,12 @@ describe('useSpeechAnalytics', () => {
       pushAudio: vi.fn(),
       destroy: vi.fn(),
     }));
-    const micCaptureFactory = vi.fn(async () => ({ stop: vi.fn() }));
+    const micCaptureFactory = vi.fn(async () => ({ stop: vi.fn() } as unknown as MicCaptureHandle));
 
     // Mount with running=false -> triggers mount-time WASM warmup & CacheStorage check
     const { result, rerender, unmount } = renderHook(
       ({ running, elapsed }) =>
-        useSpeechAnalytics(running, elapsed, 'uk-UA', { engineFactory, micCaptureFactory }),
+        useSpeechAnalytics(running, elapsed, 'uk-UA', { engineFactory: engineFactory as unknown as () => AsrEngineAdapter, micCaptureFactory }),
       { initialProps: { running: false, elapsed: 0 } }
     );
 
@@ -862,13 +883,13 @@ describe('useSpeechAnalytics', () => {
 
     // Leading partial fires immediately, rapid subsequent partials within 135ms coalesce
     act(() => {
-      callbacks.onTranscript({ words: [], fullText: 'Перше', isFinal: false });
+      callbacks!.onTranscript?.({ words: [], fullText: 'Перше', isFinal: false });
     });
     expect(result.current.liveTranscript).toBe('Перше');
 
     act(() => {
-      callbacks.onTranscript({ words: [], fullText: 'Перше друге', isFinal: false });
-      callbacks.onTranscript({ words: [], fullText: 'Перше друге третє', isFinal: false });
+      callbacks!.onTranscript?.({ words: [], fullText: 'Перше друге', isFinal: false });
+      callbacks!.onTranscript?.({ words: [], fullText: 'Перше друге третє', isFinal: false });
     });
     // Still 'Перше' before throttle window elapses
     expect(result.current.liveTranscript).toBe('Перше');
@@ -881,9 +902,9 @@ describe('useSpeechAnalytics', () => {
 
     // Final commit arriving while a trailing partial timer is pending clears the timer immediately
     act(() => {
-      callbacks.onTranscript({ words: [], fullText: 'Перше друге третє чотири', isFinal: false });
-      callbacks.onTranscript({
-        words: [{ text: 'final', startMs: 0, endMs: 200 }],
+      callbacks!.onTranscript?.({ words: [], fullText: 'Перше друге третє чотири', isFinal: false });
+      callbacks!.onTranscript?.({
+        words: [{ text: 'final', startMs: 0, endMs: 200, join: false }],
         fullText: 'final',
         isFinal: true,
       });
@@ -893,8 +914,8 @@ describe('useSpeechAnalytics', () => {
 
     // Trigger pending partial timer right before unmount/stop to verify timer cleanup
     act(() => {
-      callbacks.onTranscript({ words: [], fullText: 'final один', isFinal: false });
-      callbacks.onTranscript({ words: [], fullText: 'final один два', isFinal: false });
+      callbacks!.onTranscript?.({ words: [], fullText: 'final один', isFinal: false });
+      callbacks!.onTranscript?.({ words: [], fullText: 'final один два', isFinal: false });
     });
 
     vi.useRealTimers();
@@ -906,13 +927,13 @@ describe('useSpeechAnalytics', () => {
     const origCaches = globalThis.caches;
     Object.defineProperty(globalThis, 'caches', { value: undefined, configurable: true });
 
-    let warmupOpts = null;
-    let resolveWarmup = null;
+    let warmupOpts: AsrEngineInitOptions | null = null;
+    let resolveWarmup: (() => void) | null = null;
     const destroySpy = vi.fn();
     const engineFactory = vi.fn(() => ({
-      init: vi.fn((opts) => {
+      init: vi.fn((opts: AsrEngineInitOptions = {}) => {
         warmupOpts = opts;
-        return new Promise((res) => {
+        return new Promise<void>((res) => {
           resolveWarmup = res;
         });
       }),
@@ -921,8 +942,9 @@ describe('useSpeechAnalytics', () => {
     }));
 
     const { rerender, unmount } = renderHook(
-      ({ running, lang }) => useSpeechAnalytics(running, 0, lang, { engineFactory }),
-      { initialProps: { running: false, lang: 'uk-UA' } }
+      ({ running, lang }: { running: boolean; lang: SpeechLang }) =>
+        useSpeechAnalytics(running, 0, lang, { engineFactory: engineFactory as unknown as () => AsrEngineAdapter }),
+      { initialProps: { running: false, lang: 'uk-UA' as SpeechLang } }
     );
     await waitFor(() => expect(warmupOpts).not.toBeNull());
 
@@ -936,12 +958,12 @@ describe('useSpeechAnalytics', () => {
       configurable: true,
     });
     const h2 = renderHook(
-      ({ running, lang }) =>
+      ({ running, lang }: { running: boolean; lang: SpeechLang }) =>
         useSpeechAnalytics(running, 0, lang, {
-          engineFactory,
-          micCaptureFactory: vi.fn(async () => ({ stop: vi.fn() })),
+          engineFactory: engineFactory as unknown as () => AsrEngineAdapter,
+          micCaptureFactory: vi.fn(async () => ({ stop: vi.fn() } as unknown as MicCaptureHandle)),
         }),
-      { initialProps: { running: false, lang: 'uk-UA' } }
+      { initialProps: { running: false, lang: 'uk-UA' as SpeechLang } }
     );
     await waitFor(() => expect(engineFactory).toHaveBeenCalledTimes(2));
 
@@ -952,24 +974,25 @@ describe('useSpeechAnalytics', () => {
     await waitFor(() => expect(engineFactory).toHaveBeenCalledTimes(3));
     expect(destroySpy).toHaveBeenCalledTimes(2);
     await act(async () => {
-      resolveWarmup();
+      resolveWarmup?.();
     });
     h2.unmount();
 
     // 3. Reusing pending warmed engine: onProgress/onError fire after Start, then stop cancels before init resolves
-    let pendingOpts = null;
-    let resolvePending = null;
+    let pendingOpts: AsrEngineInitOptions | null = null;
+    let resolvePending: (() => void) | null = null;
     const pendingFactory = vi.fn(() => ({
-      init: vi.fn((opts) => {
+      init: vi.fn((opts: AsrEngineInitOptions = {}) => {
         pendingOpts = opts;
-        return new Promise((res) => {
+        return new Promise<void>((res) => {
           resolvePending = res;
         });
       }),
       destroy: destroySpy,
     }));
     const h3 = renderHook(
-      ({ running }) => useSpeechAnalytics(running, 0, 'en-US', { engineFactory: pendingFactory }),
+      ({ running }) =>
+        useSpeechAnalytics(running, 0, 'en-US', { engineFactory: pendingFactory as unknown as () => AsrEngineAdapter }),
       { initialProps: { running: false } }
     );
     await waitFor(() => expect(pendingOpts).not.toBeNull());
@@ -978,8 +1001,8 @@ describe('useSpeechAnalytics', () => {
       h3.rerender({ running: true });
     });
     act(() => {
-      pendingOpts.onProgress({ percent: 80, cached: false });
-      pendingOpts.onError(new Error('Warmup error handed off'));
+      pendingOpts!.onProgress?.({ percent: 80, cached: false });
+      pendingOpts!.onError?.(new Error('Warmup error handed off'));
     });
     expect(h3.result.current.modelProgress.percent).toBe(80);
     expect(h3.result.current.engineError).toBe('Warmup error handed off');
@@ -989,7 +1012,7 @@ describe('useSpeechAnalytics', () => {
       h3.rerender({ running: false });
     });
     await act(async () => {
-      resolvePending();
+      resolvePending?.();
     });
     h3.unmount();
 
@@ -1002,30 +1025,30 @@ describe('useSpeechAnalytics', () => {
     vi.stubEnv('VITE_LOG_LEVEL', 'debug');
     const debugSpy = vi.spyOn(console, 'debug').mockImplementation(() => {});
 
-    let callbacks = null;
-    let captureOpts = null;
+    let callbacks: AsrEngineInitOptions | null = null;
+    let captureOpts: StartMicCaptureOptions | null = null;
     const engineFactory = () => ({
-      init: vi.fn(async (opts) => {
+      init: vi.fn(async (opts: AsrEngineInitOptions = {}) => {
         callbacks = opts;
       }),
       pushAudio: vi.fn(),
       destroy: vi.fn(),
     });
-    const micCaptureFactory = vi.fn(async (opts) => {
+    const micCaptureFactory = vi.fn(async (opts: StartMicCaptureOptions = {}) => {
       captureOpts = opts;
-      return { stop: vi.fn() };
+      return { stop: vi.fn() } as unknown as MicCaptureHandle;
     });
 
     const { result, rerender, unmount } = renderHook(
       ({ running, elapsed }) =>
-        useSpeechAnalytics(running, elapsed, 'uk-UA', { engineFactory, micCaptureFactory }),
+        useSpeechAnalytics(running, elapsed, 'uk-UA', { engineFactory: engineFactory as unknown as () => AsrEngineAdapter, micCaptureFactory }),
       { initialProps: { running: true, elapsed: 0 } }
     );
     await vi.waitFor(() => expect(captureOpts).not.toBeNull());
 
     // 1. Before first spoken word: even 3s of silence/low RMS does NOT trigger live pause
     act(() => {
-      captureOpts.onRms(0.0001);
+      captureOpts!.onRms?.(0.0001);
     });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3000);
@@ -1036,8 +1059,8 @@ describe('useSpeechAnalytics', () => {
 
     // 2. First spoken word commits -> initializes lastWordActivityAt; <1500ms keeps isSpeaking=true
     act(() => {
-      callbacks.onTranscript({
-        words: [{ text: 'Перше', startMs: 3000, endMs: 3400 }],
+      callbacks!.onTranscript?.({
+        words: [{ text: 'Перше', startMs: 3000, endMs: 3400, join: false }],
         fullText: 'Перше',
         isFinal: true,
       });
@@ -1051,8 +1074,8 @@ describe('useSpeechAnalytics', () => {
 
     // 3. Partial text actively streaming -> suppresses live active pause even after >= 1500ms
     act(() => {
-      callbacks.onTranscript({
-        words: [{ text: 'Перше', startMs: 3000, endMs: 3400 }],
+      callbacks!.onTranscript?.({
+        words: [{ text: 'Перше', startMs: 3000, endMs: 3400, join: false }],
         fullText: 'Перше слово',
         isFinal: false,
       });
@@ -1065,10 +1088,10 @@ describe('useSpeechAnalytics', () => {
 
     // 4. Commit clears partial streaming; after 2200ms without new words, live active pause ticks
     act(() => {
-      callbacks.onTranscript({
+      callbacks!.onTranscript?.({
         words: [
-          { text: 'Перше', startMs: 3000, endMs: 3400 },
-          { text: 'слово', startMs: 3500, endMs: 3900 },
+          { text: 'Перше', startMs: 3000, endMs: 3400, join: false },
+          { text: 'слово', startMs: 3500, endMs: 3900, join: false },
         ],
         fullText: 'Перше слово',
         isFinal: true,
@@ -1076,7 +1099,7 @@ describe('useSpeechAnalytics', () => {
     });
     // Low/high RMS does NOT trigger or reset pause
     act(() => {
-      captureOpts.onRms(0.001);
+      captureOpts!.onRms?.(0.001);
     });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2200);
@@ -1089,11 +1112,11 @@ describe('useSpeechAnalytics', () => {
 
     // 5. New words commit with a deterministic 2.2s gap (6100 - 3900 = 2200ms) -> live pause resets & committed gap takes over
     act(() => {
-      callbacks.onTranscript({
+      callbacks!.onTranscript?.({
         words: [
-          { text: 'Перше', startMs: 3000, endMs: 3400 },
-          { text: 'слово', startMs: 3500, endMs: 3900 },
-          { text: 'далі', startMs: 6100, endMs: 6500 },
+          { text: 'Перше', startMs: 3000, endMs: 3400, join: false },
+          { text: 'слово', startMs: 3500, endMs: 3900, join: false },
+          { text: 'далі', startMs: 6100, endMs: 6500, join: false },
         ],
         fullText: 'Перше слово далі',
         isFinal: true,
@@ -1149,19 +1172,19 @@ describe('useSpeechAnalytics', () => {
     ).toBe(30); // prev.endMs <= 0 skipped
 
     // 2) Hook integration: 30 words spoken across 75s elapsed with a 60s away-from-mic gap -> WPM reflects 30s active time (60 WPM), not 75s (24 WPM)
-    let callbacks = null;
+    let callbacks: AsrEngineInitOptions | null = null;
     const engineFactory = () => ({
-      init: vi.fn(async (opts) => {
+      init: vi.fn(async (opts: AsrEngineInitOptions = {}) => {
         callbacks = opts;
       }),
       pushAudio: vi.fn(),
       destroy: vi.fn(),
     });
-    const micCaptureFactory = vi.fn(async () => ({ stop: vi.fn() }));
+    const micCaptureFactory = vi.fn(async () => ({ stop: vi.fn() } as unknown as MicCaptureHandle));
 
     const { result, rerender, unmount } = renderHook(
       ({ running, elapsed }) =>
-        useSpeechAnalytics(running, elapsed, 'en-US', { engineFactory, micCaptureFactory }),
+        useSpeechAnalytics(running, elapsed, 'en-US', { engineFactory: engineFactory as unknown as () => AsrEngineAdapter, micCaptureFactory }),
       { initialProps: { running: true, elapsed: 75 } }
     );
     await waitFor(() => expect(callbacks).not.toBeNull());
@@ -1171,16 +1194,18 @@ describe('useSpeechAnalytics', () => {
         text: `w${i}`,
         startMs: i * 300,
         endMs: i * 300 + 200,
+        join: false,
       })),
       ...Array.from({ length: 15 }, (_, i) => ({
         text: `w${15 + i}`,
         startMs: 64200 + i * 300, // 60,000ms gap after w14 (endMs=4400)
         endMs: 64400 + i * 300,
+        join: false,
       })),
     ];
 
     act(() => {
-      callbacks.onTranscript({
+      callbacks!.onTranscript?.({
         words: wordsWithOutlier,
         fullText: wordsWithOutlier.map((w) => w.text).join(' '),
         isFinal: true,

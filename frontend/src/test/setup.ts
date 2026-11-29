@@ -6,21 +6,20 @@ afterEach(() => {
   cleanup();
 });
 
-// Ensure reliable localStorage in jsdom / Node 25
-const createStorage = () => {
-  let store = {};
+const createStorage = (): Storage => {
+  let store: Record<string, string> = {};
   return {
-    getItem: (key) => (Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null),
-    setItem: (key, value) => {
+    getItem: (key: string) => (Object.prototype.hasOwnProperty.call(store, key) ? (store[key] ?? null) : null),
+    setItem: (key: string, value: string) => {
       store[key] = String(value);
     },
-    removeItem: (key) => {
+    removeItem: (key: string) => {
       delete store[key];
     },
     clear: () => {
       store = {};
     },
-    key: (idx) => Object.keys(store)[idx] ?? null,
+    key: (idx: number) => Object.keys(store)[idx] ?? null,
     get length() {
       return Object.keys(store).length;
     },
@@ -40,24 +39,22 @@ if (typeof window !== 'undefined') {
     });
   }
 
-  // Mock AudioContext & webkitAudioContext
   class MockAudioContext {
-    constructor() {
-      this.state = 'running';
-      this.currentTime = 0;
-      this.destination = {};
-    }
-    resume() {
+    state: AudioContextState = 'running';
+    currentTime = 0;
+    destination = {} as AudioDestinationNode;
+
+    resume(): Promise<void> {
       this.state = 'running';
       return Promise.resolve();
     }
-    close() {
+    close(): Promise<void> {
       this.state = 'closed';
       return Promise.resolve();
     }
     createOscillator() {
       return {
-        type: 'sine',
+        type: 'sine' as OscillatorType,
         frequency: {
           setValueAtTime: vi.fn(),
           exponentialRampToValueAtTime: vi.fn(),
@@ -85,20 +82,26 @@ if (typeof window !== 'undefined') {
         fftSize: 512,
         frequencyBinCount: 256,
         smoothingTimeConstant: 0.75,
-        getFloatTimeDomainData: vi.fn((arr) => arr.fill(0.05)),
-        getByteFrequencyData: vi.fn((arr) => arr.fill(100)),
+        getFloatTimeDomainData: vi.fn((arr: Float32Array) => arr.fill(0.05)),
+        getByteFrequencyData: vi.fn((arr: Uint8Array) => arr.fill(100)),
       };
     }
   }
 
   if (!window.AudioContext) {
-    window.AudioContext = MockAudioContext;
+    Object.defineProperty(window, 'AudioContext', {
+      value: MockAudioContext,
+      configurable: true,
+    });
   }
-  if (!window.webkitAudioContext) {
-    window.webkitAudioContext = MockAudioContext;
+  const winWithWebkit = window as Window & { webkitAudioContext?: typeof AudioContext };
+  if (!winWithWebkit.webkitAudioContext) {
+    Object.defineProperty(window, 'webkitAudioContext', {
+      value: MockAudioContext,
+      configurable: true,
+    });
   }
 
-  // Mock navigator.mediaDevices.getUserMedia
   if (!navigator.mediaDevices) {
     Object.defineProperty(navigator, 'mediaDevices', {
       value: {
@@ -114,23 +117,25 @@ if (typeof window !== 'undefined') {
     });
   }
 
-  // Mock caches / CacheStorage
   if (typeof globalThis.caches === 'undefined') {
-    const cacheMap = new Map();
-    const mockCacheStorage = {
-      open: vi.fn(async (name) => {
-        if (!cacheMap.has(name)) {
-          const entries = new Map();
-          cacheMap.set(name, {
-            match: vi.fn(async (k) => entries.get(k)),
-            put: vi.fn(async (k, v) => entries.set(k, v)),
-            delete: vi.fn(async (k) => entries.delete(k)),
-          });
-        }
-        return cacheMap.get(name);
+    const cacheMap = new Map<string, Cache>();
+    const mockCacheStorage: CacheStorage = {
+      open: vi.fn(async (name: string) => {
+        const existing = cacheMap.get(name);
+        if (existing) return existing;
+        const entries = new Map<RequestInfo | URL, Response>();
+        const cache = {
+          match: vi.fn(async (k: RequestInfo | URL) => entries.get(k)),
+          put: vi.fn(async (k: RequestInfo | URL, v: Response) => {
+            entries.set(k, v);
+          }),
+          delete: vi.fn(async (k: RequestInfo | URL) => entries.delete(k)),
+        } as unknown as Cache;
+        cacheMap.set(name, cache);
+        return cache;
       }),
-      has: vi.fn(async (name) => cacheMap.has(name)),
-      delete: vi.fn(async (name) => cacheMap.delete(name)),
+      has: vi.fn(async (name: string) => cacheMap.has(name)),
+      delete: vi.fn(async (name: string) => cacheMap.delete(name)),
       keys: vi.fn(async () => Array.from(cacheMap.keys())),
       match: vi.fn(async () => undefined),
     };
@@ -140,7 +145,6 @@ if (typeof window !== 'undefined') {
     });
   }
 
-  // Mock HTMLCanvasElement.prototype.getContext
   HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
     clearRect: vi.fn(),
     save: vi.fn(),
@@ -153,11 +157,11 @@ if (typeof window !== 'undefined') {
     fill: vi.fn(),
     stroke: vi.fn(),
     fillRect: vi.fn(),
-  }));
+  })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
-  // Mock requestAnimationFrame / cancelAnimationFrame safely
   if (!globalThis.requestAnimationFrame) {
-    globalThis.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
-    globalThis.cancelAnimationFrame = (id) => clearTimeout(id);
+    globalThis.requestAnimationFrame = (cb: FrameRequestCallback) =>
+      setTimeout(() => cb(performance.now()), 16) as unknown as number;
+    globalThis.cancelAnimationFrame = (id: number) => clearTimeout(id);
   }
 }

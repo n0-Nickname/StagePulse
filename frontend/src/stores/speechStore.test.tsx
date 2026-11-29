@@ -16,7 +16,7 @@ import {
   buildFillerRegex,
   segmentTextByFillers,
   COMMITTED_BLOCK_WORD_SIZE,
-} from './speechStore.js';
+} from './speechStore';
 
 describe('speechStore', () => {
   afterEach(() => {
@@ -173,8 +173,8 @@ describe('speechStore', () => {
     }));
     const blocks1 = buildCommittedBlocks(firstBatch, []);
     expect(blocks1).toHaveLength(2);
-    expect(blocks1[0].words).toHaveLength(COMMITTED_BLOCK_WORD_SIZE);
-    expect(blocks1[1].words).toHaveLength(COMMITTED_BLOCK_WORD_SIZE);
+    expect(blocks1[0]?.words).toHaveLength(COMMITTED_BLOCK_WORD_SIZE);
+    expect(blocks1[1]?.words).toHaveLength(COMMITTED_BLOCK_WORD_SIZE);
 
     // Appending 1,440 more words (total 1,560 words) preserves exact references of blocks 0 and 1
     const bigBatch = Array.from({ length: 1560 }, (_, i) => ({
@@ -185,7 +185,8 @@ describe('speechStore', () => {
     }));
     // Keep same prefix so blocks 0 and 1 match
     for (let i = 0; i < 120; i += 1) {
-      bigBatch[i] = firstBatch[i];
+      const item = firstBatch[i];
+      if (item) bigBatch[i] = item;
     }
     const blocks2 = buildCommittedBlocks(bigBatch, blocks1);
     expect(blocks2.length).toBeGreaterThanOrEqual(26);
@@ -221,7 +222,7 @@ describe('speechStore', () => {
       partialText: '',
     });
     const edgeStore = createSpeechStore();
-    edgeStore.patch(null);
+    edgeStore.patch(null as unknown as Partial<ReturnType<typeof edgeStore.getState>>);
 
     vi.stubGlobal('crossOriginIsolated', true);
     vi.stubGlobal('SharedArrayBuffer', function SharedArrayBufferStub() {});

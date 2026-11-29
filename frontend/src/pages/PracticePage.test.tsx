@@ -2,8 +2,18 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import PracticePage from './PracticePage.jsx';
-import { LanguageProvider } from '../context/LanguageContext.jsx';
+import PracticePage from './PracticePage';
+import { LanguageProvider } from '../context/LanguageContext';
+
+interface StubSpeechRecognition {
+  onresult?: ((event: { resultIndex: number; results: unknown[] }) => void) | null;
+  start(): void;
+  abort(): void;
+}
+
+type WinWithSpeech = Window & {
+  SpeechRecognition?: new () => StubSpeechRecognition;
+};
 
 const mockNavigate = vi.fn();
 const mockCreatePresentation = vi.fn();
@@ -23,19 +33,19 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-vi.mock('../context/AuthContext.jsx', () => ({
+vi.mock('../context/AuthContext', () => ({
   useAuth: () => authState,
 }));
 
-vi.mock('../api/client.js', async () => {
-  const actual = await vi.importActual('../api/client.js');
+vi.mock('../api/client', async () => {
+  const actual = await vi.importActual('../api/client');
   return {
     ...actual,
     presentationsApi: {
-      create: (...args) => mockCreatePresentation(...args),
+      create: (...args: unknown[]) => mockCreatePresentation(...args),
     },
-    getFillerDictionary: (...args) => mockGetFillerDictionary(...args),
-    updateFillerDictionary: (...args) => mockUpdateFillerDictionary(...args),
+    getFillerDictionary: (...args: unknown[]) => mockGetFillerDictionary(...args),
+    updateFillerDictionary: (...args: unknown[]) => mockUpdateFillerDictionary(...args),
   };
 });
 
@@ -88,7 +98,7 @@ describe('PracticePage', () => {
 
     const customInput = screen.getByPlaceholderText(/Custom min/i);
     fireEvent.change(customInput, { target: { value: '2' } });
-    fireEvent.submit(customInput.closest('form'));
+    fireEvent.submit(customInput.closest('form')!);
     expect(screen.getByTestId('timer-display').textContent).toBe('2:00');
 
     // Toggle simulated mic & simulated silence & change speech language & noise gate
@@ -111,7 +121,7 @@ describe('PracticePage', () => {
 
     // Summary modal opens -> save session
     const saveBtn = await screen.findByRole('button', { name: /Save session/i });
-    fireEvent.submit(saveBtn.closest('form'));
+    fireEvent.submit(saveBtn.closest('form')!);
 
     await waitFor(() => {
       expect(mockCreatePresentation).toHaveBeenCalledTimes(1);
@@ -139,7 +149,7 @@ describe('PracticePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Finish & save/i }));
 
     const saveBtn = await screen.findByRole('button', { name: /Save session/i });
-    fireEvent.submit(saveBtn.closest('form'));
+    fireEvent.submit(saveBtn.closest('form')!);
 
     await waitFor(() => {
       expect(screen.getByText('DB write failed')).toBeInTheDocument();
@@ -151,8 +161,9 @@ describe('PracticePage', () => {
 
   it('displays liveTranscript when SpeechRecognition produces transcript and supports uk-UA init + finishing while paused', async () => {
     localStorage.setItem('pt_lang', 'uk');
-    let rec = null;
-    window.SpeechRecognition = class {
+    let rec: StubSpeechRecognition | null = null;
+    (window as WinWithSpeech).SpeechRecognition = class implements StubSpeechRecognition {
+      onresult: ((event: { resultIndex: number; results: unknown[] }) => void) | null = null;
       start() {
         rec = this;
       }
@@ -170,7 +181,7 @@ describe('PracticePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Почати репетицію/i }));
     await waitFor(() => expect(rec).not.toBeNull());
     await act(async () => {
-      rec.onresult({
+      rec!.onresult?.({
         resultIndex: 0,
         results: [Object.assign([{ transcript: 'Live speech snippet' }], { isFinal: false })],
       });
@@ -181,21 +192,20 @@ describe('PracticePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Пауза/i }));
     fireEvent.click(screen.getByRole('button', { name: /Завершити і зберегти/i }));
     expect(await screen.findByRole('button', { name: /Зберегти сесію/i })).toBeInTheDocument();
-    delete window.SpeechRecognition;
+    delete (window as WinWithSpeech).SpeechRecognition;
   });
 
   it('displays WASM engineError alert and reflects modelProgress in progress bar', async () => {
-    globalThis.Worker = class {
-      constructor() {
-        this.onmessage = null;
-        this.onerror = null;
-        this.terminate = vi.fn();
-        this.postMessage = () => {
-          this.onmessage?.({ data: { type: 'MODEL_PROGRESS', percent: 42, cached: false } });
-          this.onmessage?.({ data: { type: 'ENGINE_ERROR', message: 'WASM model corrupt' } });
-        };
-      }
-    };
+    class ErrorWorker {
+      onmessage: ((e: { data: unknown }) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      terminate = vi.fn();
+      postMessage = () => {
+        this.onmessage?.({ data: { type: 'MODEL_PROGRESS', percent: 42, cached: false } });
+        this.onmessage?.({ data: { type: 'ENGINE_ERROR', message: 'WASM model corrupt' } });
+      };
+    }
+    (globalThis as { Worker?: typeof Worker }).Worker = ErrorWorker as unknown as typeof Worker;
 
     render(
       <MemoryRouter initialEntries={['/practice']}>
@@ -209,27 +219,26 @@ describe('PracticePage', () => {
     await waitFor(() => expect(screen.getByText('WASM model corrupt')).toBeInTheDocument());
     expect(screen.getByTestId('wasm-progress-bar')).toHaveAttribute('aria-valuenow', '0');
 
-    delete globalThis.Worker;
+    delete (globalThis as { Worker?: typeof Worker }).Worker;
   });
 
   it('pre-warms WASM engine and verifies CacheStorage on PracticePage mount before Start is clicked', async () => {
-    const postMessages = [];
-    globalThis.Worker = class {
-      constructor() {
-        this.onmessage = null;
-        this.onerror = null;
-        this.terminate = vi.fn();
-        this.postMessage = vi.fn((msg) => {
-          postMessages.push(msg);
-          if (msg.type === 'INIT') {
-            queueMicrotask(() => {
-              this.onmessage?.({ data: { type: 'MODEL_PROGRESS', percent: 100, cached: true } });
-              this.onmessage?.({ data: { type: 'MODEL_READY' } });
-            });
-          }
-        });
-      }
-    };
+    const postMessages: Array<{ type: string }> = [];
+    class WarmupWorker {
+      onmessage: ((e: { data: unknown }) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      terminate = vi.fn();
+      postMessage = vi.fn((msg: { type: string }) => {
+        postMessages.push(msg);
+        if (msg.type === 'INIT') {
+          queueMicrotask(() => {
+            this.onmessage?.({ data: { type: 'MODEL_PROGRESS', percent: 100, cached: true } });
+            this.onmessage?.({ data: { type: 'MODEL_READY' } });
+          });
+        }
+      });
+    }
+    (globalThis as { Worker?: typeof Worker }).Worker = WarmupWorker as unknown as typeof Worker;
 
     render(
       <MemoryRouter initialEntries={['/practice']}>
@@ -242,7 +251,7 @@ describe('PracticePage', () => {
     await waitFor(() => expect(postMessages.some((m) => m.type === 'INIT')).toBe(true));
     expect(screen.getByTestId('wasm-progress-bar')).toHaveAttribute('aria-valuenow', '100');
 
-    delete globalThis.Worker;
+    delete (globalThis as { Worker?: typeof Worker }).Worker;
   });
 
   it('locks filler KPI card and custom dictionary behind PRO badge/upgrade CTA for non-PRO users', () => {
@@ -262,8 +271,8 @@ describe('PracticePage', () => {
 
     const unlockButtons = screen.getAllByRole('button', { name: /Upgrade to PRO/i });
     expect(unlockButtons.length).toBe(2);
-    fireEvent.click(unlockButtons[0]);
-    fireEvent.click(unlockButtons[1]);
+    fireEvent.click(unlockButtons[0]!);
+    fireEvent.click(unlockButtons[1]!);
     expect(mockOpenSlotModal).toHaveBeenCalledTimes(2);
   });
 
@@ -274,8 +283,9 @@ describe('PracticePage', () => {
       .mockRejectedValueOnce({ status: 500, message: 'Sync failed' })
       .mockResolvedValueOnce({ words: [] });
 
-    let rec = null;
-    window.SpeechRecognition = class {
+    let rec: StubSpeechRecognition | null = null;
+    (window as WinWithSpeech).SpeechRecognition = class implements StubSpeechRecognition {
+      onresult: ((event: { resultIndex: number; results: unknown[] }) => void) | null = null;
       start() {
         rec = this;
       }
@@ -297,7 +307,7 @@ describe('PracticePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Start rehearsal/i }));
     await waitFor(() => expect(rec).not.toBeNull());
     await act(async () => {
-      rec.onresult({
+      rec!.onresult?.({
         resultIndex: 0,
         results: [Object.assign([{ transcript: 'Це як би тест' }], { isFinal: true })],
       });
@@ -307,15 +317,15 @@ describe('PracticePage', () => {
     // Empty and duplicate inputs are ignored without backend calls
     const input = screen.getByLabelText(/Custom filler word or phrase/i);
     fireEvent.change(input, { target: { value: '   ' } });
-    fireEvent.submit(input.closest('form'));
+    fireEvent.submit(input.closest('form')!);
     fireEvent.change(input, { target: { value: 'LIKE' } });
-    fireEvent.submit(input.closest('form'));
+    fireEvent.submit(input.closest('form')!);
     expect(mockUpdateFillerDictionary).not.toHaveBeenCalled();
 
     // Add "Як би" -> instant store re-scan updates live-filler-count to 1 and syncs backend
     fireEvent.change(input, { target: { value: '  Як   би ' } });
     await act(async () => {
-      fireEvent.submit(input.closest('form'));
+      fireEvent.submit(input.closest('form')!);
     });
     await waitFor(() =>
       expect(mockUpdateFillerDictionary).toHaveBeenCalledWith(['like', 'як би'])
@@ -337,7 +347,7 @@ describe('PracticePage', () => {
     expect(screen.queryByText('like')).not.toBeInTheDocument();
 
     // Also cover initial fetch failure & array response fallback on unmount/remount
-    delete window.SpeechRecognition;
+    delete (window as WinWithSpeech).SpeechRecognition;
     unmount();
 
     mockGetFillerDictionary.mockRejectedValueOnce({ status: 500, message: 'Dict load error' });
@@ -352,11 +362,11 @@ describe('PracticePage', () => {
     unmountErr();
 
     // Unmount while getFillerDictionary is pending (resolve & reject after unmount) + array payload
-    let resolvePending;
-    let rejectPending;
+    let resolvePending!: (words: string[]) => void;
+    let rejectPending!: (err: unknown) => void;
     mockGetFillerDictionary
-      .mockImplementationOnce(() => new Promise((res) => { resolvePending = res; }))
-      .mockImplementationOnce(() => new Promise((_, rej) => { rejectPending = rej; }));
+      .mockImplementationOnce(() => new Promise<string[]>((res) => { resolvePending = res; }))
+      .mockImplementationOnce(() => new Promise<string[]>((_, rej) => { rejectPending = rej; }));
 
     const view1 = render(
       <MemoryRouter initialEntries={['/practice']}>

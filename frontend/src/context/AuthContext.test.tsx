@@ -1,10 +1,10 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act, waitFor } from '@testing-library/react';
-import { AuthProvider, useAuth } from './AuthContext.jsx';
-import { authApi } from '../api/client.js';
+import { AuthProvider, useAuth } from './AuthContext';
+import { authApi } from '../api/client';
 
-vi.mock('../api/client.js', () => ({
+vi.mock('../api/client', () => ({
   authApi: {
     me: vi.fn(),
     login: vi.fn(),
@@ -28,7 +28,11 @@ function AuthProbe() {
       </button>
       <button
         type="button"
-        onClick={() => auth.updateUser((prev) => ({ ...prev, is_pro: true }))}
+        onClick={() =>
+          auth.updateUser((prev) =>
+            prev ? { ...prev, is_pro: true } : { id: 1, email: 'test@test.com', is_pro: true }
+          )
+        }
       >
         update-fn
       </button>
@@ -78,7 +82,7 @@ describe('AuthContext', () => {
 
   it('loads user on mount when token exists and clears token on 401/403', async () => {
     localStorage.setItem('pt_token', 'valid-tok');
-    authApi.me.mockResolvedValueOnce({ id: 1, email: 'me@test.com', is_pro: false });
+    vi.mocked(authApi.me).mockResolvedValueOnce({ id: 1, email: 'me@test.com', is_pro: false });
 
     render(
       <AuthProvider>
@@ -116,7 +120,7 @@ describe('AuthContext', () => {
 
   it('clears token on 401/403 from me() and keeps state on non-auth error', async () => {
     localStorage.setItem('pt_token', 'expired-tok');
-    authApi.me.mockRejectedValueOnce({ status: 401 });
+    vi.mocked(authApi.me).mockRejectedValueOnce({ status: 401 });
 
     const { unmount } = render(
       <AuthProvider>
@@ -129,7 +133,7 @@ describe('AuthContext', () => {
     unmount();
 
     localStorage.setItem('pt_token', 'keep-tok');
-    authApi.me.mockRejectedValueOnce({ status: 500 });
+    vi.mocked(authApi.me).mockRejectedValueOnce({ status: 500 });
     render(
       <AuthProvider>
         <AuthProbe />
@@ -140,18 +144,18 @@ describe('AuthContext', () => {
   });
 
   it('login and register persist token and handle both inline user and refreshUser fallback', async () => {
-    authApi.login
+    vi.mocked(authApi.login)
       .mockResolvedValueOnce({
         access_token: 'tok-login',
         user: { id: 2, email: 'login@test.com', is_pro: false },
-      })
+      } as Awaited<ReturnType<typeof authApi.login>>)
       .mockResolvedValueOnce({ access_token: 'tok-login-2' });
-    authApi.me.mockResolvedValue({ id: 3, email: 'refreshed@test.com', is_pro: true });
-    authApi.register
+    vi.mocked(authApi.me).mockResolvedValue({ id: 3, email: 'refreshed@test.com', is_pro: true });
+    vi.mocked(authApi.register)
       .mockResolvedValueOnce({
         access_token: 'tok-reg',
         user: { id: 4, email: 'reg@test.com', is_pro: false },
-      })
+      } as Awaited<ReturnType<typeof authApi.register>>)
       .mockResolvedValueOnce({ access_token: 'tok-reg-2' });
 
     render(

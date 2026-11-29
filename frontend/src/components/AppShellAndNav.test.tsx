@@ -2,14 +2,14 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import App from '../App.jsx';
-import LiveMetricsBar from './LiveMetricsBar.jsx';
-import AudioVisualizer from './AudioVisualizer.jsx';
-import { LanguageProvider } from '../context/LanguageContext.jsx';
-import { authApi, presentationsApi } from '../api/client.js';
+import App from '../App';
+import LiveMetricsBar from './LiveMetricsBar';
+import AudioVisualizer from './AudioVisualizer';
+import { LanguageProvider } from '../context/LanguageContext';
+import { authApi, presentationsApi } from '../api/client';
 
-vi.mock('../api/client.js', async () => {
-  const actual = await vi.importActual('../api/client.js');
+vi.mock('../api/client', async () => {
+  const actual = await vi.importActual('../api/client');
   return {
     ...actual,
     authApi: {
@@ -39,11 +39,11 @@ describe('App routing, ProtectedRoute, Navbar, and LiveMetricsBar', () => {
 
   it('redirects unauthenticated users from /practice to /auth?mode=login and shows spinner while loading', async () => {
     localStorage.setItem('pt_token', 'tok');
-    let resolveMe;
-    authApi.me.mockImplementationOnce(
+    let resolveMe: ((u: unknown) => void) | undefined;
+    vi.mocked(authApi.me).mockImplementationOnce(
       () =>
         new Promise((resolve) => {
-          resolveMe = resolve;
+          resolveMe = resolve as (u: unknown) => void;
         })
     );
 
@@ -56,13 +56,13 @@ describe('App routing, ProtectedRoute, Navbar, and LiveMetricsBar', () => {
     // Loading spinner is visible while authApi.me is pending
     expect(document.querySelector('.animate-spin')).toBeInTheDocument();
 
-    resolveMe(null);
+    resolveMe?.(null);
     await screen.findByRole('heading', { name: /Rehearse on time/i });
   });
 
   it('renders authenticated /practice, Navbar with email & sign out, and redirects /auth when logged in', async () => {
     localStorage.setItem('pt_token', 'tok');
-    authApi.me.mockResolvedValue({
+    vi.mocked(authApi.me).mockResolvedValue({
       id: 1,
       email: 'speaker@stagepulse.dev',
       is_pro: true,
@@ -101,7 +101,7 @@ describe('App routing, ProtectedRoute, Navbar, and LiveMetricsBar', () => {
 
   it('lazy-loads SlotMachineModal when Unlock PRO is clicked for non-PRO user', async () => {
     localStorage.setItem('pt_token', 'tok');
-    authApi.me.mockResolvedValue({
+    vi.mocked(authApi.me).mockResolvedValue({
       id: 2,
       email: 'free@stagepulse.dev',
       is_pro: false,
@@ -150,7 +150,7 @@ describe('App routing, ProtectedRoute, Navbar, and LiveMetricsBar', () => {
       <LanguageProvider>
         <LiveMetricsBar
           wpm={200}
-          pacingZone="unknown_zone"
+          pacingZone={'unknown_zone' as 'warming_up'}
           wordCount={200}
           pauseCount={2}
           totalPauseSec={5}
@@ -167,10 +167,10 @@ describe('App routing, ProtectedRoute, Navbar, and LiveMetricsBar', () => {
   });
 
   it('drives AudioVisualizer bars and RMS label via rAF DOM transform scaleY without React re-renders', () => {
-    const rafQueue = [];
+    const rafQueue: FrameRequestCallback[] = [];
     const origRaf = globalThis.requestAnimationFrame;
     const origCancel = globalThis.cancelAnimationFrame;
-    globalThis.requestAnimationFrame = (cb) => {
+    globalThis.requestAnimationFrame = (cb: FrameRequestCallback) => {
       rafQueue.push(cb);
       return rafQueue.length;
     };
@@ -191,11 +191,11 @@ describe('App routing, ProtectedRoute, Navbar, and LiveMetricsBar', () => {
     );
 
     expect(rafQueue.length).toBe(1);
-    rafQueue.shift()(16);
+    rafQueue.shift()?.(16);
 
     const bars = screen.getAllByTestId('audio-meter-bar');
-    expect(bars[0].style.transform).toBe('scaleY(0.5)');
-    expect(bars[1].style.transform).toBe('scaleY(0.9)');
+    expect(bars[0]?.style.transform).toBe('scaleY(0.5)');
+    expect(bars[1]?.style.transform).toBe('scaleY(0.9)');
     expect(screen.getByTestId('audio-rms-value')).toHaveTextContent('RMS 0.420');
 
     rerender(
@@ -209,7 +209,7 @@ describe('App routing, ProtectedRoute, Navbar, and LiveMetricsBar', () => {
       </LanguageProvider>
     );
     expect(screen.getByTestId('audio-rms-value')).toHaveTextContent('RMS 0.000');
-    expect(bars[0].style.transform).toBe('scaleY(0.08)');
+    expect(bars[0]?.style.transform).toBe('scaleY(0.08)');
 
     // Standalone AudioVisualizer without refs + silent pause color state
     rerender(

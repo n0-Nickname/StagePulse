@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { ThemeProvider, useTheme } from './ThemeContext.jsx';
+import { ThemeProvider, useTheme } from './ThemeContext';
 
 function ThemeProbe() {
   const { theme, toggleTheme } = useTheme();
@@ -45,6 +45,6 @@ describe('ThemeContext', () => {
         <ThemeProbe />
       </ThemeProvider>
     );
-    expect(screen.getAllByTestId('active-theme')[1].textContent).toBe('light');
+    expect(screen.getAllByTestId('active-theme')[1]?.textContent).toBe('light');
   });
 });
