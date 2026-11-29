@@ -20,7 +20,7 @@ export default function LanguageSwitcher({ className = '' }: LanguageSwitcherPro
         aria-pressed={lang === 'uk'}
         className={`rounded-md px-2 py-1 transition-colors cursor-pointer ${
           lang === 'uk'
-            ? 'bg-[#C96A4B] dark:bg-[#FF6363] text-white shadow-sm dark:shadow-[0_0_12px_rgba(255,99,99,0.4)]'
+            ? 'bg-[#C96A4B] dark:bg-white/[0.12] text-white shadow-sm dark:shadow-none'
             : 'text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
         }`}
       >
@@ -32,7 +32,7 @@ export default function LanguageSwitcher({ className = '' }: LanguageSwitcherPro
         aria-pressed={lang === 'en'}
         className={`rounded-md px-2 py-1 transition-colors cursor-pointer ${
           lang === 'en'
-            ? 'bg-[#C96A4B] dark:bg-[#FF6363] text-white shadow-sm dark:shadow-[0_0_12px_rgba(255,99,99,0.4)]'
+            ? 'bg-[#C96A4B] dark:bg-white/[0.12] text-white shadow-sm dark:shadow-none'
             : 'text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
         }`}
       >
