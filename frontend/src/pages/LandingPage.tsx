@@ -41,6 +41,30 @@ function BentoCard({ children, className = '', index = 0 }: BentoCardProps) {
   );
 }
 
+function renderHighlightedTitle(title: string, accent: string) {
+  const idx = title.indexOf(accent);
+  if (idx === -1) return title;
+  return (
+    <>
+      {title.slice(0, idx)}
+      <span className="text-[#C96A4B] dark:text-[#FF6363]">{accent}</span>
+      {title.slice(idx + accent.length)}
+    </>
+  );
+}
+
+function renderMonoNumbers(text: string) {
+  return text.split(/(\d+(?:[.,]\d+)?(?:\s*(?:с|s)(?=\b|$))?)/g).map((part, idx) =>
+    /^\d/.test(part) ? (
+      <span key={idx} className="font-mono">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+}
+
 export default function LandingPage() {
   const { user } = useAuth();
   const { t } = useTranslation();
@@ -103,15 +127,15 @@ export default function LandingPage() {
       <main className="flex-1">
         {/* Hero Section */}
         <section className="mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 sm:pt-12 sm:pb-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#CFC9BC] dark:border-white/[0.1] bg-[#FAF8F4] dark:bg-white/[0.04] px-3.5 py-1 text-xs font-mono font-medium text-[#5C574F] dark:text-[#9CA3AF]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#CFC9BC] dark:border-white/[0.1] bg-[#FAF8F4] dark:bg-white/[0.04] px-3.5 py-1 text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF]">
                 <Cpu className="h-3.5 w-3.5 text-[#5C574F] dark:text-[#9CA3AF] shrink-0" />
                 <span>{t('landing.heroBadge')}</span>
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-[2.25rem] font-semibold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7] leading-[1.15] max-w-2xl">
-                {t('landing.heroTitle')}
+                {renderHighlightedTitle(t('landing.heroTitle'), t('landing.heroTitleAccent'))}
               </h1>
 
               <p className="text-base sm:text-[1.0625rem] text-[#5C574F] dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
@@ -130,7 +154,7 @@ export default function LandingPage() {
                 {user && (
                   <Link
                     to="/dashboard"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#C8C1B4] dark:border-white/[0.1] bg-transparent px-5 py-3 text-sm font-medium text-[#1F1E1C] dark:text-[#F4F5F7] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.05] transition-colors"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#C8C1B4] dark:border-white/[0.06] bg-transparent px-5 py-3 text-sm font-medium text-[#1F1E1C] dark:text-zinc-400 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.05] dark:hover:text-white transition-colors"
                   >
                     {t('landing.ctaDashboard')}
                   </Link>
@@ -140,7 +164,7 @@ export default function LandingPage() {
 
             {/* Telemetry Preview Panel */}
             <div className="lg:col-span-5">
-              <div className="obsidian-glass dark:bg-[#0D0E12] dark:border-white/[0.07] rounded-2xl p-5 shadow-sm dark:shadow-2xl space-y-4 relative overflow-hidden">
+              <div className="obsidian-glass dark:bg-[#0D0E12] dark:border-[#FF6363]/20 rounded-2xl p-5 shadow-sm dark:shadow-2xl space-y-4 relative overflow-hidden">
                 <div className="flex items-center justify-between border-b border-[#CFC9BC] dark:border-white/[0.08] pb-3">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-[#78716C] dark:bg-[#9CA3AF]/60" />
@@ -148,7 +172,7 @@ export default function LandingPage() {
                       {t('landing.telemetryLabel')}
                     </span>
                   </div>
-                  <span className="rounded-md bg-[#E5E1D8] dark:bg-white/[0.06] border border-[#CFC9BC] dark:border-white/[0.1] px-2 py-0.5 text-[10px] font-mono font-medium text-[#5C574F] dark:text-[#9CA3AF]">
+                  <span className="rounded-md bg-[#E5E1D8] dark:bg-white/[0.03] border border-[#CFC9BC] dark:border-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-[#5C574F] dark:text-zinc-400">
                     {t('landing.telemetryStatus')}
                   </span>
                 </div>
@@ -156,13 +180,16 @@ export default function LandingPage() {
                 <div className="flex items-baseline justify-between gap-2">
                   <div>
                     <div className="text-[11px] font-mono text-[#5C574F] dark:text-[#9CA3AF]">02:48 / 05:00</div>
-                    <div className="mt-1 text-3xl font-mono font-bold text-[#1F1E1C] dark:text-[#F4F5F7]">
-                      136 {t('common.wpm')}
+                    <div className="mt-1 text-3xl font-bold text-[#1F1E1C] dark:text-[#F4F5F7]">
+                      <span className="font-mono text-[#C96A4B] dark:bg-gradient-to-r dark:from-[#FF6363] dark:to-[#F4F5F7] dark:bg-clip-text dark:text-transparent">
+                        136
+                      </span>{' '}
+                      {t('common.wpm')}
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] dark:bg-[#10B981]/15 border border-[#86EFAC] dark:border-[#10B981]/30 px-3 py-1 text-xs font-medium text-[#15803D] dark:text-[#10B981] whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] dark:bg-emerald-500/10 border border-[#86EFAC] dark:border-emerald-500/25 px-3 py-1 text-xs font-medium text-[#15803D] dark:text-emerald-400 whitespace-nowrap">
                     <Activity className="h-3.5 w-3.5 shrink-0" />
-                    {t('landing.telemetryWpm')}
+                    {renderMonoNumbers(t('landing.telemetryWpm'))}
                   </span>
                 </div>
 
@@ -182,12 +209,12 @@ export default function LandingPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                  <div className="obsidian-inset rounded-xl px-3.5 py-2.5 font-semibold dark:font-normal text-[#B45309] dark:text-[#F59E0B]">
-                    {t('landing.telemetryPauses')}
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="obsidian-inset rounded-xl px-3.5 py-2.5 font-semibold dark:font-normal text-[#B45309] dark:text-zinc-300">
+                    {renderMonoNumbers(t('landing.telemetryPauses'))}
                   </div>
-                  <div className="obsidian-inset rounded-xl px-3.5 py-2.5 font-semibold dark:font-normal text-[#15803D] dark:text-[#10B981]">
-                    {t('landing.telemetryFillers')}
+                  <div className="obsidian-inset rounded-xl px-3.5 py-2.5 font-semibold dark:font-normal text-[#15803D] dark:text-emerald-400">
+                    {renderMonoNumbers(t('landing.telemetryFillers'))}
                   </div>
                 </div>
               </div>
@@ -218,8 +245,7 @@ export default function LandingPage() {
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
                   <Cpu className="h-5 w-5" />
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-zinc-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#C96A4B] dark:bg-[#FF6363]" aria-hidden="true" />
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-400">
                   {t('landing.bento1Tag')}
                 </span>
               </div>
@@ -238,8 +264,7 @@ export default function LandingPage() {
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
                   <Timer className="h-5 w-5" />
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-zinc-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#C96A4B] dark:bg-[#FF6363]" aria-hidden="true" />
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-400">
                   {t('landing.bento2Tag')}
                 </span>
               </div>
@@ -258,8 +283,7 @@ export default function LandingPage() {
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
                   <Activity className="h-5 w-5" />
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-zinc-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#C96A4B] dark:bg-[#FF6363]" aria-hidden="true" />
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-400">
                   {t('landing.bento3Tag')}
                 </span>
               </div>
@@ -278,7 +302,7 @@ export default function LandingPage() {
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
                   <Sparkles className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-amber-500/25 bg-[#CE7355]/10 dark:bg-amber-500/[0.06] px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-amber-400">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/25 bg-[#CE7355]/10 dark:bg-[#FF6363]/10 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FF6363]">
                   {t('landing.bento4Tag')}
                 </span>
               </div>
