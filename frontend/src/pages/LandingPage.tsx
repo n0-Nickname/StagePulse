@@ -110,7 +110,7 @@ export default function LandingPage() {
                 <span>{t('landing.heroBadge')}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[2.375rem] xl:text-[2.6rem] font-semibold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7] leading-[1.16] max-w-2xl">
+              <h1 className="text-4xl lg:text-[2.75rem] font-semibold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7] leading-[1.16] max-w-xl">
                 {t('landing.heroTitle')}
               </h1>
 
@@ -130,7 +130,7 @@ export default function LandingPage() {
                 {user && (
                   <Link
                     to="/dashboard"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#C8C1B4] dark:border-white/[0.1] bg-[#FAF8F4] dark:bg-[#121317]/80 px-5 py-3 text-sm font-medium text-[#1F1E1C] dark:text-[#F4F5F7] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] transition-colors"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#C8C1B4] dark:border-white/[0.1] bg-transparent px-5 py-3 text-sm font-medium text-[#1F1E1C] dark:text-[#F4F5F7] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.05] transition-colors"
                   >
                     {t('landing.ctaDashboard')}
                   </Link>
@@ -140,7 +140,7 @@ export default function LandingPage() {
 
             {/* Telemetry Preview Panel */}
             <div className="lg:col-span-5">
-              <div className="obsidian-glass rounded-2xl p-5 shadow-sm dark:shadow-2xl space-y-4 relative overflow-hidden">
+              <div className="obsidian-glass dark:bg-[#0D0E12] dark:border-white/[0.07] rounded-2xl p-5 shadow-sm dark:shadow-2xl space-y-4 relative overflow-hidden">
                 <div className="flex items-center justify-between border-b border-[#CFC9BC] dark:border-white/[0.08] pb-3">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-[#78716C] dark:bg-[#9CA3AF]/60" />
@@ -212,8 +212,8 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-            <BentoCard index={0} className="md:col-span-7 flex flex-col justify-between gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <BentoCard index={0} className="dark:bg-[#0D0E12] dark:border-white/[0.07] flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/15 border border-[#CE7355]/35 dark:border-[#FF6363]/35 text-[#B5583A] dark:text-[#FF6363]">
                   <Cpu className="h-5 w-5" />
@@ -232,12 +232,12 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={1} className="md:col-span-5 flex flex-col justify-between gap-4">
+            <BentoCard index={1} className="dark:bg-[#0D0E12] dark:border-white/[0.07] flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E5E1D8] dark:bg-white/[0.06] border border-[#C8C1B4] dark:border-white/[0.12] text-[#2A2825] dark:text-[#D1D5DB]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/15 border border-[#CE7355]/35 dark:border-[#FF6363]/35 text-[#B5583A] dark:text-[#FF6363]">
                   <Timer className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#C8C1B4] dark:border-white/[0.12] bg-[#FAF8F4] dark:bg-white/[0.04] px-2.5 py-1 text-[11px] font-mono font-medium text-[#5C574F] dark:text-[#9CA3AF]">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/30 bg-[#CE7355]/10 dark:bg-[#FF6363]/10 px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-[#FCA5A5]">
                   {t('landing.bento2Tag')}
                 </span>
               </div>
@@ -251,12 +251,12 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={2} className="md:col-span-5 flex flex-col justify-between gap-4">
+            <BentoCard index={2} className="dark:bg-[#0D0E12] dark:border-white/[0.07] flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E5E1D8] dark:bg-white/[0.06] border border-[#C8C1B4] dark:border-white/[0.12] text-[#2A2825] dark:text-[#D1D5DB]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/15 border border-[#CE7355]/35 dark:border-[#FF6363]/35 text-[#B5583A] dark:text-[#FF6363]">
                   <Activity className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#C8C1B4] dark:border-white/[0.12] bg-[#FAF8F4] dark:bg-white/[0.04] px-2.5 py-1 text-[11px] font-mono font-medium text-[#5C574F] dark:text-[#9CA3AF]">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/30 bg-[#CE7355]/10 dark:bg-[#FF6363]/10 px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-[#FCA5A5]">
                   {t('landing.bento3Tag')}
                 </span>
               </div>
@@ -270,7 +270,7 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={3} className="md:col-span-7 flex flex-col justify-between gap-4">
+            <BentoCard index={3} className="dark:bg-[#0D0E12] dark:border-white/[0.07] flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/15 border border-[#CE7355]/35 dark:border-[#FF6363]/35 text-[#B5583A] dark:text-[#FF6363]">
                   <Sparkles className="h-5 w-5" />
