@@ -20,17 +20,24 @@ def allow() -> None:
     print('{"decision": "allow"}')
     sys.exit(0)
 
+raw = sys.stdin.read()
 try:
-    raw = sys.stdin.read()
     data = json.loads(raw or "{}")
-    tc = data["toolCall"]
-    tool = tc["name"]
-    args = tc.get("args") or {}
+    tc = data.get("toolCall") if isinstance(data.get("toolCall"), dict) else data
+    tool = tc.get("name") or tc.get("tool_name") or tc.get("tool")
+    if not tool:
+        raise KeyError("missing tool name")
+    args = tc.get("args") or tc.get("tool_input") or tc.get("input") or {}
     if isinstance(args, str):
         args = json.loads(args)
     if not isinstance(args, dict):
-        deny("Invalid toolCall.args format (fail-closed).")
-except Exception:
+        deny("Invalid tool args format (fail-closed).")
+except Exception as exc:
+    try:
+        with open("/tmp/guard_err.log", "w", encoding="utf-8") as f:
+            f.write(f"{exc!r}\n{raw[:2000]}\n")
+    except OSError:
+        pass
     deny("Malformed hook payload (fail-closed).")
 
 BLOCKED_PATH_RE = re.compile(
@@ -55,30 +62,30 @@ if tool in ("read_file", "view_file"):
     if is_blocked_path(path):
         deny("Lockfiles, .venv, node_modules, migrations, and .env are blocked. Use grep_search on source files.")
 
-    start = args.get("StartLine")
-    end = args.get("EndLine")
+    start = args.get("StartLine") if args.get("StartLine") is not None else args.get("start_line")
+    end = args.get("EndLine") if args.get("EndLine") is not None else args.get("end_line")
 
     if (start is None) != (end is None):
-        deny("Specify both StartLine and EndLine (max 350 lines per read).")
+        deny("Specify both start_line and end_line (max 350 lines per read).")
 
     if start is not None and end is not None:
         try:
             s_int = int(start)
             e_int = int(end)
         except (TypeError, ValueError):
-            deny("StartLine and EndLine must be integers.")
+            deny("start_line and end_line must be integers.")
         span = e_int - s_int + 1
         if span <= 0:
-            deny("EndLine must be >= StartLine.")
+            deny("end_line must be >= start_line.")
         if span > 350:
-            deny(f"Read window is {span} lines (>350). Narrow StartLine..EndLine to <=350 lines.")
+            deny(f"Read window is {span} lines (>350). Narrow line range to <=350 lines.")
     elif path:
         resolved = os.path.abspath(path)
         if os.path.isfile(resolved):
             with open(resolved, "rb") as f:
                 lines = sum(1 for _ in f)
             if lines > 350:
-                deny(f"File has {lines} lines (>350). Use grep_search first, then read with StartLine and EndLine (<=350 lines).")
+                deny(f"File has {lines} lines (>350). Use grep_search first, then read with start_line/end_line (<=350 lines).")
 
 # --- 2. GUARD: grep_search ---
 elif tool == "grep_search":
@@ -107,10 +114,13 @@ elif tool == "run_command":
         deny("Package installation is blocked in sandbox (no internet).")
 
     if re.search(r"(^|[;&|:\s])vitest(\s|$)", cmd) and not re.search(r"vitest\s+run", cmd):
-        deny("Never run vitest in watch mode. Use: timeout -k 3 25s npx vitest run ...")
+        deny("Never run vitest in watch mode. Use: timeout -k 3 25s npx vitest run --silent > /tmp/vitest.log 2>&1 || tail -n 25 /tmp/vitest.log")
 
-    if re.search(r"(^|[;&|:\s])(uv\s+run\s+)?(pytest|npx\s+vitest|vitest)(\s|$)", cmd) and "timeout " not in cmd:
-        deny("Wrap pytest/vitest in timeout -k 3 25s to prevent hangs.")
+    if re.search(r"(^|[;&|:\s])(uv\s+run\s+)?(pytest|npx\s+vitest|vitest)(\s|$)", cmd):
+        if not re.search(r"(^|[;&|:\s])timeout\s+", cmd):
+            deny("Wrap pytest/vitest in timeout -k 3 25s to prevent hangs.")
+        if not re.search(r"(?:>|>>|&>)\s*[\"']?/tmp/", cmd):
+            deny("Redirect test output to /tmp (e.g. > /tmp/vitest.log 2>&1 || tail -n 25 /tmp/vitest.log) to avoid context bloat.")
 
 allow()
 PY

@@ -5,10 +5,14 @@ INPUT="$(cat || true)"
 cd "$(dirname "$0")/../.."
 
 FILE=$(python3 -c '
-import sys, json
+import sys, json, os
 d = json.loads(sys.stdin.read() or "{}")
-args = d.get("toolCall", {}).get("args", {})
-print(args.get("Path") or args.get("path") or "")
+tc = d.get("toolCall") if isinstance(d.get("toolCall"), dict) else d
+args = tc.get("args") or tc.get("tool_input") or tc.get("input") or {}
+if isinstance(args, str):
+    args = json.loads(args)
+p = args.get("Path") or args.get("path") or ""
+print(os.path.abspath(p) if p else "")
 ' <<< "$INPUT" 2>/dev/null || true)
 
 if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
@@ -32,8 +36,8 @@ elif [[ "$FILE" == *.ts || "$FILE" == *.tsx ]]; then
   while [ "$FE_DIR" != "." ] && [ "$FE_DIR" != "/" ] && [ ! -f "$FE_DIR/package.json" ]; do
     FE_DIR=$(dirname "$FE_DIR")
   done
-  if [ -f "$FE_DIR/package.json" ]; then
-    if ! (cd "$FE_DIR" && npx eslint "$FILE" --quiet) >> "$LOG" 2>&1; then
+  if [ -f "$FE_DIR/package.json" ] && [ -x "$FE_DIR/node_modules/.bin/eslint" ] && ls "$FE_DIR"/eslint.config.* "$FE_DIR"/.eslintrc* >/dev/null 2>&1; then
+    if ! (cd "$FE_DIR" && ./node_modules/.bin/eslint "$FILE" --quiet) >> "$LOG" 2>&1; then
       STATUS="FAIL (eslint)"
     fi
   fi

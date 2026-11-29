@@ -58,13 +58,11 @@ description: Technical React, Vite, TypeScript, Tailwind CSS, and Vitest standar
 - Follow existing visual styles and patterns in `web/` — never invent new themes or design systems unless explicitly requested.
 
 ---
-
 ## 5. Testing (`Vitest` + Testing Library) & Verification
 - **Test user behavior, not implementation:** Query DOM nodes via accessible roles and labels (`getByRole`, `getByLabelText`, `getByText`). Never assert internal React state, hook internals, or Tailwind class names.
 - **What to cover:** User interactions (`userEvent`), form submission & validation feedback, `empty`/`loading`/`error` states (verifying backend `DomainError` `message` renders), and local state assembly after ID-only mutations (verifying the created item renders with its returned `id` without extra `GET` calls).
 - **Single mock boundary & cleanup:** Mock strictly at `features/<feature>/api.ts` using typed `vi.fn()` stubs — never mock `shared/api.ts` or child React components. Ensure `vi.restoreAllMocks()` runs in `afterEach` so mocks never leak across tests.
-- **Verification commands (sandbox):** Run both typecheck and single-run Vitest with explicit timeouts:
+- **Verification commands (sandbox):** Run from `frontend/` (or `web/`) with explicit timeouts and `/tmp` output redirection so test logs never flood context:
   ```bash
-  timeout -k 3 25s npx tsc --noEmit --pretty false
-  timeout -k 3 25s npx vitest run --reporter=dot
-  ```
+  cd frontend && timeout -k 3 25s npx tsc --noEmit --pretty false
+  cd frontend && timeout -k 3 25s npx vitest run --silent --reporter=dot > /tmp/vitest.log 2>&1 || tail -n 25 /tmp/vitest.log
