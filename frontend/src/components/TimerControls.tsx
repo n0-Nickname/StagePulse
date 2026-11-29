@@ -67,7 +67,7 @@ function TimerControls({
       ? 'bg-[#DC2626] dark:bg-[#FF6363] dark:shadow-[0_0_16px_rgba(255,99,99,0.5)]'
       : timerStatus === 'warning'
       ? 'bg-[#D97706] dark:bg-[#F59E0B] dark:shadow-[0_0_14px_rgba(245,158,11,0.4)]'
-      : 'bg-[#15803D] dark:bg-[#10B981] dark:shadow-[0_0_14px_rgba(16,185,129,0.35)]';
+      : 'bg-[#F46B52] dark:bg-[#F46B52] dark:shadow-[0_0_12px_rgba(244,107,82,0.35)]';
 
   const progressScale = Math.min(1, Math.max(0, (progressPct || 0) / 100));
 
@@ -113,7 +113,7 @@ function TimerControls({
             <button
               type="button"
               onClick={onPause}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2 rounded-xl text-sm font-medium border border-[#C8C1B4] dark:border-white/[0.08] bg-[#FAF8F4] dark:bg-[#0B0C10]/88 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] text-[#1F1E1C] dark:text-[#F4F5F7] transition-colors cursor-pointer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2 rounded-xl text-sm font-medium border border-[#C8C1B4] dark:border-white/[0.14] bg-[#FAF8F4] dark:bg-white/[0.06] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.1] text-[#1F1E1C] dark:text-[#F3EFEA] transition-colors cursor-pointer"
             >
               <Pause className="h-4 w-4" />
               {t('timer.pause')}
@@ -134,7 +134,7 @@ function TimerControls({
               <button
                 type="button"
                 onClick={onFinish}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl text-sm font-semibold bg-[#15803D] hover:bg-[#166534] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:shadow-[0_0_18px_rgba(16,185,129,0.3)] transition-colors cursor-pointer"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-xl text-sm font-semibold bg-[#F46B52] hover:bg-[#FF7B63] text-white dark:shadow-[0_0_20px_-6px_rgba(244,107,82,0.4)] transition-colors cursor-pointer"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 {t('timer.finishAndSave')}
