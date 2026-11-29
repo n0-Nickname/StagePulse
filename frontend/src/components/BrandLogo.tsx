@@ -7,18 +7,18 @@ export interface BrandLogoProps {
 }
 
 /** Theme-aware StagePulse waveform mark (switches via Tailwind dark class). */
-export default function BrandLogo({ className = 'h-6 w-6' }: BrandLogoProps) {
+export default function BrandLogo({ className = 'w-9 h-9' }: BrandLogoProps) {
   return (
     <span className={`inline-flex shrink-0 items-center justify-center ${className}`} aria-hidden="true">
       <img
         src={logoDarkUi}
         alt=""
-        className="w-6 h-6 object-contain dark:hidden"
+        className="h-full w-full object-contain dark:hidden"
       />
       <img
         src={logoSiteDark}
         alt=""
-        className="hidden w-6 h-6 object-contain dark:block"
+        className="hidden h-full w-full object-contain dark:block"
       />
     </span>
   );
