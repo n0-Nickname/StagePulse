@@ -151,22 +151,26 @@ export default function LandingPage() {
       <main className="relative flex-1 overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] hidden dark:block bg-[radial-gradient(ellipse_75%_55%_at_50%_-5%,rgba(255,99,99,0.08),transparent_70%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] hidden dark:block bg-[radial-gradient(ellipse_65%_55%_at_28%_42%,rgba(255,99,99,0.14),rgba(255,99,99,0.03)_50%,transparent_75%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] hidden dark:block opacity-[0.04] bg-[radial-gradient(rgba(255,255,255,0.85)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:radial-gradient(ellipse_70%_65%_at_32%_40%,black,transparent_75%)]"
         />
         {/* Hero Section */}
-        <section className="relative mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 sm:pt-12 sm:pb-6">
+        <section className="relative mx-auto max-w-7xl px-4 pt-6 pb-2 sm:px-6 sm:pt-9 sm:pb-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <div className="lg:col-span-7 space-y-5">
+            <div className="lg:col-span-7 space-y-4">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#CFC9BC] dark:border-white/[0.1] bg-[#FAF8F4] dark:bg-white/[0.04] px-3.5 py-1 text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF]">
                 <Cpu className="h-3.5 w-3.5 text-[#5C574F] dark:text-[#9CA3AF] shrink-0" />
                 <span>{t('landing.heroBadge')}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[2.25rem] font-semibold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7] leading-[1.15] max-w-2xl">
+              <h1 className="text-3xl sm:text-4xl lg:text-[2.25rem] font-semibold tracking-[-0.03em] text-[#1F1E1C] dark:text-white leading-[1.15] max-w-2xl">
                 {renderHighlightedTitle(t('landing.heroTitle'), t('landing.heroTitleAccent'))}
               </h1>
 
-              <p className="text-base sm:text-[1.0625rem] text-[#5C574F] dark:text-[#9CA3AF] leading-relaxed max-w-2xl">
+              <p className="text-base sm:text-[1.0625rem] text-[#5C574F] dark:text-zinc-300 leading-relaxed max-w-2xl">
                 {t('landing.heroSubtitle')}
               </p>
 
@@ -192,10 +196,10 @@ export default function LandingPage() {
 
             {/* Telemetry Preview Panel */}
             <div className="lg:col-span-5">
-              <div className="obsidian-glass dark:bg-[#13151C]/90 dark:backdrop-blur-md dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_12px_32px_-12px_rgba(0,0,0,0.7)] rounded-2xl p-5 shadow-sm space-y-4 relative overflow-hidden">
+              <div className="obsidian-glass dark:bg-[#13151C]/90 dark:backdrop-blur-md dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_12px_32px_-12px_rgba(0,0,0,0.7)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(255,99,99,0.08),transparent_55%)] rounded-2xl p-5 shadow-sm space-y-4 relative overflow-hidden">
                 <div className="flex items-center justify-between border-b border-[#CFC9BC] dark:border-white/[0.08] pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-[#78716C] dark:bg-[#9CA3AF]/60" />
+                    <span className="h-2 w-2 rounded-full bg-[#C96A4B] dark:bg-[#FF6363]" />
                     <span className="text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF]">
                       {t('landing.telemetryLabel')}
                     </span>
@@ -253,9 +257,9 @@ export default function LandingPage() {
         {/* 4-Card Bento Grid */}
         <section
           aria-labelledby="bento-heading"
-          className="mx-auto max-w-7xl px-4 mt-12 pb-14 sm:px-6"
+          className="mx-auto max-w-7xl px-4 mt-6 pb-10 sm:px-6"
         >
-          <div className="mb-6 max-w-2xl">
+          <div className="mb-4 max-w-2xl">
             <h2
               id="bento-heading"
               className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7]"
