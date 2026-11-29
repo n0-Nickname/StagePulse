@@ -36,10 +36,11 @@
     --card-shadow: 0 1px 3px rgba(31, 30, 28, 0.04);
     --text-primary: #1F1E1C;
     --text-secondary: #5C574F;
-    --accent-primary: #C96A4B;
-    --accent-primary-hover: #B5583A;
+    --accent-primary: #CE7355;
+    --accent-primary-hover: #BC6144;
+    --accent-border: rgba(184, 93, 64, 0.4);
     --accent-shadow: 0 1px 2px rgba(31, 30, 28, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    --accent-shadow-hover: 0 4px 12px rgba(201, 106, 75, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    --accent-shadow-hover: 0 3px 8px rgba(188, 97, 68, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     --range-track: #CFC9BC;
     --range-thumb-border: #F7F5F0;
     --range-thumb-shadow: 0 1px 4px rgba(31, 30, 28, 0.25);
@@ -147,6 +148,7 @@
 .crimson-glow-btn {
   background-color: var(--accent-primary);
   color: #FFFFFF;
+  border: 1px solid var(--accent-border, transparent);
   box-shadow: var(--accent-shadow);
   transition: background-color 180ms ease, box-shadow 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }

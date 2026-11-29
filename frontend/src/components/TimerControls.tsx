@@ -113,7 +113,7 @@ function TimerControls({
             <button
               type="button"
               onClick={onPause}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2 rounded-xl text-sm font-medium obsidian-inset hover:bg-[#E7E4DA] dark:hover:bg-white/[0.06] text-[#1F1E1C] dark:text-[#F4F5F7] transition-colors cursor-pointer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2 rounded-xl text-sm font-medium border border-[#C8C1B4] dark:border-white/[0.08] bg-[#FAF8F4] dark:bg-[#0B0C10]/88 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] text-[#1F1E1C] dark:text-[#F4F5F7] transition-colors cursor-pointer"
             >
               <Pause className="h-4 w-4" />
               {t('timer.pause')}
@@ -142,7 +142,7 @@ function TimerControls({
               <button
                 type="button"
                 onClick={onReset}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl text-sm font-medium text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] hover:bg-[#E5E1D8] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-xl text-sm font-medium text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 {t('common.reset')}
@@ -173,8 +173,8 @@ function TimerControls({
                 onClick={() => onSetTargetDuration(sec)}
                 className={`flex-1 sm:flex-none min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-mono font-medium border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                   active
-                    ? 'bg-[#E8D6CE] dark:bg-[#FF6363]/15 border-[#C96A4B] dark:border-[#FF6363]/60 text-[#B5583A] dark:text-[#FF6363] font-semibold'
-                    : 'obsidian-inset text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
+                    ? 'bg-[#CE7355] hover:bg-[#BC6144] dark:bg-[#FF6363]/15 dark:hover:bg-[#FF6363]/20 border-[#B85D40]/40 dark:border-[#FF6363]/60 text-white dark:text-[#FF6363] font-semibold shadow-sm dark:shadow-none'
+                    : 'bg-[#FAF8F4] dark:bg-[#0B0C10]/88 border-[#C8C1B4] dark:border-white/[0.08] text-[#5C574F] dark:text-[#9CA3AF] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
                 }`}
               >
                 {t(`timer.presets.${mins}`)}
@@ -199,7 +199,7 @@ function TimerControls({
           <button
             type="submit"
             disabled={isRunning || !customMin}
-            className="min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-medium obsidian-inset text-[#1F1E1C] dark:text-[#F4F5F7] hover:bg-[#E7E4DA] dark:hover:bg-white/[0.08] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
+            className="min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[#C8C1B4] dark:border-white/[0.08] bg-[#FAF8F4] dark:bg-[#0B0C10]/88 text-[#1F1E1C] dark:text-[#F4F5F7] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.08] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
           >
             {t('timer.set')}
           </button>

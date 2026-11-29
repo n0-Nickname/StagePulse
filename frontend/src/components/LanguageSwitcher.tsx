@@ -12,7 +12,7 @@ export default function LanguageSwitcher({ className = '' }: LanguageSwitcherPro
     <div
       role="group"
       aria-label="Language"
-      className={`inline-flex items-center rounded-lg border border-[#CFC9BC] dark:border-white/[0.08] bg-[#E5E1D8] dark:bg-[#0B0C10]/90 p-0.5 text-[11px] font-mono font-semibold ${className}`}
+      className={`inline-flex h-9 items-center rounded-lg border border-[#CFC9BC] dark:border-white/[0.08] bg-[#E5E1D8] dark:bg-[#0B0C10]/90 p-0.5 text-[11px] font-mono font-semibold ${className}`}
     >
       <button
         type="button"

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/LanguageContext';
 import LanguageSwitcher from './LanguageSwitcher';
 import ThemeToggle from './ThemeToggle';
+import BrandLogo from './BrandLogo';
 
 export default function Navbar() {
   const { user, logout, openSlotModal } = useAuth();
@@ -26,9 +27,7 @@ export default function Navbar() {
             to="/"
             className="flex items-center gap-2 sm:gap-2.5 shrink-0 text-[#1F1E1C] dark:text-[#F4F5F7] transition-opacity hover:opacity-85 cursor-pointer"
           >
-            <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-[#E8D6CE] dark:bg-[#FF6363]/15 border border-[#C96A4B]/40 dark:border-[#FF6363]/35 text-[#C96A4B] dark:text-[#FF6363] dark:shadow-[0_0_16px_rgba(255,99,99,0.22)]">
-              <Mic className="h-4 w-4" />
-            </div>
+            <BrandLogo className="h-8 w-8 sm:h-9 sm:w-9" />
             <span className="text-base sm:text-lg font-semibold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7]">
               Stage<span className="text-[#C96A4B] dark:text-[#FF6363]">Pulse</span>
             </span>
@@ -94,7 +93,7 @@ export default function Navbar() {
             onClick={logout}
             title={t('nav.signOut')}
             aria-label={t('nav.signOut')}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#CFC9BC] dark:border-white/[0.08] bg-[#F7F5F0] dark:bg-[#121317]/80 px-2.5 py-1.5 text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF] transition-colors hover:bg-[#E5E1D8] dark:hover:bg-white/[0.06] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] cursor-pointer"
+            className="inline-flex min-h-[44px] sm:min-h-0 sm:h-9 min-w-[44px] sm:min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[#C8C1B4] dark:border-white/[0.08] bg-[#FAF8F4] dark:bg-[#121317]/80 px-2.5 text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF] transition-colors hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t('nav.signOut')}</span>

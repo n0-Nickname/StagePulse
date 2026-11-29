@@ -120,8 +120,8 @@ function AudioVisualizer({
                 onClick={onToggleSimulatedMic}
                 className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                   isSimulatedMic
-                    ? 'bg-[#E8D6CE] dark:bg-[#FF6363]/15 border-[#C96A4B] dark:border-[#FF6363]/60 text-[#B5583A] dark:text-[#FF6363] font-semibold'
-                    : 'obsidian-inset text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
+                    ? 'bg-[#CE7355] hover:bg-[#BC6144] dark:bg-[#FF6363]/15 dark:hover:bg-[#FF6363]/20 border-[#B85D40]/40 dark:border-[#FF6363]/60 text-white dark:text-[#FF6363] font-semibold shadow-sm dark:shadow-none'
+                    : 'bg-[#FAF8F4] dark:bg-[#0B0C10]/88 border-[#C8C1B4] dark:border-white/[0.08] text-[#5C574F] dark:text-[#9CA3AF] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
                 }`}
               >
                 {isSimulatedMic ? t('practice.simMicOn') : t('practice.simMicOff')}
@@ -134,7 +134,7 @@ function AudioVisualizer({
                   className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                     isSimulatingSilence
                       ? 'bg-[#FEF3C7] dark:bg-[#F59E0B]/15 border-[#D97706] dark:border-[#F59E0B] text-[#B45309] dark:text-[#F59E0B] font-semibold'
-                      : 'obsidian-inset text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
+                      : 'bg-[#FAF8F4] dark:bg-[#0B0C10]/88 border-[#C8C1B4] dark:border-white/[0.08] text-[#5C574F] dark:text-[#9CA3AF] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
                   }`}
                 >
                   {isSimulatingSilence ? t('practice.simSilenceOn') : t('practice.simSilenceOff')}
@@ -144,7 +144,7 @@ function AudioVisualizer({
           )}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-4 w-full lg:w-auto">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-4 w-full lg:w-auto ml-auto">
           {onChangeSpeechLang && (
             <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
               <label
@@ -157,7 +157,7 @@ function AudioVisualizer({
                 id="speech-lang-select"
                 value={speechLang}
                 onChange={(e) => onChangeSpeechLang(e.target.value as SpeechLang)}
-                className="min-h-[44px] rounded-lg obsidian-inset px-2.5 py-1.5 text-xs text-[#1F1E1C] dark:text-[#F4F5F7] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#FF6363] cursor-pointer"
+                className="min-h-[44px] rounded-lg obsidian-inset pl-2.5 pr-8 py-1.5 text-xs text-[#1F1E1C] dark:text-[#F4F5F7] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#FF6363] cursor-pointer"
               >
                 <option value="uk-UA">{t('audio.speechLangUk')}</option>
                 <option value="en-US">{t('audio.speechLangEn')}</option>

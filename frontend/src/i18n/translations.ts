@@ -33,17 +33,17 @@ const en = {
       ctaSecondary: 'Log In',
       ctaDashboard: 'Open Dashboard',
       telemetryLabel: 'Live Rehearsal Telemetry',
-      telemetryStatus: 'LOCAL ENGINE ACTIVE',
+      telemetryStatus: 'Telemetry Preview',
       telemetryWpm: '136 wpm · Optimal',
       telemetryPauses: '1 pause · 1.6s',
       telemetryFillers: '0 fillers detected',
       bentoHeading: 'Engineered for high-stakes speakers',
       bentoSubheading:
         'Every metric is computed locally in real time—no cloud audio uploads, no lag, no guesswork.',
-      bento1Title: 'Local Rust/WASM Neural STT',
+      bento1Title: 'Local Silero VAD + TinyASR in WASM',
       bento1Desc:
-        'Runs a compact 32MB client-side speech pipeline with hybrid Web Speech & syllable-burst resilience so your rehearsal audio never leaves your device.',
-      bento1Tag: '32MB · Zero Cloud Audio',
+        'Runs a compact 32MB client-side Silero VAD and TinyASR pipeline locally in WebAssembly so your rehearsal audio never leaves your device.',
+      bento1Tag: '32MB · Silero VAD + TinyASR',
       bento2Title: 'Timestamp-Accurate Pause Detection',
       bento2Desc:
         'Auto-calibrates your room noise floor and flags hesitations exceeding 1.5 seconds down to the tenth of a second.',
@@ -52,10 +52,10 @@ const en = {
       bento3Desc:
         'Detects your custom Ukrainian and English filler words in real time, charts 10-second WPM curves, and delivers a Strict Professor verdict.',
       bento3Tag: '110–160 WPM Target',
-      bento4Title: 'PRO Pace Mastery Milestones',
+      bento4Title: 'Custom Filler-Word Dictionary',
       bento4Desc:
-        'Complete pace mastery milestones in your dashboard to unlock full pacing curves, custom filler-word dictionaries, and unlimited history.',
-      bento4Tag: '3 Milestone Checks',
+        'Add your own Ukrainian and English filler words in PRO mode to catch verbal habits in real time and track clean-speech progress in your dashboard.',
+      bento4Tag: 'PRO · Custom Dictionary',
       footerNote: 'StagePulse · Client-first speech telemetry & rehearsal studio.',
     },
     auth: {
@@ -145,6 +145,7 @@ const en = {
     },
     metrics: {
       speakingPace: 'Speaking pace',
+      micIdleCompact: 'Idle',
       warmingUp: 'Warming up',
       tooSlow: 'Too slow',
       optimal: 'On pace',
@@ -253,24 +254,24 @@ const uk: TranslationDictionary = {
     },
     landing: {
       heroBadge: '32МБ клієнтський Rust/WASM нейронний рушій мовлення',
-      heroTitle: 'Репетируйте з хірургічною точністю. Володійте кожною секундою.',
+      heroTitle: 'Репетируйте з хірургічною точністю. Контролюйте кожну секунду.',
       heroSubtitle:
         'Приватна телеметрія мовлення без затримок прямо у браузері. Відстежуйте темп у словах за хвилину, фіксуйте довгі паузи та позбавляйтесь слів-паразитів.',
       ctaPrimary: 'Почати репетицію',
       ctaSecondary: 'Увійти',
       ctaDashboard: 'Відкрити статистику',
       telemetryLabel: 'Жива телеметрія репетиції',
-      telemetryStatus: 'ЛОКАЛЬНИЙ РУШІЙ АКТИВНИЙ',
+      telemetryStatus: "Прев'ю телеметрії",
       telemetryWpm: '136 сл/хв · Оптимально',
       telemetryPauses: '1 пауза · 1,6 с',
       telemetryFillers: '0 слів-паразитів',
       bentoHeading: 'Створено для впевнених виступів',
       bentoSubheading:
         'Усі метрики обчислюються локально в реальному часі — жодного завантаження аудіо у хмару.',
-      bento1Title: 'Локальне Rust/WASM нейронне розпізнавання',
+      bento1Title: 'Локальний Silero VAD + TinyASR у WASM',
       bento1Desc:
-        'Компактний 32МБ клієнтський пайплайн із гібридною підтримкою Web Speech та енергетичного детектора складів — звук не залишає ваш пристрій.',
-      bento1Tag: '32МБ · Без хмарного аудіо',
+        'Компактний 32МБ клієнтський пайплайн на базі Silero VAD і TinyASR працює локально у WebAssembly — ваш голос ніколи не залишає пристрій.',
+      bento1Tag: '32МБ · Silero VAD + TinyASR',
       bento2Title: 'Точне виявлення пауз із мітками часу',
       bento2Desc:
         'Автоматично калібрує шумовий поріг кімнати та фіксує небажані паузи понад 1,5 секунди з точністю до десятих.',
@@ -279,10 +280,10 @@ const uk: TranslationDictionary = {
       bento3Desc:
         'Розпізнає ваші власні слова-паразити українською та англійською наживо, будує криву темпу по 10 секунд і видає вердикт Суворого професора.',
       bento3Tag: 'Ціль 110–160 сл/хв',
-      bento4Title: 'PRO-досягнення та майстерність темпу',
+      bento4Title: 'Власний словник слів-паразитів',
       bento4Desc:
-        'Досягайте цільових показників темпу в кабінеті, щоб відкрити повні графіки, власний словник слів-паразитів та необмежену історію.',
-      bento4Tag: '3 перевірки темпу',
+        'Додавайте власні слова-паразити українською та англійською у PRO-режимі, щоб миттєво помічати мовні звички та відстежувати прогрес у статистиці.',
+      bento4Tag: 'PRO · Власний словник',
       footerNote: 'StagePulse · Локальна телеметрія мовлення та студія репетицій.',
     },
     auth: {
@@ -372,6 +373,7 @@ const uk: TranslationDictionary = {
     },
     metrics: {
       speakingPace: 'Темп мовлення',
+      micIdleCompact: 'Очікування',
       warmingUp: 'Розігрів',
       tooSlow: 'Заповільно',
       optimal: 'Оптимально',

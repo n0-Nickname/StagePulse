@@ -1,11 +1,12 @@
 import React, { useState, useEffect, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Mic, AlertCircle, ArrowLeft } from 'lucide-react';
+import { AlertCircle, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/LanguageContext';
 import { formatApiError } from '../api/client';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import ThemeToggle from '../components/ThemeToggle';
+import BrandLogo from '../components/BrandLogo';
 
 type AuthMode = 'login' | 'register';
 
@@ -80,9 +81,7 @@ export default function AuthPage() {
           <div className="md:col-span-6 p-8 sm:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#CFC9BC] dark:border-white/[0.08] bg-[#E5E1D8]/70 dark:bg-[#0B0C10]/60">
             <div>
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#C96A4B] dark:text-[#FF6363]">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E8D6CE] dark:bg-[#FF6363]/15 border border-[#C96A4B]/40 dark:border-[#FF6363]/35">
-                  <Mic className="h-3.5 w-3.5" />
-                </span>
+                <BrandLogo className="h-7 w-7" />
                 <span>{t('common.brand')}</span>
               </div>
 

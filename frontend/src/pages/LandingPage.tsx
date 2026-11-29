@@ -1,7 +1,6 @@
 import React, { useCallback, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Mic,
   Cpu,
   Timer,
   Sparkles,
@@ -14,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/LanguageContext';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import ThemeToggle from '../components/ThemeToggle';
+import BrandLogo from '../components/BrandLogo';
 
 interface BentoCardProps {
   children: ReactNode;
@@ -55,29 +55,27 @@ export default function LandingPage() {
             to="/"
             className="flex items-center gap-2.5 text-[#1F1E1C] dark:text-[#F4F5F7] transition-opacity hover:opacity-90"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8D6CE] dark:bg-[#FF6363]/15 border border-[#C96A4B]/40 dark:border-[#FF6363]/35 text-[#C96A4B] dark:text-[#FF6363] dark:shadow-[0_0_18px_rgba(255,99,99,0.22)]">
-              <Mic className="h-4 w-4" />
-            </div>
+            <BrandLogo className="h-9 w-9" />
             <span className="text-lg font-semibold tracking-tight">
               Stage<span className="text-[#C96A4B] dark:text-[#FF6363]">Pulse</span>
             </span>
           </Link>
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-2 sm:gap-3">
+          <nav aria-label="Primary navigation" className="flex items-center gap-2 sm:gap-2.5">
             <ThemeToggle />
             <LanguageSwitcher />
             {user ? (
               <>
                 <Link
                   to="/dashboard"
-                  className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#CFC9BC] dark:border-white/[0.08] bg-[#F7F5F0] dark:bg-[#121317]/80 px-3.5 py-1.5 text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] hover:bg-[#E5E1D8] dark:hover:border-white/[0.16] transition-colors"
+                  className="hidden sm:inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#C8C1B4] dark:border-white/[0.08] bg-[#FAF8F4] dark:bg-[#121317]/80 px-3.5 text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] hover:bg-[#ECE7DD] dark:hover:border-white/[0.16] transition-colors"
                 >
                   <BarChart3 className="h-3.5 w-3.5" />
                   {t('nav.dashboard')}
                 </Link>
                 <Link
                   to="/practice"
-                  className="crimson-glow-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold"
+                  className="crimson-glow-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold"
                 >
                   {t('nav.openStudio')}
                 </Link>
@@ -86,13 +84,13 @@ export default function LandingPage() {
               <>
                 <Link
                   to="/auth?mode=login"
-                  className="rounded-lg border border-[#CFC9BC] dark:border-white/[0.08] bg-[#F7F5F0] dark:bg-[#121317]/80 px-3.5 py-1.5 text-xs font-medium text-[#1F1E1C] dark:text-[#F4F5F7] hover:bg-[#E5E1D8] dark:hover:bg-white/[0.06] transition-colors"
+                  className="inline-flex h-9 items-center justify-center rounded-lg border border-[#C8C1B4] dark:border-white/[0.08] bg-[#FAF8F4] dark:bg-[#121317]/80 px-3.5 text-xs font-medium text-[#1F1E1C] dark:text-[#F4F5F7] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] transition-colors"
                 >
                   {t('nav.login')}
                 </Link>
                 <Link
                   to="/auth?mode=register"
-                  className="crimson-glow-btn rounded-lg px-3.5 py-1.5 text-xs font-semibold"
+                  className="crimson-glow-btn inline-flex h-9 items-center justify-center rounded-lg px-3.5 text-xs font-semibold"
                 >
                   {t('nav.signup')}
                 </Link>
@@ -104,15 +102,15 @@ export default function LandingPage() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="mx-auto max-w-7xl px-4 pt-8 pb-8 sm:px-6 sm:pt-10 sm:pb-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <section className="mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 sm:pt-12 sm:pb-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#6D28D9]/25 dark:border-[#8B5CF6]/35 bg-[#EDE9FE] dark:bg-[#8B5CF6]/10 px-3.5 py-1 text-xs font-mono font-medium text-[#5B21B6] dark:text-[#C4B5FD]">
-                <Cpu className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#8B5CF6] shrink-0" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#CFC9BC] dark:border-white/[0.1] bg-[#FAF8F4] dark:bg-white/[0.04] px-3.5 py-1 text-xs font-mono font-medium text-[#5C574F] dark:text-[#9CA3AF]">
+                <Cpu className="h-3.5 w-3.5 text-[#5C574F] dark:text-[#9CA3AF] shrink-0" />
                 <span>{t('landing.heroBadge')}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] xl:text-[2.85rem] font-bold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7] leading-[1.12] max-w-2xl">
+              <h1 className="text-3xl sm:text-4xl lg:text-[2.375rem] xl:text-[2.6rem] font-semibold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7] leading-[1.16] max-w-2xl">
                 {t('landing.heroTitle')}
               </h1>
 
@@ -132,7 +130,7 @@ export default function LandingPage() {
                 {user && (
                   <Link
                     to="/dashboard"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#CFC9BC] dark:border-white/[0.1] bg-[#F7F5F0] dark:bg-[#121317]/80 px-5 py-3 text-sm font-medium text-[#1F1E1C] dark:text-[#F4F5F7] hover:bg-[#E5E1D8] dark:hover:bg-white/[0.06] transition-colors"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#C8C1B4] dark:border-white/[0.1] bg-[#FAF8F4] dark:bg-[#121317]/80 px-5 py-3 text-sm font-medium text-[#1F1E1C] dark:text-[#F4F5F7] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] transition-colors"
                   >
                     {t('landing.ctaDashboard')}
                   </Link>
@@ -145,12 +143,12 @@ export default function LandingPage() {
               <div className="obsidian-glass rounded-2xl p-5 shadow-sm dark:shadow-2xl space-y-4 relative overflow-hidden">
                 <div className="flex items-center justify-between border-b border-[#CFC9BC] dark:border-white/[0.08] pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-[#15803D] dark:bg-[#10B981] animate-pulse" />
+                    <span className="h-2 w-2 rounded-full bg-[#78716C] dark:bg-[#9CA3AF]/60" />
                     <span className="text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF]">
                       {t('landing.telemetryLabel')}
                     </span>
                   </div>
-                  <span className="rounded-md bg-[#DCFCE7] dark:bg-[#10B981]/15 border border-[#86EFAC] dark:border-[#10B981]/30 px-2 py-0.5 text-[10px] font-mono font-semibold text-[#15803D] dark:text-[#10B981]">
+                  <span className="rounded-md bg-[#E5E1D8] dark:bg-white/[0.06] border border-[#CFC9BC] dark:border-white/[0.1] px-2 py-0.5 text-[10px] font-mono font-medium text-[#5C574F] dark:text-[#9CA3AF]">
                     {t('landing.telemetryStatus')}
                   </span>
                 </div>
@@ -158,7 +156,9 @@ export default function LandingPage() {
                 <div className="flex items-baseline justify-between gap-2">
                   <div>
                     <div className="text-[11px] font-mono text-[#5C574F] dark:text-[#9CA3AF]">02:48 / 05:00</div>
-                    <div className="mt-1 text-3xl font-mono font-bold text-[#1F1E1C] dark:text-[#F4F5F7]">136 wpm</div>
+                    <div className="mt-1 text-3xl font-mono font-bold text-[#1F1E1C] dark:text-[#F4F5F7]">
+                      136 {t('common.wpm')}
+                    </div>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] dark:bg-[#10B981]/15 border border-[#86EFAC] dark:border-[#10B981]/30 px-3 py-1 text-xs font-medium text-[#15803D] dark:text-[#10B981] whitespace-nowrap">
                     <Activity className="h-3.5 w-3.5 shrink-0" />
@@ -198,9 +198,9 @@ export default function LandingPage() {
         {/* 4-Card Bento Grid */}
         <section
           aria-labelledby="bento-heading"
-          className="mx-auto max-w-7xl px-4 pt-2 pb-12 sm:px-6"
+          className="mx-auto max-w-7xl px-4 mt-12 pb-14 sm:px-6"
         >
-          <div className="mb-5 max-w-2xl">
+          <div className="mb-6 max-w-2xl">
             <h2
               id="bento-heading"
               className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7]"
@@ -215,10 +215,10 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             <BentoCard index={0} className="md:col-span-7 flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EDE9FE] dark:bg-[#8B5CF6]/15 border border-[#C4B5FD] dark:border-[#8B5CF6]/35 text-[#6D28D9] dark:text-[#A78BFA]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/15 border border-[#CE7355]/35 dark:border-[#FF6363]/35 text-[#B5583A] dark:text-[#FF6363]">
                   <Cpu className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#C4B5FD] dark:border-[#8B5CF6]/30 bg-[#EDE9FE] dark:bg-[#8B5CF6]/10 px-2.5 py-1 text-[11px] font-mono font-medium text-[#5B21B6] dark:text-[#C4B5FD]">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/30 bg-[#CE7355]/10 dark:bg-[#FF6363]/10 px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-[#FCA5A5]">
                   {t('landing.bento1Tag')}
                 </span>
               </div>
@@ -234,10 +234,10 @@ export default function LandingPage() {
 
             <BentoCard index={1} className="md:col-span-5 flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FEF3C7] dark:bg-[#F59E0B]/15 border border-[#FCD34D] dark:border-[#F59E0B]/35 text-[#B45309] dark:text-[#F59E0B]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E5E1D8] dark:bg-white/[0.06] border border-[#C8C1B4] dark:border-white/[0.12] text-[#2A2825] dark:text-[#D1D5DB]">
                   <Timer className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#FCD34D] dark:border-[#F59E0B]/30 bg-[#FEF3C7] dark:bg-[#F59E0B]/10 px-2.5 py-1 text-[11px] font-mono font-medium text-[#92400E] dark:text-[#FCD34D]">
+                <span className="rounded-full border border-[#C8C1B4] dark:border-white/[0.12] bg-[#FAF8F4] dark:bg-white/[0.04] px-2.5 py-1 text-[11px] font-mono font-medium text-[#5C574F] dark:text-[#9CA3AF]">
                   {t('landing.bento2Tag')}
                 </span>
               </div>
@@ -253,10 +253,10 @@ export default function LandingPage() {
 
             <BentoCard index={2} className="md:col-span-5 flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#DCFCE7] dark:bg-[#10B981]/15 border border-[#86EFAC] dark:border-[#10B981]/35 text-[#15803D] dark:text-[#10B981]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E5E1D8] dark:bg-white/[0.06] border border-[#C8C1B4] dark:border-white/[0.12] text-[#2A2825] dark:text-[#D1D5DB]">
                   <Activity className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#86EFAC] dark:border-[#10B981]/30 bg-[#DCFCE7] dark:bg-[#10B981]/10 px-2.5 py-1 text-[11px] font-mono font-medium text-[#166534] dark:text-[#6EE7B7]">
+                <span className="rounded-full border border-[#C8C1B4] dark:border-white/[0.12] bg-[#FAF8F4] dark:bg-white/[0.04] px-2.5 py-1 text-[11px] font-mono font-medium text-[#5C574F] dark:text-[#9CA3AF]">
                   {t('landing.bento3Tag')}
                 </span>
               </div>
@@ -272,10 +272,10 @@ export default function LandingPage() {
 
             <BentoCard index={3} className="md:col-span-7 flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E8D6CE] dark:bg-[#FF6363]/15 border border-[#C96A4B]/40 dark:border-[#FF6363]/35 text-[#B5583A] dark:text-[#FF6363]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/15 border border-[#CE7355]/35 dark:border-[#FF6363]/35 text-[#B5583A] dark:text-[#FF6363]">
                   <Sparkles className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#C96A4B]/40 dark:border-[#FF6363]/30 bg-[#E8D6CE] dark:bg-[#FF6363]/10 px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-[#FCA5A5]">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/30 bg-[#CE7355]/10 dark:bg-[#FF6363]/10 px-2.5 py-1 text-[11px] font-mono font-medium text-[#9A3412] dark:text-[#FCA5A5]">
                   {t('landing.bento4Tag')}
                 </span>
               </div>

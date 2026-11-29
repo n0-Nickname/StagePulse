@@ -202,9 +202,9 @@ function LiveMetricsBar({
                 : 'bg-[#15803D] dark:bg-[#10B981]'
             }`}
           />
-          <span className="text-xs sm:text-sm font-mono font-medium text-[#1F1E1C] dark:text-[#F4F5F7] tabular-nums">
+          <span className="text-xs sm:text-sm font-mono font-medium text-[#1F1E1C] dark:text-[#F4F5F7] tabular-nums whitespace-nowrap">
             {!isRunning
-              ? t('audio.micIdle')
+              ? t('metrics.micIdleCompact')
               : isSilentPause
               ? `${t('metrics.silent')} (${currentSilenceSec.toFixed(1)}${t('common.sec')})`
               : t('metrics.listening')}
