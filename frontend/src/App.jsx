@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { LanguageProvider } from './context/LanguageContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import Navbar from './components/Navbar.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import PracticePage from './pages/PracticePage.jsx';
@@ -13,7 +14,7 @@ const SlotMachineModal = lazy(() => import('./components/SlotMachineModal.jsx'))
 function PageSpinner() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center">
-      <div className="h-8 w-8 rounded-full border-2 border-white/[0.12] border-t-[#FF6363] animate-spin" />
+      <div className="h-8 w-8 rounded-full border-2 border-[#DCD9CE] dark:border-white/[0.12] border-t-[#D97757] dark:border-t-[#FF6363] animate-spin" />
     </div>
   );
 }
@@ -38,7 +39,7 @@ function AppShell() {
   return (
     <div
       data-testid="app-shell"
-      className="min-h-screen overflow-x-hidden bg-[#07080A] text-[#F4F5F7] flex flex-col"
+      className="min-h-screen overflow-x-hidden bg-[#FAF9F5] dark:bg-[#07080A] text-[#191919] dark:text-[#F4F5F7] flex flex-col"
     >
       <Navbar />
       <main className="flex-1">
@@ -82,10 +83,12 @@ function AppShell() {
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <AuthProvider>
-        <AppShell />
-      </AuthProvider>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <AppShell />
+        </AuthProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

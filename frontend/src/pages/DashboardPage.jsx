@@ -34,13 +34,13 @@ export default function DashboardPage() {
   const isPro = Boolean(data?.is_pro ?? user?.is_pro);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 text-[#F4F5F7]">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 text-[#191919] dark:text-[#F4F5F7]">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F5F7]">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#191919] dark:text-[#F4F5F7]">
             {t('dashboard.title')}
           </h1>
-          <p className="mt-1 text-sm text-[#9CA3AF]">
+          <p className="mt-1 text-sm text-[#57534E] dark:text-[#9CA3AF]">
             {t('dashboard.subtitle')}
           </p>
         </div>
@@ -58,9 +58,9 @@ export default function DashboardPage() {
           )}
           <Link
             to="/practice"
-            className="inline-flex items-center gap-1.5 rounded-xl obsidian-glass hover:bg-white/[0.06] px-4 py-2.5 text-xs font-medium text-[#F4F5F7] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl obsidian-glass hover:bg-[#F3F1EA] dark:hover:bg-white/[0.06] px-4 py-2.5 text-xs font-medium text-[#191919] dark:text-[#F4F5F7] transition-colors cursor-pointer"
           >
-            <Mic className="h-4 w-4 text-[#FF6363]" />
+            <Mic className="h-4 w-4 text-[#D97757] dark:text-[#FF6363]" />
             {t('dashboard.newSession')}
           </Link>
         </div>
@@ -69,13 +69,13 @@ export default function DashboardPage() {
       {error && (
         <div
           role="alert"
-          className="mb-6 flex items-center justify-between rounded-xl border border-[#FF6363]/50 bg-[#FF6363]/12 px-4 py-3 text-sm text-[#FCA5A5]"
+          className="mb-6 flex items-center justify-between rounded-xl border border-[#FCA5A5] dark:border-[#FF6363]/50 bg-[#FEE2E2] dark:bg-[#FF6363]/12 px-4 py-3 text-sm text-[#991B1B] dark:text-[#FCA5A5]"
         >
           <span>{error}</span>
           <button
             type="button"
             onClick={fetchPresentations}
-            className="inline-flex items-center gap-1.5 font-semibold text-[#F4F5F7] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 font-semibold text-[#191919] dark:text-[#F4F5F7] hover:underline cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             {t('common.retry')}
