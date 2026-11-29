@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 148" fill="none">
+  <defs>
+    <linearGradient id="dark-left" x1="38" y1="16" x2="38" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A87CF4" />
+      <stop offset="100%" stop-color="#D96BB0" />
+    </linearGradient>
+    <linearGradient id="dark-mid" x1="64" y1="8" x2="64" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5F5E" />
+      <stop offset="52%" stop-color="#FF6363" />
+      <stop offset="55%" stop-color="#B965C9" />
+      <stop offset="100%" stop-color="#F6679A" />
+    </linearGradient>
+    <linearGradient id="dark-right" x1="90" y1="20" x2="90" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5F5E" />
+      <stop offset="52%" stop-color="#FF6363" />
+      <stop offset="55%" stop-color="#C667BD" />
+      <stop offset="100%" stop-color="#EB6A9D" />
+    </linearGradient>
+    <mask id="pulse-cutout-dark">
+      <rect width="128" height="148" fill="#fff" />
+      <path
+        d="M4 74 L32 74 L43 57 L52 87 L62 34 L74 96 L83 60 L92 75 L124 74"
+        stroke="#000"
+        stroke-width="14"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </mask>
+  </defs>
+  <g mask="url(#pulse-cutout-dark)">
+    <rect x="30" y="16" width="16" height="108" rx="8" fill="url(#dark-left)" />
+    <rect x="56" y="8" width="16" height="132" rx="8" fill="url(#dark-mid)" />
+    <rect x="82" y="20" width="16" height="100" rx="8" fill="url(#dark-right)" />
+  </g>
+  <path
+    d="M4 74 L32 74 L43 57 L52 87 L62 34 L74 96 L83 60 L92 75 L124 74"
+    stroke="#FF6363"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
