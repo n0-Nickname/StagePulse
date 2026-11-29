@@ -265,20 +265,20 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <BentoCard index={0} className="dark:bg-[#12141A] dark:border-white/[0.12] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] dark:hover:border-[#FF6363]/40 transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={0} className="dark:bg-[#14090C] dark:bg-gradient-to-br dark:from-[#FF6363]/30 dark:via-[#E8505B]/18 dark:to-[#240E12] dark:border-[#FF6363]/45 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] dark:hover:border-[#FF6363]/75 transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363] border border-[#CE7355]/35 dark:border-[#FF6363] text-[#B5583A] dark:text-white">
                   <Cpu className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.12] bg-[#CE7355]/10 dark:bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-200">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/40 bg-[#CE7355]/10 dark:bg-[#FF6363]/20 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FFD6D6]">
                   {t('landing.bento1Tag')}
                 </span>
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
+                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-white">
                   {t('landing.bento1Title')}
                 </h3>
-                <p className="mt-2 text-sm text-[#5C574F] dark:text-[#9CA3AF] leading-relaxed">
+                <p className="mt-2 text-sm text-[#5C574F] dark:text-zinc-200 leading-relaxed">
                   {renderHighlightedPhrases(t('landing.bento1Desc'), [
                     { phrase: '32МБ клієнтський пайплайн' },
                     { phrase: '32MB client-side' },
@@ -289,20 +289,20 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={1} className="dark:bg-[#12141A] dark:border-white/[0.12] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] dark:hover:border-[#FF6363]/40 transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={1} className="dark:bg-[#14090C] dark:bg-gradient-to-br dark:from-[#FF6363]/30 dark:via-[#E8505B]/18 dark:to-[#240E12] dark:border-[#FF6363]/45 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] dark:hover:border-[#FF6363]/75 transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363] border border-[#CE7355]/35 dark:border-[#FF6363] text-[#B5583A] dark:text-white">
                   <Timer className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.12] bg-[#CE7355]/10 dark:bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-200">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/40 bg-[#CE7355]/10 dark:bg-[#FF6363]/20 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FFD6D6]">
                   {t('landing.bento2Tag')}
                 </span>
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
+                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-white">
                   {t('landing.bento2Title')}
                 </h3>
-                <p className="mt-2 text-sm text-[#5C574F] dark:text-[#9CA3AF] leading-relaxed">
+                <p className="mt-2 text-sm text-[#5C574F] dark:text-zinc-200 leading-relaxed">
                   {renderHighlightedPhrases(t('landing.bento2Desc'), [
                     { phrase: 'шумовий поріг кімнати' },
                     { phrase: 'room noise floor' },
@@ -313,20 +313,20 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={2} className="dark:bg-[#12141A] dark:border-white/[0.12] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] dark:hover:border-[#FF6363]/40 transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={2} className="dark:bg-[#14090C] dark:bg-gradient-to-br dark:from-[#FF6363]/30 dark:via-[#E8505B]/18 dark:to-[#240E12] dark:border-[#FF6363]/45 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] dark:hover:border-[#FF6363]/75 transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363] border border-[#CE7355]/35 dark:border-[#FF6363] text-[#B5583A] dark:text-white">
                   <Activity className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.12] bg-[#CE7355]/10 dark:bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-200">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/40 bg-[#CE7355]/10 dark:bg-[#FF6363]/20 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FFD6D6]">
                   {t('landing.bento3Tag')}
                 </span>
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
+                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-white">
                   {t('landing.bento3Title')}
                 </h3>
-                <p className="mt-2 text-sm text-[#5C574F] dark:text-[#9CA3AF] leading-relaxed">
+                <p className="mt-2 text-sm text-[#5C574F] dark:text-zinc-200 leading-relaxed">
                   {renderHighlightedPhrases(t('landing.bento3Desc'), [
                     { phrase: 'криву темпу по 10 секунд' },
                     { phrase: '10-second WPM curves' },
@@ -337,25 +337,25 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={3} className="dark:bg-[#12141A] dark:border-white/[0.12] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] dark:hover:border-[#FF6363]/40 transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={3} className="dark:bg-[#14090C] dark:bg-gradient-to-br dark:from-[#FF6363]/30 dark:via-[#E8505B]/18 dark:to-[#240E12] dark:border-[#FF6363]/45 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] dark:hover:border-[#FF6363]/75 transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-white/[0.03] border border-[#CE7355]/35 dark:border-white/[0.08] text-[#B5583A] dark:text-[#FF6363]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363] border border-[#CE7355]/35 dark:border-[#FF6363] text-[#B5583A] dark:text-white">
                   <Sparkles className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/25 bg-[#CE7355]/10 dark:bg-[#FF6363]/10 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FF6363]">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/40 bg-[#CE7355]/10 dark:bg-[#FF6363]/20 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FFD6D6]">
                   {t('landing.bento4Tag')}
                 </span>
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
+                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-white">
                   {t('landing.bento4Title')}
                 </h3>
-                <p className="mt-2 text-sm text-[#5C574F] dark:text-[#9CA3AF] leading-relaxed">
+                <p className="mt-2 text-sm text-[#5C574F] dark:text-zinc-200 leading-relaxed">
                   {renderHighlightedPhrases(t('landing.bento4Desc'), [
                     { phrase: 'українською та англійською' },
                     { phrase: 'Ukrainian and English' },
-                    { phrase: 'PRO-режимі', tone: 'coral' },
-                    { phrase: 'PRO mode', tone: 'coral' },
+                    { phrase: 'PRO-режимі' },
+                    { phrase: 'PRO mode' },
                   ])}
                 </p>
               </div>
