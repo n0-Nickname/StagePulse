@@ -26,8 +26,8 @@ const en = {
     },
     landing: {
       heroBadge: '100% local in-browser · Zero cloud uploads',
-      heroTitle: 'Browser speech coach: eliminate filler words and rushed pacing before your pitch.',
-      heroTitleAccent: 'filler words and rushed pacing',
+      heroTitle: 'Speak with confidence: a trainer that catches filler words and pauses.',
+      heroTitleAccent: 'filler words and pauses',
       heroSubtitle:
         'Built for students, engineers, and speakers preparing for pitches, demos, and interviews. Turn on your mic and run through your talk—get live WPM pacing, pause alerts, and filler-word highlights with zero cloud uploads.',
       ctaPrimary: 'Start Practicing',
@@ -257,8 +257,8 @@ const uk: TranslationDictionary = {
     },
     landing: {
       heroBadge: '100% локально у браузері · Без передачі аудіо',
-      heroTitle: 'Тренажер виступів у браузері: приберіть слова-паразити і збитий темп перед пітчем.',
-      heroTitleAccent: 'слова-паразити і збитий темп',
+      heroTitle: 'Говоріть впевнено: тренажер, що ловить слова-паразити і паузи.',
+      heroTitleAccent: 'слова-паразити і паузи',
       heroSubtitle:
         'Для студентів, розробників і спікерів перед захистами, демо та співбесідами. Увімкніть мікрофон і проженіть промову — застосунок наживо порахує швидкість, зловить затягнуті паузи та підсвітить «ну» й «е-е» без жодного запису в хмару.',
       ctaPrimary: 'Почати репетицію',
