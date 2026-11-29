@@ -1,13 +1,32 @@
+import type { AppLang, FillerBreakdown, TimingStatus } from '../types/domain';
+
+export interface ScoreInput {
+  targetDurationSec?: number;
+  actualDurationSec?: number;
+  wpm?: number;
+  pauseCount?: number;
+  totalPauseSec?: number;
+  wordCount?: number;
+  fillerCount?: number;
+}
+
+export interface VerdictInput {
+  score?: number;
+  wpm?: number;
+  pauseCount?: number;
+  fillerBreakdown?: FillerBreakdown;
+  timingStatus?: TimingStatus;
+  lang?: AppLang;
+}
+
 export function calculatePresentationScore({
   targetDurationSec = 180,
   actualDurationSec = 0,
   wpm = 0,
-  pauseCount = 0,
   totalPauseSec = 0,
   wordCount = 0,
   fillerCount = 0,
-}) {
-  // 1. Timing (40 pts): 100% if within ±10% of target, scales down to 0 at ±50%+
+}: ScoreInput): number {
   let timingScore = 0;
   if (targetDurationSec > 0 && actualDurationSec > 0) {
     const diffRatio = Math.abs(actualDurationSec - targetDurationSec) / targetDurationSec;
@@ -20,7 +39,6 @@ export function calculatePresentationScore({
     }
   }
 
-  // 2. WPM (30 pts): optimal 110-160 wpm
   let wpmScore = 0;
   if (wpm >= 110 && wpm <= 160) {
     wpmScore = 30;
@@ -29,7 +47,6 @@ export function calculatePresentationScore({
     wpmScore = Math.max(0, Math.round(30 * (1 - dist / 60)));
   }
 
-  // 3. Low pause ratio (15 pts): based on totalPauseSec / actualDurationSec
   let pauseScore = 15;
   if (actualDurationSec > 0) {
     const pauseRatio = totalPauseSec / actualDurationSec;
@@ -42,7 +59,6 @@ export function calculatePresentationScore({
     }
   }
 
-  // 4. Low filler density (15 pts): based on fillerCount / wordCount
   let fillerScore = 15;
   if (wordCount > 0) {
     const fillerRatio = fillerCount / wordCount;
@@ -65,10 +81,10 @@ export function generateProfessorVerdict({
   fillerBreakdown = {},
   timingStatus = 'on_time',
   lang = 'uk',
-}) {
+}: VerdictInput): string {
   const topFillerEntry = Object.entries(fillerBreakdown || {}).sort((a, b) => b[1] - a[1])[0];
-  const topFillerWord = topFillerEntry?.[0];
-  const topFillerCount = topFillerEntry?.[1] || 0;
+  const topFillerWord = topFillerEntry?.[0] ?? '';
+  const topFillerCount = topFillerEntry?.[1] ?? 0;
 
   if (lang === 'en') {
     if (score >= 88) {
@@ -94,7 +110,6 @@ export function generateProfessorVerdict({
     return `Solid effort (${score}/100), but there is room to tighten your pacing and transitions.`;
   }
 
-  // Ukrainian ("Strict Professor" persona)
   if (score >= 88) {
     return topFillerCount >= 3
       ? `Гідний виступ (${score}/100). Приберіть «${topFillerWord}» (${topFillerCount} разів) — і буде бездоганно.`

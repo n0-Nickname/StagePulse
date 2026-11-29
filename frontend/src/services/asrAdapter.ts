@@ -1,20 +1,52 @@
-import { createLogger } from '../utils/logger.js';
+import { createLogger } from '../utils/logger';
+import type {
+  AsrWorkerInMessage,
+  AsrWorkerOutMessage,
+  ModelProgressState,
+  TranscriptUpdatePayload,
+} from '../types/asr';
 
 const logger = createLogger('ASR:Adapter');
 const CHUNK_LOG_INTERVAL_MS = 2000;
 
+export interface AsrEngineAdapterOptions {
+  workerFactory?: (() => Worker) | undefined;
+  modelUrl?: string | undefined;
+  vadUrl?: string | undefined;
+  wasmUrl?: string | undefined;
+}
+
+export interface AsrEngineInitOptions {
+  lang?: string | undefined;
+  onProgress?: ((progress: ModelProgressState) => void) | undefined;
+  onTranscript?: ((update: TranscriptUpdatePayload) => void) | undefined;
+  onError?: ((error: Error) => void) | undefined;
+  onReady?: (() => void) | undefined;
+}
+
 export class AsrEngineAdapter {
-  constructor({ workerFactory, modelUrl, vadUrl, wasmUrl } = {}) {
+  private readonly workerFactory: (() => Worker) | undefined;
+  private readonly modelUrl: string | undefined;
+  private readonly vadUrl: string | undefined;
+  private readonly wasmUrl: string | undefined;
+  private worker: Worker | null = null;
+  private chunksSent = 0;
+  private lastChunkLogMs = 0;
+
+  constructor({ workerFactory, modelUrl, vadUrl, wasmUrl }: AsrEngineAdapterOptions = {}) {
     this.workerFactory = workerFactory;
     this.modelUrl = modelUrl;
     this.vadUrl = vadUrl;
     this.wasmUrl = wasmUrl;
-    this.worker = null;
-    this.chunksSent = 0;
-    this.lastChunkLogMs = 0;
   }
 
-  init({ lang = 'uk', onProgress, onTranscript, onError, onReady } = {}) {
+  init({
+    lang = 'uk',
+    onProgress,
+    onTranscript,
+    onError,
+    onReady,
+  }: AsrEngineInitOptions = {}): Promise<void> {
     if (!this.workerFactory && typeof globalThis.Worker === 'undefined') {
       logger.error('Web Worker API unavailable');
       return Promise.reject(new Error('Web Worker API unavailable'));
@@ -22,7 +54,7 @@ export class AsrEngineAdapter {
 
     const worker = this.workerFactory
       ? this.workerFactory()
-      : new Worker(new URL('../workers/asr.worker.js', import.meta.url), {
+      : new Worker(new URL('../workers/asr.worker.ts', import.meta.url), {
           type: 'module',
         });
 
@@ -30,17 +62,19 @@ export class AsrEngineAdapter {
     this.chunksSent = 0;
     this.lastChunkLogMs = 0;
 
-    return new Promise((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       let settled = false;
 
-      worker.onmessage = (event) => {
-        const msg = event.data || {};
+      worker.onmessage = (event: MessageEvent<AsrWorkerOutMessage>) => {
+        const msg = event.data;
+        if (!msg) return;
+
         if (msg.type === 'MODEL_PROGRESS') {
-          const progress = {
+          const progress: ModelProgressState = {
             percent: Number(msg.percent ?? 0),
             cached: Boolean(msg.cached),
           };
-          logger.debug('Model progress', progress);
+          logger.debug('Model progress', { ...progress });
           onProgress?.(progress);
           return;
         }
@@ -73,7 +107,7 @@ export class AsrEngineAdapter {
         }
       };
 
-      worker.onerror = (event) => {
+      worker.onerror = (event: ErrorEvent) => {
         const message = event?.message || 'ASR worker crashed';
         logger.error('Worker crashed', { message });
         const err = new Error(message);
@@ -90,17 +124,18 @@ export class AsrEngineAdapter {
         vadUrl: this.vadUrl,
         wasmUrl: this.wasmUrl,
       });
-      worker.postMessage({
+      const initMsg: AsrWorkerInMessage = {
         type: 'INIT',
         lang,
         modelUrl: this.modelUrl,
         vadUrl: this.vadUrl,
         wasmUrl: this.wasmUrl,
-      });
+      };
+      worker.postMessage(initMsg);
     });
   }
 
-  pushAudio(float32Chunk) {
+  pushAudio(float32Chunk: Float32Array | ArrayLike<number> | null | undefined): void {
     if (!this.worker || !float32Chunk) return;
     const isStandaloneFloat32 =
       float32Chunk instanceof Float32Array &&
@@ -119,23 +154,24 @@ export class AsrEngineAdapter {
         byteLength,
       });
     }
-    this.worker.postMessage(
-      { type: 'AUDIO_CHUNK', samples: chunk },
-      [chunk.buffer]
-    );
+    const audioMsg: AsrWorkerInMessage = { type: 'AUDIO_CHUNK', samples: chunk };
+    this.worker.postMessage(audioMsg, [chunk.buffer]);
   }
 
-  finish() {
-    this.worker?.postMessage({ type: 'FINISH' });
+  finish(): void {
+    const msg: AsrWorkerInMessage = { type: 'FINISH' };
+    this.worker?.postMessage(msg);
   }
 
-  reset() {
-    this.worker?.postMessage({ type: 'RESET' });
+  reset(): void {
+    const msg: AsrWorkerInMessage = { type: 'RESET' };
+    this.worker?.postMessage(msg);
   }
 
-  destroy() {
+  destroy(): void {
     if (this.worker) {
-      this.worker.postMessage({ type: 'FINISH' });
+      const msg: AsrWorkerInMessage = { type: 'FINISH' };
+      this.worker.postMessage(msg);
       this.worker.onmessage = null;
       this.worker.onerror = null;
       this.worker.terminate();
@@ -144,6 +180,6 @@ export class AsrEngineAdapter {
   }
 }
 
-export function createDefaultAsrEngine(options) {
+export function createDefaultAsrEngine(options?: AsrEngineAdapterOptions): AsrEngineAdapter {
   return new AsrEngineAdapter(options);
 }

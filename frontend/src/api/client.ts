@@ -1,6 +1,34 @@
+import type {
+  ApiErrorPayload,
+  AuthTokenResponse,
+  DashboardResponse,
+  FillerDictionaryResponse,
+  NormalizedValidationError,
+  PresentationCreatePayload,
+  PresentationItem,
+  SlotSpinResponse,
+  TranslateFn,
+  UserProfile,
+  ValidationErrorDetail,
+} from '../types/domain';
+
 const BASE_URL = import.meta.env.VITE_API_URL || '';
 
-function extractValidationErrors(detailArray) {
+export interface ApiError extends Error {
+  status: number;
+  data: ApiErrorPayload | null;
+  validationErrors: NormalizedValidationError[];
+}
+
+interface ApiErrorLike {
+  status?: number;
+  data?: ApiErrorPayload | null;
+  validationErrors?: NormalizedValidationError[];
+  message?: string;
+  name?: string;
+}
+
+function extractValidationErrors(detailArray: ValidationErrorDetail[]): NormalizedValidationError[] {
   return detailArray.map((err) => {
     const field = Array.isArray(err?.loc)
       ? err.loc.filter((p) => p !== 'body').join('.')
@@ -14,15 +42,23 @@ function extractValidationErrors(detailArray) {
   });
 }
 
-export async function apiFetch(path, options = {}) {
+export async function apiFetch<T = unknown>(
+  path: string,
+  options: RequestInit = {}
+): Promise<T> {
   const token = localStorage.getItem('pt_token');
   const normalizedPath = path.startsWith('/api')
     ? path
     : `/api${path.startsWith('/') ? path : `/${path}`}`;
 
-  const headers = {
+  const extraHeaders =
+    options.headers && !(options.headers instanceof Headers) && !Array.isArray(options.headers)
+      ? options.headers
+      : {};
+
+  const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...(options.headers || {}),
+    ...extraHeaders,
   };
 
   if (token) {
@@ -34,11 +70,11 @@ export async function apiFetch(path, options = {}) {
     headers,
   });
 
-  let data = null;
+  let data: ApiErrorPayload | null = null;
   const contentType = response.headers.get('content-type') || '';
   if (contentType.includes('application/json')) {
     try {
-      data = await response.json();
+      data = (await response.json()) as ApiErrorPayload;
     } catch {
       data = null;
     }
@@ -49,7 +85,7 @@ export async function apiFetch(path, options = {}) {
 
   if (!response.ok) {
     let errorMessage = `Request failed (${response.status})`;
-    let validationErrors = [];
+    let validationErrors: NormalizedValidationError[] = [];
 
     if (data) {
       if (typeof data.detail === 'string') {
@@ -64,28 +100,29 @@ export async function apiFetch(path, options = {}) {
       }
     }
 
-    const error = new Error(errorMessage);
+    const error = new Error(errorMessage) as ApiError;
     error.status = response.status;
     error.data = data;
     error.validationErrors = validationErrors;
     throw error;
   }
 
-  return data;
+  return data as T;
 }
 
-export function formatApiError(err, t) {
+export function formatApiError(err: unknown, t: TranslateFn): string {
   if (!err) return t('auth.authFailed');
 
-  const detail = err?.data?.detail;
+  const apiErr = err as ApiErrorLike;
+  const detail = apiErr?.data?.detail;
   const validationErrors =
-    Array.isArray(err?.validationErrors) && err.validationErrors.length > 0
-      ? err.validationErrors
+    Array.isArray(apiErr?.validationErrors) && apiErr.validationErrors.length > 0
+      ? apiErr.validationErrors
       : Array.isArray(detail)
       ? extractValidationErrors(detail)
       : [];
 
-  if (err.status === 422 && validationErrors.length > 0) {
+  if (apiErr.status === 422 && validationErrors.length > 0) {
     const messages = validationErrors.map((item) => {
       if (item.field === 'email' || item.msg.toLowerCase().includes('email')) {
         return t('auth.errors.invalidEmail');
@@ -101,7 +138,7 @@ export function formatApiError(err, t) {
     return messages.join(' ');
   }
 
-  const rawDetail = typeof detail === 'string' ? detail : err.message || '';
+  const rawDetail = typeof detail === 'string' ? detail : apiErr.message || '';
   const lower = rawDetail.toLowerCase();
 
   if (lower.includes('email already registered')) {
@@ -116,13 +153,13 @@ export function formatApiError(err, t) {
   if (lower.includes('no spins remaining')) {
     return t('slots.noSpinsLeft');
   }
-  if (err.status === 401 || lower.includes('validate credentials') || lower.includes('not authenticated')) {
+  if (apiErr.status === 401 || lower.includes('validate credentials') || lower.includes('not authenticated')) {
     return t('auth.errors.unauthorized');
   }
-  if (err.status === 422) {
+  if (apiErr.status === 422) {
     return t('auth.errors.validationGeneric');
   }
-  if (err.name === 'TypeError' && lower.includes('fetch')) {
+  if (apiErr.name === 'TypeError' && lower.includes('fetch')) {
     return t('auth.errors.networkError');
   }
 
@@ -130,55 +167,55 @@ export function formatApiError(err, t) {
 }
 
 export const authApi = {
-  register({ email, password }) {
-    return apiFetch('/api/auth/register', {
+  register({ email, password }: { email: string; password: string }): Promise<AuthTokenResponse> {
+    return apiFetch<AuthTokenResponse>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
   },
-  login({ email, password }) {
-    return apiFetch('/api/auth/login', {
+  login({ email, password }: { email: string; password: string }): Promise<AuthTokenResponse> {
+    return apiFetch<AuthTokenResponse>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
   },
-  me() {
-    return apiFetch('/api/auth/me', {
+  me(): Promise<UserProfile> {
+    return apiFetch<UserProfile>('/api/auth/me', {
       method: 'GET',
     });
   },
 };
 
 export const slotsApi = {
-  spin() {
-    return apiFetch('/api/slots/spin', {
+  spin(): Promise<SlotSpinResponse> {
+    return apiFetch<SlotSpinResponse>('/api/slots/spin', {
       method: 'POST',
     });
   },
 };
 
 export const presentationsApi = {
-  create(payload) {
-    return apiFetch('/api/presentations', {
+  create(payload: PresentationCreatePayload): Promise<PresentationItem> {
+    return apiFetch<PresentationItem>('/api/presentations', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   },
-  list() {
-    return apiFetch('/api/presentations', {
+  list(): Promise<DashboardResponse> {
+    return apiFetch<DashboardResponse>('/api/presentations', {
       method: 'GET',
     });
   },
 };
 
-export function getFillerDictionary() {
-  return apiFetch('/api/v1/filler-dictionary', {
+export function getFillerDictionary(): Promise<FillerDictionaryResponse | string[]> {
+  return apiFetch<FillerDictionaryResponse | string[]>('/api/v1/filler-dictionary', {
     method: 'GET',
   });
 }
 
-export function updateFillerDictionary(words) {
-  return apiFetch('/api/v1/filler-dictionary', {
+export function updateFillerDictionary(words: string[]): Promise<FillerDictionaryResponse> {
+  return apiFetch<FillerDictionaryResponse>('/api/v1/filler-dictionary', {
     method: 'PUT',
     body: JSON.stringify({ words }),
   });

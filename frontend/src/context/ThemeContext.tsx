@@ -1,10 +1,25 @@
-import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useMemo,
+  useEffect,
+  type ReactNode,
+} from 'react';
+import type { AppTheme } from '../types/domain';
 
-const ThemeContext = createContext(null);
+export interface ThemeContextValue {
+  theme: AppTheme;
+  setTheme: (nextTheme: string) => void;
+  toggleTheme: () => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = 'pt_theme';
 
-export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(() => {
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setThemeState] = useState<AppTheme>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       return saved === 'light' || saved === 'dark' ? saved : 'dark';
@@ -20,11 +35,11 @@ export function ThemeProvider({ children }) {
     } else {
       root.classList.remove('dark');
     }
-    root.dataset.theme = theme;
+    root.dataset['theme'] = theme;
   }, [theme]);
 
-  const setTheme = useCallback((nextTheme) => {
-    const normalized = nextTheme === 'light' ? 'light' : 'dark';
+  const setTheme = useCallback((nextTheme: string) => {
+    const normalized: AppTheme = nextTheme === 'light' ? 'light' : 'dark';
     setThemeState(normalized);
     try {
       localStorage.setItem(STORAGE_KEY, normalized);
@@ -37,12 +52,15 @@ export function ThemeProvider({ children }) {
     setTheme(theme === 'dark' ? 'light' : 'dark');
   }, [theme, setTheme]);
 
-  const value = useMemo(() => ({ theme, setTheme, toggleTheme }), [theme, setTheme, toggleTheme]);
+  const value = useMemo<ThemeContextValue>(
+    () => ({ theme, setTheme, toggleTheme }),
+    [theme, setTheme, toggleTheme]
+  );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-export function useTheme() {
+export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
   if (!ctx) {
     return { theme: 'dark', setTheme: () => {}, toggleTheme: () => {} };

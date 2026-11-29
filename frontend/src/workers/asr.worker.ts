@@ -1,4 +1,13 @@
-import { createLogger } from '../utils/logger.js';
+import { createLogger } from '../utils/logger';
+import type {
+  AsrLangCode,
+  AsrWorkerInMessage,
+  AsrWorkerOutMessage,
+  RawTinyAsrEvent,
+  RawTinyAsrWord,
+  TinyAsrWasmExports,
+  TranscriptWord,
+} from '../types/asr';
 
 const CACHE_NAME = 'tinyasr-models-v1';
 const DEFAULT_MODEL_URL = '/models/en-ru-uk.tzf.gz';
@@ -47,19 +56,19 @@ onmessage = (ev) => {
 
 const logger = createLogger('ASR:Worker');
 
-let exportsApi = null;
-let wasmMemory = null;
+let exportsApi: TinyAsrWasmExports | null = null;
+let wasmMemory: WebAssembly.Memory | null = null;
 let activeWasmBinary = 'tinyasr.wasm';
 let helperCount = 0;
-let helperWorkers = [];
-let helperBlobUrl = null;
+let helperWorkers: Worker[] = [];
+let helperBlobUrl: string | null = null;
 let modelHandle = 0;
 let sessionHandle = 0;
-let currentActiveLang = 'uk';
+let currentActiveLang: AsrLangCode = 'uk';
 let endpointSilenceMs = DEFAULT_ENDPOINT_SILENCE_MS;
 let pcmBufPtr = 0;
 let pcmBufCapacity = 0;
-let committedWords = [];
+let committedWords: TranscriptWord[] = [];
 let committedText = '';
 let hasPendingPartial = false;
 let silenceAccumMs = 0;
@@ -73,7 +82,15 @@ let totalInferMs = 0;
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 
-function resolveWasmConfig(overrideUrl) {
+function postWorkerMessage(msg: AsrWorkerOutMessage): void {
+  self.postMessage(msg);
+}
+
+function resolveWasmConfig(overrideUrl?: string): {
+  url: string;
+  variant: 'mt' | 'st';
+  explicit: boolean;
+} {
   if (overrideUrl) {
     return {
       url: overrideUrl,
@@ -92,22 +109,34 @@ function resolveWasmConfig(overrideUrl) {
   };
 }
 
-function getMemoryBuffer() {
-  return (exportsApi && exportsApi.memory ? exportsApi.memory : wasmMemory).buffer;
+function getMemoryBuffer(): ArrayBuffer {
+  const mem = exportsApi?.memory ?? wasmMemory;
+  if (!mem) {
+    throw new Error('WASM memory not initialized');
+  }
+  return mem.buffer;
 }
 
-function allocBytes(bytes) {
-  const ptr = exportsApi.tinyasr_alloc(bytes.length);
+function requireExportsApi(): TinyAsrWasmExports {
+  if (!exportsApi) {
+    throw new Error('WASM exports not initialized');
+  }
+  return exportsApi;
+}
+
+function allocBytes(bytes: Uint8Array): { ptr: number; len: number } {
+  const api = requireExportsApi();
+  const ptr = api.tinyasr_alloc(bytes.length);
   new Uint8Array(getMemoryBuffer(), ptr, bytes.length).set(bytes);
   return { ptr, len: bytes.length };
 }
 
-function allocCString(str) {
+function allocCString(str: string): { ptr: number; len: number } {
   const encoded = textEncoder.encode(`${str}\0`);
   return allocBytes(encoded);
 }
 
-function readCString(ptr) {
+function readCString(ptr: number): string {
   if (!ptr) return '';
   const mem = new Uint8Array(getMemoryBuffer());
   let end = ptr;
@@ -117,23 +146,23 @@ function readCString(ptr) {
   return textDecoder.decode(mem.slice(ptr, end));
 }
 
-function computeChunkRms(samples) {
+function computeChunkRms(samples: Float32Array): number {
   let sum = 0;
   for (let i = 0; i < samples.length; i += 1) {
-    const v = samples[i];
+    const v = samples[i] ?? 0;
     sum += v * v;
   }
   return Math.sqrt(sum / samples.length);
 }
 
-export function normalizePcmChunk(input) {
+export function normalizePcmChunk(input: Float32Array | ArrayLike<number> | null | undefined): Float32Array {
   if (!input || input.length === 0) {
     throw new Error('Cannot push empty PCM chunk to tinyasr_session_push');
   }
   const src = input instanceof Float32Array ? input : new Float32Array(input);
   const out = new Float32Array(src.length);
   for (let i = 0; i < src.length; i += 1) {
-    const v = src[i];
+    const v = src[i] ?? 0;
     if (!Number.isFinite(v)) {
       out[i] = 0;
     } else if (v > 1) {
@@ -147,7 +176,11 @@ export function normalizePcmChunk(input) {
   return out;
 }
 
-export function validateAssetResponse(url, response, bytes) {
+export function validateAssetResponse(
+  url: string,
+  response: Pick<Response, 'headers'> | null | undefined,
+  bytes: Uint8Array
+): void {
   if (!bytes || bytes.byteLength === 0) {
     throw new Error(`Empty response buffer for ${url}`);
   }
@@ -179,10 +212,11 @@ export function validateAssetResponse(url, response, bytes) {
   }
 }
 
-async function maybeDecompressGzip(uint8) {
+async function maybeDecompressGzip(uint8: Uint8Array): Promise<Uint8Array> {
   if (uint8.length >= 2 && uint8[0] === 0x1f && uint8[1] === 0x8b) {
     const ds = new DecompressionStream('gzip');
-    const stream = new Blob([uint8]).stream().pipeThrough(ds);
+    const copy = new Uint8Array(uint8);
+    const stream = new Blob([copy]).stream().pipeThrough(ds);
     const buf = await new Response(stream).arrayBuffer();
     const out = new Uint8Array(buf);
     if (out.byteLength === 0) {
@@ -193,7 +227,10 @@ async function maybeDecompressGzip(uint8) {
   return uint8;
 }
 
-export async function fetchCachedBytes(url, onProgressChunk) {
+export async function fetchCachedBytes(
+  url: string,
+  onProgressChunk: (deltaBytes: number, totalBytes: number) => void
+): Promise<{ bytes: Uint8Array; cached: boolean }> {
   const cache = await caches.open(CACHE_NAME);
   const cachedResp = await cache.match(url);
   if (cachedResp) {
@@ -209,7 +246,8 @@ export async function fetchCachedBytes(url, onProgressChunk) {
       });
       return { bytes, cached: true };
     } catch (err) {
-      logger.warn('Evicting invalid cached entry', { url, reason: err?.message });
+      const reason = err instanceof Error ? err.message : String(err);
+      logger.warn('Evicting invalid cached entry', { url, reason });
       await cache.delete(url);
     }
   }
@@ -222,18 +260,20 @@ export async function fetchCachedBytes(url, onProgressChunk) {
 
   const totalBytes = Number(response.headers?.get?.('content-length')) || 0;
   const responseClone = response.clone();
-  let compressed;
+  let compressed: Uint8Array;
 
   if (response.body?.getReader) {
     const reader = response.body.getReader();
-    const chunks = [];
+    const chunks: Uint8Array[] = [];
     let received = 0;
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      chunks.push(value);
-      received += value.byteLength;
-      onProgressChunk(value.byteLength, totalBytes);
+      if (value) {
+        chunks.push(value);
+        received += value.byteLength;
+        onProgressChunk(value.byteLength, totalBytes);
+      }
     }
     compressed = new Uint8Array(received);
     let offset = 0;
@@ -258,7 +298,7 @@ export async function fetchCachedBytes(url, onProgressChunk) {
   return { bytes, cached: false };
 }
 
-function joinCommittedWords(words) {
+function joinCommittedWords(words: Array<{ text: string; join: boolean }>): string {
   let out = '';
   for (const w of words) {
     if (!out || w.join) {
@@ -270,31 +310,34 @@ function joinCommittedWords(words) {
   return out.trim();
 }
 
-function extractSegmentText(part) {
+function extractSegmentText(part: string | Array<string | RawTinyAsrWord> | undefined): string {
   if (!part) return '';
   if (typeof part === 'string') return part;
   if (Array.isArray(part)) {
     const mapped = part.map((w) =>
-      typeof w === 'string' ? { text: w, join: false } : { text: w?.text || '', join: Boolean(w?.join) }
+      typeof w === 'string'
+        ? { text: w, join: false }
+        : { text: w?.text || '', join: Boolean(w?.join) }
     );
     return joinCommittedWords(mapped);
   }
   return String(part);
 }
 
-export function emitEventsFromJson(jsonText) {
+export function emitEventsFromJson(jsonText: string): void {
   if (!jsonText) return;
-  let events;
+  let parsed: unknown;
   try {
-    events = JSON.parse(jsonText);
+    parsed = JSON.parse(jsonText);
   } catch {
     return;
   }
-  if (!Array.isArray(events)) return;
+  if (!Array.isArray(parsed)) return;
 
-  for (const ev of events) {
+  for (const rawEv of parsed) {
+    const ev = rawEv as RawTinyAsrEvent;
     if (ev.type === 'commit' || Array.isArray(ev.words)) {
-      const mapped = (ev.words || []).map((w) => ({
+      const mapped: TranscriptWord[] = (ev.words || []).map((w) => ({
         text: w.text || '',
         startMs: sessionAudioOffsetMs + Math.round((w.start ?? 0) * 1000),
         endMs: sessionAudioOffsetMs + Math.round((w.end ?? 0) * 1000),
@@ -303,7 +346,7 @@ export function emitEventsFromJson(jsonText) {
       committedWords = committedWords.concat(mapped);
       committedText = joinCommittedWords(committedWords);
       hasPendingPartial = false;
-      self.postMessage({
+      postWorkerMessage({
         type: 'TRANSCRIPT_UPDATE',
         words: [...committedWords],
         fullText: committedText,
@@ -314,7 +357,7 @@ export function emitEventsFromJson(jsonText) {
       const tailText = extractSegmentText(ev.tail);
       hasPendingPartial = Boolean(openText || tailText);
       const partialText = [committedText, openText, tailText].filter(Boolean).join(' ').trim();
-      self.postMessage({
+      postWorkerMessage({
         type: 'TRANSCRIPT_UPDATE',
         words: [...committedWords],
         fullText: partialText,
@@ -324,22 +367,23 @@ export function emitEventsFromJson(jsonText) {
   }
 }
 
-function ensurePcmBuffer(byteLength) {
+function ensurePcmBuffer(byteLength: number): number {
+  const api = requireExportsApi();
   if (pcmBufPtr && pcmBufCapacity >= byteLength) {
     return pcmBufPtr;
   }
   if (pcmBufPtr) {
-    exportsApi.tinyasr_dealloc(pcmBufPtr, pcmBufCapacity);
+    api.tinyasr_dealloc(pcmBufPtr, pcmBufCapacity);
     pcmBufPtr = 0;
     pcmBufCapacity = 0;
   }
   const allocBytesLen = Math.max(byteLength, DEFAULT_PCM_BUFFER_BYTES);
-  pcmBufPtr = exportsApi.tinyasr_alloc(allocBytesLen);
+  pcmBufPtr = api.tinyasr_alloc(allocBytesLen);
   pcmBufCapacity = allocBytesLen;
   return pcmBufPtr;
 }
 
-function freePcmBuffer() {
+function freePcmBuffer(): void {
   if (exportsApi && pcmBufPtr) {
     exportsApi.tinyasr_dealloc(pcmBufPtr, pcmBufCapacity);
   }
@@ -347,7 +391,7 @@ function freePcmBuffer() {
   pcmBufCapacity = 0;
 }
 
-function finishActiveSession({ keepPcmBuffer = false } = {}) {
+function finishActiveSession({ keepPcmBuffer = false }: { keepPcmBuffer?: boolean } = {}): void {
   if (!exportsApi || !sessionHandle) {
     if (!keepPcmBuffer) freePcmBuffer();
     return;
@@ -366,16 +410,17 @@ function finishActiveSession({ keepPcmBuffer = false } = {}) {
   }
 }
 
-function openAsrSession(activeLang) {
+function openAsrSession(activeLang: AsrLangCode): void {
+  const api = requireExportsApi();
   const langsCstr = allocCString(activeLang);
   const startLangCstr = allocCString(activeLang);
 
   try {
-    sessionHandle = exportsApi.tinyasr_session_new(
+    sessionHandle = api.tinyasr_session_new(
       modelHandle,
       langsCstr.ptr,
       startLangCstr.ptr,
-      exportsApi.tinyasr_clock(),
+      api.tinyasr_clock(),
       1
     );
     if (!sessionHandle) {
@@ -386,14 +431,15 @@ function openAsrSession(activeLang) {
       sessionHandle,
       lang: activeLang,
       wasmBinary: activeWasmBinary,
+      threads: helperCount + 1,
     });
   } finally {
-    exportsApi.tinyasr_dealloc(langsCstr.ptr, langsCstr.len);
-    exportsApi.tinyasr_dealloc(startLangCstr.ptr, startLangCstr.len);
+    api.tinyasr_dealloc(langsCstr.ptr, langsCstr.len);
+    api.tinyasr_dealloc(startLangCstr.ptr, startLangCstr.len);
   }
 }
 
-function terminateHelpers() {
+function terminateHelpers(): void {
   for (const w of helperWorkers) {
     try {
       w.terminate();
@@ -409,7 +455,7 @@ function terminateHelpers() {
   helperBlobUrl = null;
 }
 
-async function loadWasmInstance(url, variant) {
+async function loadWasmInstance(url: string, variant: 'mt' | 'st'): Promise<void> {
   terminateHelpers();
   const wasmResp = await fetch(url);
   if (!wasmResp.ok) {
@@ -418,9 +464,9 @@ async function loadWasmInstance(url, variant) {
   const wasmBytes = await wasmResp.arrayBuffer();
   validateAssetResponse(url, wasmResp, new Uint8Array(wasmBytes));
 
-  let sharedMem = null;
-  let ctl = null;
-  let imports;
+  let sharedMem: WebAssembly.Memory | null = null;
+  let ctl: Int32Array | null = null;
+  let imports: WebAssembly.Imports;
   if (variant === 'mt') {
     sharedMem = new WebAssembly.Memory({ initial: 1024, maximum: 16384, shared: true });
     ctl = new Int32Array(new SharedArrayBuffer(64));
@@ -428,7 +474,8 @@ async function loadWasmInstance(url, variant) {
       env: {
         memory: sharedMem,
         now: () => performance.now() / 1000,
-        parallel_for: (n, task, ctx) => {
+        parallel_for: (n: number, task: number, ctx: number) => {
+          if (!ctl) return;
           ctl[1] = n;
           ctl[4] = task;
           ctl[5] = ctx;
@@ -439,7 +486,7 @@ async function loadWasmInstance(url, variant) {
           for (;;) {
             const i = Atomics.add(ctl, 2, 1);
             if (i >= n) break;
-            exportsApi.tinyasr_web_task(task, ctx, i);
+            exportsApi?.tinyasr_web_task?.(task, ctx, i);
           }
           for (let k = 0; Atomics.load(ctl, 3) < helperCount; k += 1) {
             if (k > HELPER_SPIN) Atomics.wait(ctl, 3, Atomics.load(ctl, 3), 1);
@@ -463,79 +510,63 @@ async function loadWasmInstance(url, variant) {
     typeof WebAssembly.compile === 'function' &&
     typeof URL?.createObjectURL === 'function';
 
-  let compiledMod = null;
-  let instance;
+  let compiledMod: WebAssembly.Module | null = null;
+  let instance: WebAssembly.Instance;
   if (canSpawnHelpers) {
     compiledMod = await WebAssembly.compile(wasmBytes);
-    const res = await WebAssembly.instantiate(compiledMod, imports);
-    instance = res.instance || res;
+    instance = await WebAssembly.instantiate(compiledMod, imports);
   } else {
     const res = await WebAssembly.instantiate(wasmBytes, imports);
     instance = res.instance;
   }
 
-  exportsApi = instance.exports;
+  exportsApi = instance.exports as TinyAsrWasmExports;
   wasmMemory = exportsApi.memory || sharedMem;
   activeWasmBinary = url.split('/').pop() || url;
 
-  if (exportsApi.__wasm_init_tls && exportsApi.__tls_size) {
-    const tlsSize = Number(exportsApi.__tls_size.value ?? exportsApi.__tls_size);
-    if (tlsSize > 0) {
-      const tlsPtr = exportsApi.tinyasr_alloc(tlsSize);
-      exportsApi.__wasm_init_tls(tlsPtr);
-    }
-  }
-
-  if (canSpawnHelpers && compiledMod && exportsApi.__tls_size) {
-    const want = desiredThreads - 1;
-    const tlsSize = Number(exportsApi.__tls_size.value ?? exportsApi.__tls_size);
+  if (canSpawnHelpers && compiledMod && sharedMem && ctl) {
+    const api = exportsApi;
+    helperCount = desiredThreads - 1;
     helperBlobUrl = URL.createObjectURL(
-      new Blob([HELPER_WORKER_CODE], { type: 'text/javascript' })
+      new Blob([HELPER_WORKER_CODE], { type: 'application/javascript' })
     );
-    await new Promise((resolve) => {
-      let up = 0;
-      for (let k = 0; k < want; k += 1) {
-        const w = new Worker(helperBlobUrl);
+    await Promise.all(
+      Array.from({ length: helperCount }, () => {
+        const w = new Worker(helperBlobUrl as string);
         helperWorkers.push(w);
-        const sp = exportsApi.tinyasr_alloc(HELPER_STACK_BYTES);
-        const tls = exportsApi.tinyasr_alloc(tlsSize);
-        w.onmessage = () => {
-          up += 1;
-          if (up === want) {
-            helperCount = want;
-            resolve();
-          }
-        };
-        w.postMessage({
-          mod: compiledMod,
-          memory: wasmMemory,
-          ctl,
-          top: sp + HELPER_STACK_BYTES,
-          tls,
-          spin: HELPER_SPIN,
+        return new Promise<void>((resolve, reject) => {
+          w.onmessage = () => resolve();
+          w.onerror = (err) => reject(err);
+          const stackTop = api.tinyasr_alloc(HELPER_STACK_BYTES) + HELPER_STACK_BYTES;
+          w.postMessage({
+            mod: compiledMod,
+            memory: sharedMem,
+            top: stackTop,
+            tls: 0,
+            ctl,
+            spin: HELPER_SPIN,
+          });
         });
-      }
-    });
-  } else if (variant === 'mt' && exportsApi.tinyasr_set_threads) {
-    exportsApi.tinyasr_set_threads(1);
+      })
+    );
   }
-
-  logger.info('WASM module instantiated', {
-    wasmBinary: activeWasmBinary,
-    variant,
-    threads: helperCount + 1,
-    crossOriginIsolated: Boolean(self.crossOriginIsolated),
-  });
 }
 
-export async function initEngine({
-  lang = 'uk',
-  modelUrl = DEFAULT_MODEL_URL,
-  vadUrl = DEFAULT_VAD_URL,
-  wasmUrl,
-  endpointSilenceMs: customEndpointMs,
-}) {
-  logger.info('INIT start', { lang, modelUrl, vadUrl, wasmUrl });
+async function initEngine(
+  payload: Extract<AsrWorkerInMessage, { type: 'INIT' }>
+): Promise<void> {
+  const {
+    lang = 'uk',
+    modelUrl = DEFAULT_MODEL_URL,
+    vadUrl = DEFAULT_VAD_URL,
+    wasmUrl,
+    endpointSilenceMs: nextEndpointSilenceMs,
+  } = payload;
+
+  if (typeof nextEndpointSilenceMs === 'number' && nextEndpointSilenceMs >= 0) {
+    endpointSilenceMs = nextEndpointSilenceMs;
+  }
+
   finishActiveSession();
   committedWords = [];
   committedText = '';
@@ -543,23 +574,13 @@ export async function initEngine({
   silenceAccumMs = 0;
   sessionAudioMs = 0;
   sessionAudioOffsetMs = 0;
-  endpointSilenceMs = Number(customEndpointMs) > 0 ? Number(customEndpointMs) : DEFAULT_ENDPOINT_SILENCE_MS;
-  chunkCounter = 0;
-  lastChunkLogMs = 0;
-  totalAudioMs = 0;
-  totalInferMs = 0;
 
   let loadedBytes = 0;
-  let totalHint = ESTIMATED_TOTAL_BYTES;
-  self.postMessage({ type: 'MODEL_PROGRESS', percent: 0, cached: false });
-
-  const onProgressChunk = (delta, fileTotal) => {
+  const onProgressChunk = (delta: number, knownTotal: number) => {
     loadedBytes += delta;
-    if (fileTotal > 0 && totalHint === ESTIMATED_TOTAL_BYTES) {
-      totalHint = Math.max(fileTotal, ESTIMATED_TOTAL_BYTES);
-    }
-    const percent = Math.min(99, Math.round((loadedBytes / totalHint) * 100));
-    self.postMessage({ type: 'MODEL_PROGRESS', percent, cached: false });
+    const denom = Math.max(knownTotal || 0, ESTIMATED_TOTAL_BYTES);
+    const percent = Math.min(99, Math.round((loadedBytes / denom) * 100));
+    postWorkerMessage({ type: 'MODEL_PROGRESS', percent, cached: false });
   };
 
   const [modelRes, vadRes] = await Promise.all([
@@ -567,17 +588,13 @@ export async function initEngine({
     fetchCachedBytes(vadUrl, onProgressChunk),
   ]);
 
-  const allCached = modelRes.cached && vadRes.cached;
-  self.postMessage({ type: 'MODEL_PROGRESS', percent: 100, cached: allCached });
-
-  const wasmConfig = resolveWasmConfig(wasmUrl);
-  logger.info('WASM variant selected', {
-    variant: wasmConfig.variant,
-    url: wasmConfig.url,
-    crossOriginIsolated: Boolean(self.crossOriginIsolated),
-    hardwareConcurrency: navigator?.hardwareConcurrency || 1,
+  postWorkerMessage({
+    type: 'MODEL_PROGRESS',
+    percent: 100,
+    cached: modelRes.cached && vadRes.cached,
   });
 
+  const wasmConfig = resolveWasmConfig(wasmUrl);
   try {
     await loadWasmInstance(wasmConfig.url, wasmConfig.variant);
   } catch (err) {
@@ -589,13 +606,14 @@ export async function initEngine({
     }
   }
 
+  const api = requireExportsApi();
   const modelAlloc = allocBytes(modelRes.bytes);
   const vadAlloc = allocBytes(vadRes.bytes);
-  const errPtr = exportsApi.tinyasr_alloc(256);
+  const errPtr = api.tinyasr_alloc(256);
   new Uint8Array(getMemoryBuffer(), errPtr, 256).fill(0);
 
   try {
-    modelHandle = exportsApi.tinyasr_load(
+    modelHandle = api.tinyasr_load(
       modelAlloc.ptr,
       modelAlloc.len,
       vadAlloc.ptr,
@@ -608,12 +626,12 @@ export async function initEngine({
     }
     if (
       helperCount > 0 &&
-      exportsApi.tinyasr_set_parallel_for &&
-      exportsApi.tinyasr_web_parallel_for
+      api.tinyasr_set_parallel_for &&
+      api.tinyasr_web_parallel_for
     ) {
-      exportsApi.tinyasr_set_parallel_for(
+      api.tinyasr_set_parallel_for(
         modelHandle,
-        exportsApi.tinyasr_web_parallel_for(),
+        api.tinyasr_web_parallel_for(),
         0,
         helperCount + 1
       );
@@ -625,28 +643,29 @@ export async function initEngine({
       vadBytes: vadRes.bytes.byteLength,
     });
   } finally {
-    exportsApi.tinyasr_dealloc(modelAlloc.ptr, modelAlloc.len);
-    exportsApi.tinyasr_dealloc(vadAlloc.ptr, vadAlloc.len);
-    exportsApi.tinyasr_dealloc(errPtr, 256);
+    api.tinyasr_dealloc(modelAlloc.ptr, modelAlloc.len);
+    api.tinyasr_dealloc(vadAlloc.ptr, vadAlloc.len);
+    api.tinyasr_dealloc(errPtr, 256);
   }
 
   currentActiveLang = String(lang).startsWith('uk') ? 'uk' : 'en';
   openAsrSession(currentActiveLang);
 
-  self.postMessage({ type: 'MODEL_READY' });
+  postWorkerMessage({ type: 'MODEL_READY' });
 }
 
-self.onmessage = async (event) => {
-  const payload = event.data || {};
+self.onmessage = async (event: MessageEvent<AsrWorkerInMessage>) => {
+  const payload = event.data;
+  if (!payload) return;
 
   if (payload.type === 'INIT') {
     try {
       await initEngine(payload);
     } catch (err) {
       logger.error('ENGINE_ERROR', { phase: 'INIT', err });
-      self.postMessage({
+      postWorkerMessage({
         type: 'ENGINE_ERROR',
-        message: err?.message || 'Failed to initialize tinyasr worker',
+        message: err instanceof Error ? err.message : 'Failed to initialize tinyasr worker',
       });
     }
     return;
@@ -714,9 +733,9 @@ self.onmessage = async (event) => {
       }
     } catch (err) {
       logger.error('ENGINE_ERROR', { phase: 'AUDIO_CHUNK', err });
-      self.postMessage({
+      postWorkerMessage({
         type: 'ENGINE_ERROR',
-        message: err?.message || 'Failed to process audio chunk',
+        message: err instanceof Error ? err.message : 'Failed to process audio chunk',
       });
     }
     return;

@@ -1,7 +1,10 @@
-let sharedAudioCtx = null;
+let sharedAudioCtx: AudioContext | null = null;
 
-function getAudioContext() {
-  const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
+function getAudioContext(): AudioContext | null {
+  const win = globalThis as typeof globalThis & {
+    webkitAudioContext?: typeof AudioContext;
+  };
+  const AudioCtx = globalThis.AudioContext || win.webkitAudioContext;
   if (!AudioCtx) return null;
   if (!sharedAudioCtx) {
     sharedAudioCtx = new AudioCtx();
@@ -12,7 +15,7 @@ function getAudioContext() {
   return sharedAudioCtx;
 }
 
-export function unlockAudio() {
+export function unlockAudio(): AudioContext | null {
   const ctx = getAudioContext();
   if (ctx && ctx.state === 'suspended') {
     ctx.resume().catch(() => {});
@@ -20,7 +23,7 @@ export function unlockAudio() {
   return ctx;
 }
 
-export function playReelTick(muted = false) {
+export function playReelTick(muted = false): void {
   if (muted) return;
   const ctx = getAudioContext();
   if (!ctx) return;
@@ -42,7 +45,7 @@ export function playReelTick(muted = false) {
   osc.stop(now + 0.035);
 }
 
-export function playReelLock(reelIndex = 0, muted = false) {
+export function playReelLock(reelIndex = 0, muted = false): void {
   if (muted) return;
   const ctx = getAudioContext();
   if (!ctx) return;
@@ -67,13 +70,12 @@ export function playReelLock(reelIndex = 0, muted = false) {
   osc.stop(now + 0.13);
 }
 
-export function playMilestoneWin(muted = false) {
+export function playMilestoneWin(muted = false): void {
   if (muted) return;
   const ctx = getAudioContext();
   if (!ctx) return;
 
   const now = ctx.currentTime;
-  // Ascending major-7/octave arpeggio: C5, E5, G5, B5, C6
   const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
 
   notes.forEach((freq, idx) => {
@@ -94,7 +96,6 @@ export function playMilestoneWin(muted = false) {
     osc.stop(start + 0.88);
   });
 
-  // Celebration shimmer chimes (2000Hz - 4500Hz) over ~2.4s
   for (let i = 0; i < 22; i++) {
     const start = now + 0.25 + i * 0.095 + Math.random() * 0.03;
     const freq = 2000 + Math.random() * 2500;

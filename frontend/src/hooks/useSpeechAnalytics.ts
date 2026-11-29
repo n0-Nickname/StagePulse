@@ -1,7 +1,17 @@
-import { useState, useRef, useEffect, useCallback, useMemo, startTransition } from 'react';
-import { startMicCapture } from '../audio/micCapture.js';
-import { createDefaultAsrEngine } from '../services/asrAdapter.js';
-import { createLogger } from '../utils/logger.js';
+import {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useMemo,
+  startTransition,
+  type Dispatch,
+  type RefObject,
+  type SetStateAction,
+} from 'react';
+import { startMicCapture, type StartMicCaptureOptions } from '../audio/micCapture';
+import { createDefaultAsrEngine, type AsrEngineAdapter } from '../services/asrAdapter';
+import { createLogger } from '../utils/logger';
 import {
   createSpeechStore,
   useSpeechSnapshot,
@@ -10,7 +20,19 @@ import {
   detectWasmMode,
   normalizeFillerWords,
   buildFillerRegex,
-} from '../stores/speechStore.js';
+  type CommittedBlock,
+  type SpeechStore,
+  type SpeechRawState,
+  type StoreModelProgress,
+} from '../stores/speechStore';
+import type {
+  EstimationMethod,
+  FillerBreakdown,
+  PacingPoint,
+  PacingZone,
+  SpeechLang,
+} from '../types/domain';
+import type { MicCaptureHandle, TranscriptWord, WasmMode } from '../types/asr';
 
 const logger = createLogger('ASR:Analytics');
 
@@ -25,21 +47,136 @@ const BAR_COUNT = 24;
 const TRANSCRIPT_THROTTLE_MS = 120;
 const ROLLING_WPM_WINDOW_SEC = 15;
 const CACHE_NAME = 'tinyasr-models-v1';
-const MODEL_CACHE_KEYS = ['/models/en-ru-uk.tzf.gz', '/models/silero_vad.onnx.gz'];
-const INITIAL_BARS = Object.freeze(new Array(BAR_COUNT).fill(0.05));
+const MODEL_CACHE_KEYS = ['/models/en-ru-uk.tzf.gz', '/models/silero_vad.onnx.gz'] as const;
+const INITIAL_BARS: readonly number[] = Object.freeze(new Array<number>(BAR_COUNT).fill(0.05));
 
-export function normalizeWordTimestamps(words = []) {
+export interface RawWordTimestamp {
+  text?: string;
+  startMs?: number;
+  endMs?: number;
+  start?: number;
+  end?: number;
+  join?: boolean;
+}
+
+export interface WordGap {
+  prevWord: string;
+  nextWord: string;
+  gapMs: number;
+}
+
+export interface WordSample {
+  t: number;
+  words: number;
+}
+
+interface TranscriptPayload {
+  words?: TranscriptWord[];
+  fullText?: string;
+  isFinal?: boolean;
+}
+
+interface SpeechRecognitionResultAlternativeLike {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultLike {
+  isFinal: boolean;
+  0: SpeechRecognitionResultAlternativeLike;
+}
+
+interface SpeechRecognitionEventLike {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+interface SpeechRecognitionLike {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  abort(): void;
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
+interface WarmedEngineState {
+  adapter: AsrEngineAdapter;
+  lang: 'uk' | 'en';
+  initPromise: Promise<void>;
+}
+
+interface LiveCallbacks {
+  onProgress: ((progress: { percent: number; cached: boolean }) => void) | null;
+  onTranscript: ((payload: TranscriptPayload) => void) | null;
+  onError: ((err: Error) => void) | null;
+}
+
+export interface UseSpeechAnalyticsOptions {
+  engineFactory?: (() => AsrEngineAdapter) | undefined;
+  micCaptureFactory?: ((opts?: StartMicCaptureOptions) => Promise<MicCaptureHandle>) | undefined;
+  store?: SpeechStore | undefined;
+  reactive?: boolean | undefined;
+  isPro?: boolean | undefined;
+  userFillerWords?: readonly string[] | undefined;
+}
+
+export interface UseSpeechAnalyticsReturn {
+  readonly rmsLevel: number;
+  frequencyBars: readonly number[];
+  liveRmsRef: RefObject<number>;
+  liveBarsRef: RefObject<number[]>;
+  wordCount: number;
+  words: readonly TranscriptWord[];
+  setWordCount: (nextCount: number) => void;
+  wpm: number;
+  rollingWpm: number;
+  pacingZone: PacingZone;
+  pauseCount: number;
+  totalPauseSec: number;
+  isSilentPause: boolean;
+  isSpeaking: boolean;
+  currentSilenceSec: number;
+  estimationMethod: EstimationMethod;
+  setEstimationMethod: (method: EstimationMethod) => void;
+  silenceThreshold: number;
+  setSilenceThreshold: Dispatch<SetStateAction<number>>;
+  noiseThreshold: number;
+  setNoiseThreshold: Dispatch<SetStateAction<number>>;
+  isSimulatedMic: boolean;
+  setIsSimulatedMic: Dispatch<SetStateAction<boolean>>;
+  isSimulatingSilence: boolean;
+  setIsSimulatingSilence: Dispatch<SetStateAction<boolean>>;
+  micError: string | null;
+  engineError: string | null;
+  liveTranscript: string;
+  transcript: string;
+  committedBlocks: readonly CommittedBlock[];
+  partialText: string;
+  wasmMode: WasmMode;
+  fillerCount: number;
+  fillerBreakdown: FillerBreakdown;
+  pacingTimeline: readonly PacingPoint[];
+  modelProgress: StoreModelProgress;
+  resetAnalytics: () => void;
+}
+
+export function normalizeWordTimestamps(words: readonly RawWordTimestamp[] = []): TranscriptWord[] {
   return words.map((w) => ({
-    ...w,
+    text: w.text ?? '',
+    join: Boolean(w.join),
     startMs: w.startMs !== undefined ? w.startMs : Math.round((w.start ?? 0) * 1000),
     endMs: w.endMs !== undefined ? w.endMs : Math.round((w.end ?? 0) * 1000),
   }));
 }
 
 export function computeCommittedWordPauses(
-  words = [],
+  words: readonly RawWordTimestamp[] = [],
   thresholdMs = PAUSE_DURATION_THRESHOLD_MS
-) {
+): { pauseCount: number; totalPauseMs: number; gaps: WordGap[] } {
   if (!Array.isArray(words) || words.length === 0) {
     return { pauseCount: 0, totalPauseMs: 0, gaps: [] };
   }
@@ -47,12 +184,12 @@ export function computeCommittedWordPauses(
   const normalized = normalizeWordTimestamps(words);
   let pauseCount = 0;
   let totalPauseMs = 0;
-  const gaps = [];
+  const gaps: WordGap[] = [];
 
   for (let i = 1; i < normalized.length; i += 1) {
     const prev = normalized[i - 1];
     const curr = normalized[i];
-    if (prev.endMs <= 0) continue;
+    if (!prev || !curr || prev.endMs <= 0) continue;
     const gapMs = curr.startMs - prev.endMs;
     if (gapMs >= thresholdMs) {
       pauseCount += 1;
@@ -69,18 +206,18 @@ export function computeCommittedWordPauses(
 }
 
 export function computeActiveSpeakingSec(
-  speakingElapsedSec,
-  words = [],
+  speakingElapsedSec: number,
+  words: readonly RawWordTimestamp[] = [],
   maxPauseMs = MAX_INTER_WORD_PAUSE_MS,
   extraLiveSilenceMs = 0
-) {
+): number {
   let outlierExcessMs = 0;
   if (Array.isArray(words) && words.length > 1) {
     const normalized = normalizeWordTimestamps(words);
     for (let i = 1; i < normalized.length; i += 1) {
       const prev = normalized[i - 1];
       const curr = normalized[i];
-      if (prev.endMs <= 0) continue;
+      if (!prev || !curr || prev.endMs <= 0) continue;
       const gapMs = curr.startMs - prev.endMs;
       if (gapMs > maxPauseMs) {
         outlierExcessMs += gapMs - maxPauseMs;
@@ -94,10 +231,15 @@ export function computeActiveSpeakingSec(
 }
 
 export function computeWordTimestampPauses(
-  words = [],
+  words: readonly RawWordTimestamp[] = [],
   currentElapsedMs = 0,
   thresholdMs = PAUSE_DURATION_THRESHOLD_MS
-) {
+): {
+  pauseCount: number;
+  totalPauseSec: number;
+  isSilentPause: boolean;
+  currentSilenceSec: number;
+} {
   if (!Array.isArray(words) || words.length === 0) {
     return {
       pauseCount: 0,
@@ -113,7 +255,7 @@ export function computeWordTimestampPauses(
   let totalPauseMs = committed.totalPauseMs;
 
   const lastWord = normalized[normalized.length - 1];
-  const trailingSilenceMs = Math.max(0, currentElapsedMs - lastWord.endMs);
+  const trailingSilenceMs = lastWord ? Math.max(0, currentElapsedMs - lastWord.endMs) : 0;
   const isSilentPause = trailingSilenceMs >= thresholdMs;
   const currentSilenceSec = Number((trailingSilenceMs / 1000).toFixed(1));
 
@@ -130,7 +272,7 @@ export function computeWordTimestampPauses(
   };
 }
 
-export function countNormalizedWords(text) {
+export function countNormalizedWords(text: unknown): number {
   if (!text || typeof text !== 'string') return 0;
   const trimmed = text.trim();
   if (!trimmed) return 0;
@@ -140,28 +282,29 @@ export function countNormalizedWords(text) {
     .filter(Boolean).length;
 }
 
-export function computeOverallWpm(wordCount, elapsedSec) {
+export function computeOverallWpm(wordCount: number, elapsedSec: number): number {
   if (elapsedSec < 5 || wordCount <= 0) return 0;
   return Math.round(wordCount / (elapsedSec / 60));
 }
 
 export function computeRollingWpm(
-  wordSamples = [],
+  wordSamples: readonly WordSample[] = [],
   currentElapsedSec = 0,
   firstSpeechSec = 0,
   windowSec = ROLLING_WPM_WINDOW_SEC
-) {
+): number {
   if (!Array.isArray(wordSamples) || wordSamples.length === 0) return 0;
   const effectiveStart = Math.max(firstSpeechSec, currentElapsedSec - windowSec);
   const durationSec = currentElapsedSec - effectiveStart;
   if (durationSec < 3) return 0;
 
-  const latestWords = wordSamples[wordSamples.length - 1].words;
+  const latestWords = wordSamples[wordSamples.length - 1]?.words ?? 0;
   let baselineWords = 0;
   if (effectiveStart > firstSpeechSec) {
     for (let i = 0; i < wordSamples.length; i += 1) {
-      if (wordSamples[i].t <= effectiveStart) {
-        baselineWords = wordSamples[i].words;
+      const sample = wordSamples[i];
+      if (sample && sample.t <= effectiveStart) {
+        baselineWords = sample.words;
       } else {
         break;
       }
@@ -172,7 +315,7 @@ export function computeRollingWpm(
   return Math.round(deltaWords / (durationSec / 60));
 }
 
-async function verifyModelCache() {
+async function verifyModelCache(): Promise<{ modelCached: boolean; vadCached: boolean }> {
   if (typeof globalThis.caches?.open !== 'function') {
     return { modelCached: false, vadCached: false };
   }
@@ -193,7 +336,11 @@ async function verifyModelCache() {
   }
 }
 
-export function analyzeFillers(text, userFillerWords = [], isPro = false) {
+export function analyzeFillers(
+  text: string,
+  userFillerWords: readonly string[] = [],
+  isPro = false
+): { fillerCount: number; fillerBreakdown: FillerBreakdown } {
   if (!text || !isPro) {
     return { fillerCount: 0, fillerBreakdown: {} };
   }
@@ -202,11 +349,12 @@ export function analyzeFillers(text, userFillerWords = [], isPro = false) {
     return { fillerCount: 0, fillerBreakdown: {} };
   }
 
-  const counts = {};
+  const counts: FillerBreakdown = {};
   let total = 0;
   let match = regex.exec(text);
   while (match !== null) {
-    const key = match[2].toLowerCase().replace(/\s+/g, ' ');
+    const rawFiller = match[2] ?? '';
+    const key = rawFiller.toLowerCase().replace(/\s+/g, ' ');
     counts[key] = (counts[key] || 0) + 1;
     total += 1;
     match = regex.exec(text);
@@ -215,27 +363,36 @@ export function analyzeFillers(text, userFillerWords = [], isPro = false) {
   return { fillerCount: total, fillerBreakdown: counts };
 }
 
-function derivePacingZone(wpm) {
+function derivePacingZone(wpm: number): PacingZone {
   if (wpm === 0) return 'warming_up';
   if (wpm < 110) return 'too_slow';
   if (wpm <= 160) return 'optimal';
   return 'too_fast';
 }
 
-function buildBarsFromRms(rms) {
+function buildBarsFromRms(rms: number): number[] {
   const norm = Math.min(1, rms / 0.15);
-  return new Array(BAR_COUNT).fill(0).map((_, idx) => {
+  return new Array<number>(BAR_COUNT).fill(0).map((_, idx) => {
     const centerWeight = 1 - Math.abs(idx - BAR_COUNT / 2) / (BAR_COUNT / 2);
     return Math.max(0.05, Math.min(1, norm * centerWeight * 1.15 + 0.05));
   });
 }
 
+function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as Window & {
+    SpeechRecognition?: SpeechRecognitionCtor;
+    webkitSpeechRecognition?: SpeechRecognitionCtor;
+  };
+  return win.SpeechRecognition || win.webkitSpeechRecognition || null;
+}
+
 export function useSpeechAnalytics(
-  isRunning,
-  activeElapsedSec,
-  speechLang = 'uk-UA',
-  options = {}
-) {
+  isRunning: boolean,
+  activeElapsedSec: number,
+  speechLang: SpeechLang = 'uk-UA',
+  options: UseSpeechAnalyticsOptions = {}
+): UseSpeechAnalyticsReturn {
   const {
     engineFactory,
     micCaptureFactory = startMicCapture,
@@ -257,7 +414,7 @@ export function useSpeechAnalytics(
   const snapshot = useSpeechSnapshot(reactive ? store : noopStore);
 
   const isProRef = useRef(Boolean(isPro));
-  const userFillerWordsRef = useRef(normalizedFillerWords);
+  const userFillerWordsRef = useRef<readonly string[]>(normalizedFillerWords);
 
   const [silenceThreshold, setSilenceThreshold] = useState(DEFAULT_SILENCE_THRESHOLD);
   const [isSimulatedMic, setIsSimulatedMic] = useState(false);
@@ -265,56 +422,55 @@ export function useSpeechAnalytics(
 
   const lastTimelineBucketRef = useRef(-1);
 
-  // Zero-rerender audio meter refs driven via rAF in AudioVisualizer
   const liveRmsRef = useRef(0);
-  const liveBarsRef = useRef([...INITIAL_BARS]);
+  const liveBarsRef = useRef<number[]>([...INITIAL_BARS]);
 
-  // Active speaking WPM & rolling 15s WPM refs
   const activeElapsedSecRef = useRef(activeElapsedSec);
-  const startElapsedRef = useRef(null);
-  const firstSpeechSecRef = useRef(null);
-  const wordSamplesRef = useRef([]);
-  const wordsRef = useRef([]);
+  const startElapsedRef = useRef<number | null>(null);
+  const firstSpeechSecRef = useRef<number | null>(null);
+  const wordSamplesRef = useRef<WordSample[]>([]);
+  const wordsRef = useRef<TranscriptWord[]>([]);
   const wordCountRef = useRef(0);
   const liveTranscriptRef = useRef('');
   const livePauseMsRef = useRef(0);
-  const committedPausesRef = useRef({ pauseCount: 0, totalPauseMs: 0, gaps: [] });
+  const committedPausesRef = useRef<{ pauseCount: number; totalPauseMs: number; gaps: WordGap[] }>({
+    pauseCount: 0,
+    totalPauseMs: 0,
+    gaps: [],
+  });
 
-  // Transcript throttle, live active pause timer & warmup refs
-  const transcriptTimerRef = useRef(null);
-  const pendingTranscriptRef = useRef(null);
-  const lastTranscriptFlushMsRef = useRef(null);
-  const lastWordActivityAtRef = useRef(null);
+  const transcriptTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingTranscriptRef = useRef<TranscriptPayload | null>(null);
+  const lastTranscriptFlushMsRef = useRef<number | null>(null);
+  const lastWordActivityAtRef = useRef<number | null>(null);
   const lastFullTextWordCountRef = useRef(0);
   const lastFullTextValueRef = useRef('');
   const hasPartialStreamingRef = useRef(false);
   const loggedGapCountRef = useRef(0);
-  const warmedEngineRef = useRef(null);
-  const liveCallbacksRef = useRef({
+  const warmedEngineRef = useRef<WarmedEngineState | null>(null);
+  const liveCallbacksRef = useRef<LiveCallbacks>({
     onProgress: null,
     onTranscript: null,
     onError: null,
   });
 
-  // Mutable refs for 60fps loop without stale closures
   const isRunningRef = useRef(isRunning);
   const silenceThresholdRef = useRef(silenceThreshold);
   const isSimulatedMicRef = useRef(isSimulatedMic);
   const isSimulatingSilenceRef = useRef(isSimulatingSilence);
-  const estimationMethodRef = useRef('speech_api');
-  const speechLangRef = useRef(speechLang);
+  const estimationMethodRef = useRef<EstimationMethod>('speech_api');
+  const speechLangRef = useRef<SpeechLang>(speechLang);
   const engineFactoryRef = useRef(engineFactory);
   const micCaptureFactoryRef = useRef(micCaptureFactory);
 
-  const audioCtxRef = useRef(null);
-  const analyserRef = useRef(null);
-  const mediaStreamRef = useRef(null);
-  const rafIdRef = useRef(null);
-  const recognitionRef = useRef(null);
-  const asrEngineRef = useRef(null);
-  const micCaptureHandleRef = useRef(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const rafIdRef = useRef<number | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const asrEngineRef = useRef<AsrEngineAdapter | null>(null);
+  const micCaptureHandleRef = useRef<MicCaptureHandle | null>(null);
 
-  // Speech & Syllable Burst counters
   const finalizedWordsRef = useRef(0);
   const interimWordsRef = useRef(0);
   const syllableCountRef = useRef(0);
@@ -369,7 +525,7 @@ export function useSpeechAnalytics(
       );
       const pacingZone = derivePacingZone(wpm);
 
-      const patch = {
+      const patch: Partial<SpeechRawState> = {
         wordCount: currentWordCount,
         wpm,
         rollingWpm,
@@ -455,7 +611,7 @@ export function useSpeechAnalytics(
   }, [micCaptureFactory]);
 
   const setEstimationMethod = useCallback(
-    (method) => {
+    (method: EstimationMethod) => {
       estimationMethodRef.current = method;
       store.patch({ estimationMethod: method });
     },
@@ -463,7 +619,7 @@ export function useSpeechAnalytics(
   );
 
   const setWordCount = useCallback(
-    (nextCount) => {
+    (nextCount: number) => {
       wordCountRef.current = nextCount;
       syncDerivedMetricsToStore(activeElapsedSecRef.current);
     },
@@ -520,7 +676,7 @@ export function useSpeechAnalytics(
     if (audioCtxRef.current) {
       try {
         if (audioCtxRef.current.state !== 'closed') {
-          audioCtxRef.current.close();
+          void audioCtxRef.current.close();
         }
       } catch {
         // Ignore close errors
@@ -541,7 +697,7 @@ export function useSpeechAnalytics(
     });
   }, [store]);
 
-  const pushAudioRms = useCallback((rms, bars) => {
+  const pushAudioRms = useCallback((rms: number, bars?: number[] | null) => {
     const normalizedRms = Math.min(1, rms / 0.15);
     liveRmsRef.current = normalizedRms;
     liveBarsRef.current = bars || buildBarsFromRms(rms);
@@ -556,7 +712,7 @@ export function useSpeechAnalytics(
   }, []);
 
   const trackWordActivity = useCallback(
-    (payload) => {
+    (payload: TranscriptPayload) => {
       const safeWords = Array.isArray(payload?.words) ? payload.words : [];
       const text = payload?.fullText || '';
       const liveWordsCount = Math.max(countNormalizedWords(text), safeWords.length);
@@ -598,7 +754,7 @@ export function useSpeechAnalytics(
   );
 
   const applyTranscriptPayload = useCallback(
-    (payload) => {
+    (payload: TranscriptPayload) => {
       const safeWords = Array.isArray(payload?.words) ? payload.words : [];
       const fullText = payload?.fullText || '';
       const liveWordsCount = Math.max(countNormalizedWords(fullText), safeWords.length);
@@ -610,14 +766,12 @@ export function useSpeechAnalytics(
       liveTranscriptRef.current = fullText;
 
       const { committedText, partialText } = computePartialText(safeWords, fullText);
-      // Urgent partial tail update for snappy live typing feel
       store.patch({
         partialText,
         fullText,
         wordCount: liveWordsCount,
       });
 
-      // Defer non-urgent block chunking, pause gap scans, filler analysis & WPM recalculation
       startTransition(() => {
         const prevBlocks = store.getState().committedBlocks;
         const committedBlocks = buildCommittedBlocks(safeWords, prevBlocks);
@@ -626,7 +780,10 @@ export function useSpeechAnalytics(
 
         if (committed.gaps.length > loggedGapCountRef.current) {
           for (let i = loggedGapCountRef.current; i < committed.gaps.length; i += 1) {
-            logger.debug('Committed word gap detected', committed.gaps[i]);
+            const gap = committed.gaps[i];
+            if (gap) {
+              logger.debug('Committed word gap detected', { ...gap });
+            }
           }
           loggedGapCountRef.current = committed.gaps.length;
         }
@@ -651,7 +808,7 @@ export function useSpeechAnalytics(
   );
 
   const handleThrottledTranscript = useCallback(
-    (payload) => {
+    (payload: TranscriptPayload) => {
       trackWordActivity(payload);
       const safeWords = Array.isArray(payload?.words) ? payload.words : [];
       const text = payload?.fullText || '';
@@ -695,9 +852,7 @@ export function useSpeechAnalytics(
   );
 
   const startSpeechRecognition = useCallback(() => {
-    const SpeechRecognitionCtor =
-      typeof window !== 'undefined' &&
-      (window.SpeechRecognition || window.webkitSpeechRecognition);
+    const SpeechRecognitionCtor = getSpeechRecognitionCtor();
 
     if (!SpeechRecognitionCtor || isSimulatedMicRef.current) {
       setEstimationMethod('audio_burst');
@@ -716,10 +871,13 @@ export function useSpeechAnalytics(
         let recentText = '';
 
         for (let i = event.resultIndex; i < event.results.length; i += 1) {
-          const transcript = event.results[i][0].transcript.trim();
+          const res = event.results[i];
+          const firstAlt = res?.[0];
+          if (!res || !firstAlt) continue;
+          const transcript = firstAlt.transcript.trim();
           if (!transcript) continue;
           const count = countNormalizedWords(transcript);
-          if (event.results[i].isFinal) {
+          if (res.isFinal) {
             newFinalWords += count;
           } else {
             currentInterimWords += count;
@@ -733,32 +891,24 @@ export function useSpeechAnalytics(
         interimWordsRef.current = currentInterimWords;
 
         const speechTotal = finalizedWordsRef.current + interimWordsRef.current;
-        const syllableRatio = speechLangRef.current.startsWith('uk') ? 1.8 : 1.5;
-        const burstEstimated = Math.round(syllableCountRef.current / syllableRatio);
-        const nextTotal = Math.max(speechTotal, burstEstimated);
-        if (nextTotal > 0) {
+        if (speechTotal > 0) {
           markFirstSpeechDetected();
-          lastWordActivityAtRef.current = performance.now();
-          livePauseMsRef.current = 0;
-          store.patch({
-            activePauseMs: 0,
-            isPausedLive: false,
-            isSpeaking: true,
-            currentSilenceSec: 0,
-          });
         }
-        wordCountRef.current = nextTotal;
+        const nextWordCount = Math.max(wordCountRef.current, speechTotal);
+        wordCountRef.current = nextWordCount;
         if (recentText) {
-          const clipped = recentText.slice(-90);
-          liveTranscriptRef.current = clipped;
+          const nextTranscript = liveTranscriptRef.current
+            ? `${liveTranscriptRef.current} ${recentText}`.trim()
+            : recentText;
+          liveTranscriptRef.current = nextTranscript;
           const { fillerCount, fillerBreakdown } = analyzeFillers(
-            clipped,
+            nextTranscript,
             userFillerWordsRef.current,
             isProRef.current
           );
           store.patch({
-            partialText: clipped,
-            fullText: clipped,
+            fullText: nextTranscript,
+            partialText: nextTranscript,
             fillerCount,
             fillerBreakdown,
           });
@@ -802,21 +952,21 @@ export function useSpeechAnalytics(
       : null;
 
     let uiThrottleMs = 0;
-    let calibrationStartMs = null;
+    let calibrationStartMs: number | null = null;
     let calibrationSumRms = 0;
     let calibrationSamples = 0;
     let isCalibrated = false;
 
-    const tick = (now) => {
+    const tick = (now: number) => {
       if (!isRunningRef.current) return;
 
       let rms = 0;
-      let bars = null;
+      let bars: number[] | null = null;
 
-      if (isSimulatedMicRef.current || !analyserRef.current) {
+      if (isSimulatedMicRef.current || !analyserRef.current || !timeDomainBuffer || !freqBuffer) {
         if (isSimulatingSilenceRef.current) {
           rms = 0.004 + Math.random() * 0.003;
-          bars = new Array(BAR_COUNT).fill(0).map(() => 0.04 + Math.random() * 0.03);
+          bars = new Array<number>(BAR_COUNT).fill(0).map(() => 0.04 + Math.random() * 0.03);
         } else {
           const cycle = (now % 4200) / 4200;
           const isMicroBreathing = cycle > 0.86;
@@ -826,7 +976,7 @@ export function useSpeechAnalytics(
             const syllableWave = Math.sin(now * 0.022) * 0.5 + 0.5;
             rms = 0.02 + syllableWave * 0.09 + Math.random() * 0.015;
           }
-          bars = new Array(BAR_COUNT).fill(0).map((_, idx) => {
+          bars = new Array<number>(BAR_COUNT).fill(0).map((_, idx) => {
             const centerWeight = 1 - Math.abs(idx - BAR_COUNT / 2) / (BAR_COUNT / 2);
             return Math.min(1, Math.max(0.06, rms * 6.5 * centerWeight + Math.random() * 0.12));
           });
@@ -835,15 +985,16 @@ export function useSpeechAnalytics(
         analyserRef.current.getFloatTimeDomainData(timeDomainBuffer);
         let sumSquares = 0;
         for (let i = 0; i < timeDomainBuffer.length; i += 1) {
-          const sample = timeDomainBuffer[i];
+          const sample = timeDomainBuffer[i] ?? 0;
           sumSquares += sample * sample;
         }
         rms = Math.sqrt(sumSquares / timeDomainBuffer.length);
 
         analyserRef.current.getByteFrequencyData(freqBuffer);
         const step = Math.max(1, Math.floor(freqBuffer.length / BAR_COUNT));
-        bars = new Array(BAR_COUNT).fill(0).map((_, idx) => {
-          const val = freqBuffer[Math.min(freqBuffer.length - 1, idx * step)] / 255;
+        bars = new Array<number>(BAR_COUNT).fill(0).map((_, idx) => {
+          const bin = freqBuffer[Math.min(freqBuffer.length - 1, idx * step)] ?? 0;
+          const val = bin / 255;
           return Math.max(0.05, Math.min(1, val));
         });
       }
@@ -865,7 +1016,6 @@ export function useSpeechAnalytics(
 
       const threshold = silenceThresholdRef.current;
 
-      // Syllable Energy Burst Detector (visual meter + fallback word estimate; no RMS pause state machine)
       const dipThreshold = threshold * SPEECH_BURST_DIP_FACTOR;
       const peakThreshold = Math.max(0.032, threshold * SPEECH_BURST_PEAK_FACTOR);
 
@@ -905,7 +1055,6 @@ export function useSpeechAnalytics(
     rafIdRef.current = requestAnimationFrame(tick);
   }, [markFirstSpeechDetected, pushAudioRms, setWordCount]);
 
-  // Pre-warm WASM runtime & verify CacheStorage on mount when idle
   useEffect(() => {
     const useWasmPipeline =
       Boolean(engineFactoryRef.current) || typeof globalThis.Worker !== 'undefined';
@@ -914,8 +1063,8 @@ export function useSpeechAnalytics(
     }
 
     let cancelled = false;
-    const activeLang = speechLang.startsWith('uk') ? 'uk' : 'en';
-    verifyModelCache();
+    const activeLang: 'uk' | 'en' = speechLang.startsWith('uk') ? 'uk' : 'en';
+    void verifyModelCache();
 
     const adapter = engineFactoryRef.current
       ? engineFactoryRef.current()
@@ -989,11 +1138,10 @@ export function useSpeechAnalytics(
     };
   }, []);
 
-  // Manage lifecycle when `isRunning` changes
   useEffect(() => {
     let cancelled = false;
 
-    async function initLegacyMicPipeline() {
+    async function initLegacyMicPipeline(): Promise<void> {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('Browser mediaDevices API unavailable');
       }
@@ -1011,7 +1159,11 @@ export function useSpeechAnalytics(
       }
 
       mediaStreamRef.current = stream;
-      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      const win = window as Window & { webkitAudioContext?: typeof AudioContext };
+      const AudioContextCtor = window.AudioContext || win.webkitAudioContext;
+      if (!AudioContextCtor) {
+        throw new Error('Web Audio API unavailable');
+      }
       const audioCtx = new AudioContextCtor();
       audioCtxRef.current = audioCtx;
 
@@ -1026,7 +1178,7 @@ export function useSpeechAnalytics(
       startAnalysisLoop();
     }
 
-    async function initAudioAndSpeech() {
+    async function initAudioAndSpeech(): Promise<void> {
       if (!isRunning) {
         stopAudioAndSpeech();
         return;
@@ -1044,7 +1196,7 @@ export function useSpeechAnalytics(
         Boolean(engineFactoryRef.current) || typeof globalThis.Worker !== 'undefined';
 
       if (useWasmPipeline) {
-        const activeLang = speechLangRef.current.startsWith('uk') ? 'uk' : 'en';
+        const activeLang: 'uk' | 'en' = speechLangRef.current.startsWith('uk') ? 'uk' : 'en';
         const warmed = warmedEngineRef.current;
         const canReuseWarmed = Boolean(warmed && warmed.lang === activeLang);
         if (warmed && !canReuseWarmed) {
@@ -1052,11 +1204,12 @@ export function useSpeechAnalytics(
           warmedEngineRef.current = null;
         }
 
-        const adapter = canReuseWarmed
-          ? warmed.adapter
-          : engineFactoryRef.current
-            ? engineFactoryRef.current()
-            : createDefaultAsrEngine();
+        const adapter =
+          canReuseWarmed && warmed
+            ? warmed.adapter
+            : engineFactoryRef.current
+              ? engineFactoryRef.current()
+              : createDefaultAsrEngine();
         if (canReuseWarmed) {
           warmedEngineRef.current = null;
         }
@@ -1069,7 +1222,7 @@ export function useSpeechAnalytics(
           });
         }
 
-        const onProgressCb = ({ percent, cached }) => {
+        const onProgressCb = ({ percent, cached }: { percent: number; cached: boolean }) => {
           if (!cancelled) {
             const ready = percent >= 100;
             store.patch({
@@ -1078,11 +1231,11 @@ export function useSpeechAnalytics(
             });
           }
         };
-        const onTranscriptCb = (payload) => {
+        const onTranscriptCb = (payload: TranscriptPayload) => {
           if (cancelled) return;
           handleThrottledTranscript(payload);
         };
-        const onErrorCb = (err) => {
+        const onErrorCb = (err: Error) => {
           logger.error('WASM ASR engine error', { err });
           if (!cancelled) {
             store.patch({
@@ -1098,7 +1251,7 @@ export function useSpeechAnalytics(
         };
 
         try {
-          if (canReuseWarmed) {
+          if (canReuseWarmed && warmed) {
             await warmed.initPromise;
           } else {
             await adapter.init({
@@ -1138,10 +1291,11 @@ export function useSpeechAnalytics(
         } catch (err) {
           adapter.destroy();
           asrEngineRef.current = null;
-          if (err?.message && /mediaDevices|Permission|Audio/i.test(err.message)) {
+          const errMessage = err instanceof Error ? err.message : '';
+          if (errMessage && /mediaDevices|Permission|Audio/i.test(errMessage)) {
             logger.error('Mic capture error in WASM pipeline', { err });
             if (!cancelled) {
-              store.patch({ micError: err.message });
+              store.patch({ micError: errMessage });
               setIsSimulatedMic(true);
               isSimulatedMicRef.current = true;
               setEstimationMethod('audio_burst');
@@ -1152,7 +1306,7 @@ export function useSpeechAnalytics(
           logger.error('WASM ASR pipeline failed, falling back to legacy speech/burst', { err });
           if (!cancelled) {
             store.patch({
-              engineError: err?.message || 'ASR engine initialization failed',
+              engineError: errMessage || 'ASR engine initialization failed',
               modelProgress: { percent: 0, cached: false, ready: false },
               isWarmingUp: false,
             });
@@ -1164,9 +1318,10 @@ export function useSpeechAnalytics(
         await initLegacyMicPipeline();
       } catch (err) {
         if (cancelled) return;
+        const errMessage = err instanceof Error ? err.message : '';
         store.patch({
           micError:
-            err?.message || 'Microphone unavailable — switched to Demo Speech Simulator',
+            errMessage || 'Microphone unavailable — switched to Demo Speech Simulator',
         });
         setIsSimulatedMic(true);
         isSimulatedMicRef.current = true;
@@ -1175,7 +1330,7 @@ export function useSpeechAnalytics(
       }
     }
 
-    initAudioAndSpeech();
+    void initAudioAndSpeech();
 
     return () => {
       cancelled = true;
@@ -1194,7 +1349,6 @@ export function useSpeechAnalytics(
     store,
   ]);
 
-  // Live active pause timer while recording after >= 1 spoken word
   useEffect(() => {
     if (!isRunning) {
       livePauseMsRef.current = 0;
@@ -1245,10 +1399,9 @@ export function useSpeechAnalytics(
 
     setIsSimulatingSilence(false);
 
-    const hasSpeechApi =
-      typeof window !== 'undefined' &&
-      Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
-    const nextMethod = hasSpeechApi && !isSimulatedMicRef.current ? 'speech_api' : 'audio_burst';
+    const hasSpeechApi = Boolean(getSpeechRecognitionCtor());
+    const nextMethod: EstimationMethod =
+      hasSpeechApi && !isSimulatedMicRef.current ? 'speech_api' : 'audio_burst';
     estimationMethodRef.current = nextMethod;
 
     const currentProgress = store.getState().modelProgress;

@@ -3,30 +3,48 @@ export const LOG_LEVELS = {
   info: 1,
   warn: 2,
   error: 3,
-};
+} as const;
 
-const DEV_COLORS = {
+export type LogLevel = keyof typeof LOG_LEVELS;
+
+const DEV_COLORS: Record<LogLevel, string> = {
   debug: 'color: #9CA3AF',
   info: 'color: #38BDF8',
   warn: 'color: #F59E0B; font-weight: 600',
   error: 'color: #EF4444; font-weight: 700',
 };
 
-function normalizeEnv(rawEnv, isDevDefault) {
+export interface LoggerConfig {
+  env: 'dev' | 'prod';
+  level: LogLevel;
+  threshold: number;
+}
+
+export interface Logger {
+  debug(msg: string, meta?: Record<string, unknown>): void;
+  info(msg: string, meta?: Record<string, unknown>): void;
+  warn(msg: string, meta?: Record<string, unknown>): void;
+  error(msg: string, meta?: Record<string, unknown>): void;
+}
+
+function normalizeEnv(rawEnv: unknown, isDevDefault: boolean): 'dev' | 'prod' {
   const val = String(rawEnv ?? '').trim().toLowerCase();
   if (val === 'prod' || val === 'production') return 'prod';
   if (val === 'dev' || val === 'development') return 'dev';
   return isDevDefault ? 'dev' : 'prod';
 }
 
-export function getLoggerConfig() {
-  const metaEnv = (typeof import.meta !== 'undefined' && import.meta.env) || {};
-  const env = normalizeEnv(metaEnv.VITE_APP_ENV, Boolean(metaEnv.DEV));
-  const defaultLevel = env === 'dev' ? 'debug' : 'warn';
-  const rawLevel = String(metaEnv.VITE_LOG_LEVEL ?? '').trim().toLowerCase();
-  const level = Object.prototype.hasOwnProperty.call(LOG_LEVELS, rawLevel)
-    ? rawLevel
-    : defaultLevel;
+function isLogLevel(val: string): val is LogLevel {
+  return Object.prototype.hasOwnProperty.call(LOG_LEVELS, val);
+}
+
+export function getLoggerConfig(): LoggerConfig {
+  const metaEnv: Record<string, unknown> =
+    (typeof import.meta !== 'undefined' && (import.meta.env as Record<string, unknown> | undefined)) || {};
+  const env = normalizeEnv(metaEnv['VITE_APP_ENV'], Boolean(metaEnv['DEV']));
+  const defaultLevel: LogLevel = env === 'dev' ? 'debug' : 'warn';
+  const rawLevel = String(metaEnv['VITE_LOG_LEVEL'] ?? '').trim().toLowerCase();
+  const level: LogLevel = isLogLevel(rawLevel) ? rawLevel : defaultLevel;
   return {
     env,
     level,
@@ -34,7 +52,7 @@ export function getLoggerConfig() {
   };
 }
 
-function serializeValue(val, seen) {
+function serializeValue(val: unknown, seen: WeakSet<object>): unknown {
   if (val instanceof Error) {
     return {
       name: val.name,
@@ -51,7 +69,7 @@ function serializeValue(val, seen) {
     if (Array.isArray(val)) {
       return val.map((item) => serializeValue(item, seen));
     }
-    const out = {};
+    const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(val)) {
       out[k] = serializeValue(v, seen);
     }
@@ -60,19 +78,18 @@ function serializeValue(val, seen) {
   return val;
 }
 
-function serializeMeta(meta) {
+function serializeMeta(meta: Record<string, unknown> | undefined): Record<string, unknown> {
   if (!meta || typeof meta !== 'object') return {};
-  return serializeValue(meta, new WeakSet());
+  const result = serializeValue(meta, new WeakSet());
+  return result && typeof result === 'object' && !Array.isArray(result)
+    ? (result as Record<string, unknown>)
+    : {};
 }
 
-/**
- * Create a structured logger safe for both main thread (`window`) and Web Workers (`self`).
- * @param {string} tag Component or worker tag, e.g. 'ASR:Worker', 'Audio:Mic', 'ASR:Adapter'
- */
-export function createLogger(tag) {
+export function createLogger(tag: string): Logger {
   const cleanTag = String(tag || 'App').replace(/^\[|\]$/g, '');
 
-  const emit = (level, msg, meta) => {
+  const emit = (level: LogLevel, msg: string, meta?: Record<string, unknown>) => {
     const { env, threshold } = getLoggerConfig();
     if (LOG_LEVELS[level] < threshold) return;
 

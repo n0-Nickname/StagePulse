@@ -1,28 +1,49 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo, type RefObject } from 'react';
+import type { TimerStatus } from '../types/domain';
 
-export function formatTime(sec) {
-  const isNegative = sec < 0;
-  const abs = Math.abs(Math.round(sec));
+export function formatTime(totalSeconds: number): string {
+  const isNeg = totalSeconds < 0;
+  const abs = Math.abs(Math.floor(totalSeconds));
   const mins = Math.floor(abs / 60);
   const secs = abs % 60;
-  return `${isNegative ? '-' : ''}${mins}:${secs.toString().padStart(2, '0')}`;
+  const formatted = `${mins}:${secs.toString().padStart(2, '0')}`;
+  return isNeg ? `-${formatted}` : formatted;
 }
 
-export function useTimer(initialTargetSec = 180) {
+export interface UseTimerReturn {
+  targetDurationSec: number;
+  elapsedSec: number;
+  remainingSec: number;
+  progressPct: number;
+  timerStatus: Exclude<TimerStatus, 'idle'>;
+  isRunning: boolean;
+  isPaused: boolean;
+  remainingDisplayRef: RefObject<HTMLDivElement>;
+  elapsedDisplayRef: RefObject<HTMLSpanElement>;
+  progressBarRef: RefObject<HTMLDivElement>;
+  getElapsedSec: () => number;
+  start: () => void;
+  pause: () => void;
+  resume: () => void;
+  reset: () => void;
+  setTargetDurationSec: (sec: number) => void;
+}
+
+export function useTimer(initialTargetSec = 180): UseTimerReturn {
   const [targetDurationSec, setTargetDurationSecState] = useState(initialTargetSec);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
 
-  const startWallMsRef = useRef(null);
+  const startWallMsRef = useRef<number | null>(null);
   const accumulatedMsRef = useRef(0);
-  const rafIdRef = useRef(null);
+  const rafIdRef = useRef<number | null>(null);
   const lastSyncedSecRef = useRef(0);
   const targetDurationRef = useRef(initialTargetSec);
 
-  const remainingDisplayRef = useRef(null);
-  const elapsedDisplayRef = useRef(null);
-  const progressBarRef = useRef(null);
+  const remainingDisplayRef = useRef<HTMLDivElement>(null);
+  const elapsedDisplayRef = useRef<HTMLSpanElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
   const cancelTimerFrame = useCallback(() => {
     if (rafIdRef.current !== null) {
@@ -41,7 +62,7 @@ export function useTimer(initialTargetSec = 180) {
     return Math.floor(getTotalMs() / 1000);
   }, [getTotalMs]);
 
-  const syncDomDisplay = useCallback((totalMs) => {
+  const syncDomDisplay = useCallback((totalMs: number) => {
     const elapsed = Math.floor(totalMs / 1000);
     const target = targetDurationRef.current;
     if (remainingDisplayRef.current) {
@@ -117,7 +138,7 @@ export function useTimer(initialTargetSec = 180) {
   }, [cancelTimerFrame, syncDomDisplay]);
 
   const setTargetDurationSec = useCallback(
-    (sec) => {
+    (sec: number) => {
       const parsed = Math.max(1, Math.min(7200, Number(sec) || 60));
       targetDurationRef.current = parsed;
       setTargetDurationSecState(parsed);
@@ -139,7 +160,7 @@ export function useTimer(initialTargetSec = 180) {
     return Math.min(100, Math.round((elapsedSec / targetDurationSec) * 100));
   }, [elapsedSec, targetDurationSec]);
 
-  const timerStatus = useMemo(() => {
+  const timerStatus = useMemo((): Exclude<TimerStatus, 'idle'> => {
     if (targetDurationSec <= 0) return 'normal';
     const ratio = elapsedSec / targetDurationSec;
     if (ratio > 1) return 'overtime';

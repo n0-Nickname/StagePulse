@@ -1,5 +1,6 @@
-export const translations = {
-  en: {
+import type { AppLang } from '../types/domain';
+
+const en = {
     common: {
       brand: 'StagePulse',
       close: 'Close',
@@ -222,8 +223,11 @@ export const translations = {
       done: 'Done',
       noSpinsLeft: 'No milestone checks remaining.',
     },
-  },
-  uk: {
+  };
+
+export type TranslationDictionary = typeof en;
+
+const uk: TranslationDictionary = {
     common: {
       brand: 'StagePulse',
       close: 'Закрити',
@@ -446,5 +450,9 @@ export const translations = {
       done: 'Чудово',
       noSpinsLeft: 'Спроб більше не залишилось.',
     },
-  },
+  };
+
+export const translations: Record<AppLang, TranslationDictionary> = {
+  en,
+  uk,
 };
