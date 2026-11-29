@@ -25,8 +25,9 @@ const en = {
       openStudio: 'Open Studio',
     },
     landing: {
-      heroBadge: '32MB Client-Side Rust/WASM Neural Speech Engine',
+      heroBadge: '100% local in-browser · Zero cloud uploads',
       heroTitle: 'Rehearse with surgical precision. Own every second on stage.',
+      heroTitleAccent: 'surgical precision',
       heroSubtitle:
         'Private, zero-latency speech telemetry running directly in your browser. Track live words-per-minute, catch timestamp-accurate silences, and eliminate verbal clutter before keynote day.',
       ctaPrimary: 'Start Practicing',
@@ -253,8 +254,9 @@ const uk: TranslationDictionary = {
       openStudio: 'До студії',
     },
     landing: {
-      heroBadge: '32МБ клієнтський Rust/WASM нейронний рушій мовлення',
+      heroBadge: '100% локально у браузері · Без передачі аудіо',
       heroTitle: 'Репетируйте з хірургічною точністю. Контролюйте кожну секунду.',
+      heroTitleAccent: 'хірургічною точністю',
       heroSubtitle:
         'Приватна телеметрія мовлення без затримок прямо у браузері. Відстежуйте темп у словах за хвилину, фіксуйте довгі паузи та позбавляйтесь слів-паразитів.',
       ctaPrimary: 'Почати репетицію',
