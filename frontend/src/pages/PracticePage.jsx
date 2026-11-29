@@ -209,60 +209,32 @@ export default function PracticePage() {
   );
 
   return (
-    <div className="w-full max-w-5xl mx-auto overflow-x-hidden px-3 sm:px-4 py-5 sm:py-8 pb-28 sm:pb-8 space-y-5 sm:space-y-6 text-[#F4F5F7]">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-white/[0.08]">
+    <div className="w-full max-w-5xl mx-auto overflow-x-hidden px-3 sm:px-4 py-3 sm:py-3.5 pb-24 sm:pb-4 space-y-2.5 sm:space-y-3 text-[#191919] dark:text-[#F4F5F7]">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pb-2.5 border-b border-[#DCD9CE] dark:border-white/[0.08]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F5F7]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#191919] dark:text-[#F4F5F7]">
             {t('practice.title')}
           </h1>
-          <p className="text-sm text-[#9CA3AF] mt-1">
+          <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#9CA3AF] mt-0.5">
             {t('practice.subtitle')}
           </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => analytics.setIsSimulatedMic((v) => !v)}
-            className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-              analytics.isSimulatedMic
-                ? 'bg-[#FF6363]/15 border-[#FF6363]/60 text-[#FF6363]'
-                : 'obsidian-inset text-[#9CA3AF] hover:text-[#F4F5F7]'
-            }`}
-          >
-            {analytics.isSimulatedMic ? t('practice.simMicOn') : t('practice.simMicOff')}
-          </button>
-
-          {analytics.isSimulatedMic && (
-            <button
-              type="button"
-              onClick={() => analytics.setIsSimulatingSilence((v) => !v)}
-              className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                analytics.isSimulatingSilence
-                  ? 'bg-[#F59E0B]/15 border-[#F59E0B] text-[#F59E0B]'
-                  : 'obsidian-inset text-[#9CA3AF] hover:text-[#F4F5F7]'
-              }`}
-            >
-              {analytics.isSimulatingSilence ? t('practice.simSilenceOn') : t('practice.simSilenceOff')}
-            </button>
-          )}
         </div>
       </div>
 
       {/* Rust/WASM Local Speech Engine Status & Progress Bar */}
-      <div className="obsidian-glass rounded-xl px-4 py-3 space-y-2">
+      <div className="obsidian-glass rounded-xl px-3.5 py-2 space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 text-[#C4B5FD] font-medium">
-            <Cpu className="h-3.5 w-3.5 text-[#8B5CF6]" />
+          <div className="flex items-center gap-2 text-[#191919] dark:text-[#C4B5FD] font-medium">
+            <Cpu className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#8B5CF6]" />
             <span>{t('practice.wasmEngineLabel')}</span>
             <span
               data-testid="wasm-mode-pill"
-              className="px-2 py-0.5 rounded-md bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 text-[10px] font-mono text-[#C4B5FD] tabular-nums"
+              className="px-2 py-0.5 rounded-md bg-[#EDE9FE] dark:bg-[#8B5CF6]/15 border border-[#C4B5FD] dark:border-[#8B5CF6]/35 text-[10px] font-mono font-semibold text-[#5B21B6] dark:text-[#C4B5FD] tabular-nums"
             >
               {sessionStatus.wasmMode} · {sessionStatus.activeLang}
             </span>
           </div>
-          <span className="font-mono text-[11px] text-[#10B981] tabular-nums">
+          <span className="font-mono text-[11px] font-semibold dark:font-normal text-[#15803D] dark:text-[#10B981] tabular-nums">
             {timer.isRunning ? t('practice.wasmActive') : t('practice.wasmReady')}
           </span>
         </div>
@@ -275,7 +247,7 @@ export default function PracticePage() {
           className="h-1.5 w-full rounded-full obsidian-inset overflow-hidden"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] via-[#FF6363] to-[#10B981] transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-[#6D28D9] via-[#D97757] to-[#15803D] dark:from-[#8B5CF6] dark:via-[#FF6363] dark:to-[#10B981] transition-all duration-500"
             style={{ width: `${sessionStatus.modelProgress.percent}%` }}
           />
         </div>
@@ -284,9 +256,9 @@ export default function PracticePage() {
       {sessionStatus.engineError && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-xl bg-[#FF6363]/12 border border-[#FF6363]/50 px-4 py-3 text-xs font-medium text-[#FCA5A5]"
+          className="flex items-center gap-2 rounded-xl bg-[#FEE2E2] dark:bg-[#FF6363]/12 border border-[#FCA5A5] dark:border-[#FF6363]/50 px-4 py-2.5 text-xs font-medium text-[#991B1B] dark:text-[#FCA5A5]"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 text-[#FF6363]" />
+          <AlertCircle className="h-4 w-4 shrink-0 text-[#DC2626] dark:text-[#FF6363]" />
           <span>{sessionStatus.engineError}</span>
         </div>
       )}
@@ -294,9 +266,9 @@ export default function PracticePage() {
       {sessionStatus.micError && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-xl bg-[#FF6363]/12 border border-[#FF6363]/50 px-4 py-3 text-xs font-medium text-[#FCA5A5]"
+          className="flex items-center gap-2 rounded-xl bg-[#FEE2E2] dark:bg-[#FF6363]/12 border border-[#FCA5A5] dark:border-[#FF6363]/50 px-4 py-2.5 text-xs font-medium text-[#991B1B] dark:text-[#FCA5A5]"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 text-[#FF6363]" />
+          <AlertCircle className="h-4 w-4 shrink-0 text-[#DC2626] dark:text-[#FF6363]" />
           <span>{sessionStatus.micError}</span>
         </div>
       )}
@@ -329,35 +301,43 @@ export default function PracticePage() {
         onChangeThreshold={analytics.setNoiseThreshold}
         speechLang={speechLang}
         onChangeSpeechLang={setSpeechLang}
+        isSimulatedMic={analytics.isSimulatedMic}
+        onToggleSimulatedMic={() => analytics.setIsSimulatedMic((v) => !v)}
+        isSimulatingSilence={analytics.isSimulatingSilence}
+        onToggleSimulatingSilence={() => analytics.setIsSimulatingSilence((v) => !v)}
         store={speechStore}
       />
 
-      <LiveMetricsBar store={speechStore} onUnlockClick={openSlotModal} />
+      <LiveMetricsBar
+        store={speechStore}
+        isRunning={timer.isRunning}
+        onUnlockClick={openSlotModal}
+      />
 
       {/* PRO — Custom Filler Dictionary Manager */}
-      <section className="obsidian-glass rounded-2xl p-3 sm:p-6 space-y-3">
+      <section className="obsidian-glass rounded-2xl p-3 sm:p-4 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Tag className="h-4 w-4 text-[#8B5CF6]" />
-            <h2 className="text-sm font-semibold text-[#F4F5F7]">
+            <Tag className="h-4 w-4 text-[#6D28D9] dark:text-[#8B5CF6]" />
+            <h2 className="text-sm font-semibold text-[#191919] dark:text-[#F4F5F7]">
               {t('practice.fillerDictTitle')}
             </h2>
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#F59E0B]/15 border border-[#F59E0B]/40 text-[#FDE68A]">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#FEF3C7] dark:bg-[#F59E0B]/15 border border-[#FCD34D] dark:border-[#F59E0B]/40 text-[#B45309] dark:text-[#FDE68A]">
               {t('nav.proBadge')}
             </span>
           </div>
           {isPro && (
-            <span className="text-xs text-[#9CA3AF]">{t('practice.fillerDictDesc')}</span>
+            <span className="text-xs text-[#57534E] dark:text-[#9CA3AF]">{t('practice.fillerDictDesc')}</span>
           )}
         </div>
 
         {!isPro ? (
           <div
             data-testid="filler-dict-locked"
-            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl obsidian-inset p-3.5"
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl obsidian-inset p-3"
           >
-            <div className="flex items-center gap-2.5 text-xs text-[#9CA3AF]">
-              <Lock className="h-4 w-4 shrink-0 text-[#F59E0B]" />
+            <div className="flex items-center gap-2.5 text-xs text-[#57534E] dark:text-[#9CA3AF]">
+              <Lock className="h-4 w-4 shrink-0 text-[#B45309] dark:text-[#F59E0B]" />
               <span>{t('practice.fillerDictLockedDesc')}</span>
             </div>
             <button
@@ -370,7 +350,7 @@ export default function PracticePage() {
             </button>
           </div>
         ) : (
-          <div data-testid="filler-dict-manager" className="space-y-3">
+          <div data-testid="filler-dict-manager" className="space-y-2.5">
             <form onSubmit={handleAddFillerWord} className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
@@ -378,12 +358,12 @@ export default function PracticePage() {
                 value={fillerInput}
                 onChange={(e) => setFillerInput(e.target.value)}
                 placeholder={t('practice.fillerDictPlaceholder')}
-                className="flex-1 min-h-[44px] rounded-xl obsidian-inset px-3.5 py-2 text-sm text-[#F4F5F7] placeholder-[#6B7280] focus:outline-none focus:border-[#8B5CF6]"
+                className="flex-1 min-h-[44px] rounded-xl obsidian-inset px-3.5 py-2 text-sm text-[#191919] dark:text-[#F4F5F7] placeholder-[#57534E] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#D97757] dark:focus:border-[#8B5CF6]"
               />
               <button
                 type="submit"
                 disabled={isSyncingDict}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#8B5CF6]/20 border border-[#8B5CF6]/45 text-[#C4B5FD] hover:bg-[#8B5CF6]/30 disabled:opacity-50 transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#FBECE7] dark:bg-[#8B5CF6]/20 border border-[#D97757]/45 dark:border-[#8B5CF6]/45 text-[#9A3412] dark:text-[#C4B5FD] hover:bg-[#F8DBD1] dark:hover:bg-[#8B5CF6]/30 disabled:opacity-50 transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {t('practice.fillerDictAdd')}
@@ -393,21 +373,21 @@ export default function PracticePage() {
             {dictError && (
               <div
                 role="alert"
-                className="flex items-center gap-2 rounded-xl bg-[#FF6363]/12 border border-[#FF6363]/50 px-3.5 py-2 text-xs font-medium text-[#FCA5A5]"
+                className="flex items-center gap-2 rounded-xl bg-[#FEE2E2] dark:bg-[#FF6363]/12 border border-[#FCA5A5] dark:border-[#FF6363]/50 px-3.5 py-2 text-xs font-medium text-[#991B1B] dark:text-[#FCA5A5]"
               >
-                <AlertCircle className="h-4 w-4 shrink-0 text-[#FF6363]" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-[#DC2626] dark:text-[#FF6363]" />
                 <span>{dictError}</span>
               </div>
             )}
 
             {userFillerWords.length === 0 ? (
-              <p className="text-xs text-[#9CA3AF]">{t('practice.fillerDictEmpty')}</p>
+              <p className="text-xs text-[#57534E] dark:text-[#9CA3AF]">{t('practice.fillerDictEmpty')}</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {userFillerWords.map((word) => (
                   <span
                     key={word}
-                    className="inline-flex items-center gap-1 pl-3 pr-1 rounded-full text-xs font-medium bg-[#121317] border border-white/[0.1] text-[#F4F5F7]"
+                    className="inline-flex items-center gap-1 pl-3 pr-1 rounded-full text-xs font-medium bg-[#F3F1EA] dark:bg-[#121317] border border-[#DCD9CE] dark:border-white/[0.1] text-[#191919] dark:text-[#F4F5F7]"
                   >
                     <span>{word}</span>
                     <button
@@ -415,7 +395,7 @@ export default function PracticePage() {
                       onClick={() => handleRemoveFillerWord(word)}
                       disabled={isSyncingDict}
                       aria-label={`${t('practice.fillerDictRemove')} ${word}`}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#9CA3AF] hover:text-[#FF6363] disabled:opacity-50 transition-colors cursor-pointer"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#57534E] dark:text-[#9CA3AF] hover:text-[#DC2626] dark:hover:text-[#FF6363] disabled:opacity-50 transition-colors cursor-pointer"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>

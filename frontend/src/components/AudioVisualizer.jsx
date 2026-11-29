@@ -13,6 +13,10 @@ function AudioVisualizer({
   onChangeThreshold,
   speechLang = 'uk-UA',
   onChangeSpeechLang,
+  isSimulatedMic = false,
+  onToggleSimulatedMic,
+  isSimulatingSilence = false,
+  onToggleSimulatingSilence,
   store = speechStore,
 }) {
   const { t } = useTranslation();
@@ -64,19 +68,19 @@ function AudioVisualizer({
   }, [isRunning, barsRef, rmsRef, rmsLevel]);
 
   return (
-    <div className="obsidian-glass rounded-2xl p-4 sm:p-5 space-y-4">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+    <div className="obsidian-glass rounded-2xl p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <span
-            className={`h-2.5 w-2.5 rounded-full ${
+            className={`h-2.5 w-2.5 rounded-full shrink-0 ${
               !isRunning
-                ? 'bg-[#4B5563]'
+                ? 'bg-[#78716C] dark:bg-[#4B5563]'
                 : isSilentPause
-                ? 'bg-[#F59E0B] animate-pulse shadow-[0_0_10px_rgba(245,158,11,0.6)]'
-                : 'bg-[#10B981] shadow-[0_0_10px_rgba(16,185,129,0.6)]'
+                ? 'bg-[#D97706] dark:bg-[#F59E0B] animate-pulse dark:shadow-[0_0_10px_rgba(245,158,11,0.6)]'
+                : 'bg-[#15803D] dark:bg-[#10B981] dark:shadow-[0_0_10px_rgba(16,185,129,0.6)]'
             }`}
           />
-          <span className="text-sm font-medium text-[#F4F5F7]">
+          <span className="text-sm font-medium text-[#191919] dark:text-[#F4F5F7]">
             {!isRunning
               ? t('audio.micIdle')
               : isSilentPause
@@ -86,18 +90,48 @@ function AudioVisualizer({
           <span
             ref={rmsTextRef}
             data-testid="audio-rms-value"
-            className="text-xs font-mono text-[#9CA3AF] tabular-nums"
+            className="text-xs font-mono text-[#57534E] dark:text-[#9CA3AF] tabular-nums"
           >
             RMS {rmsLevel.toFixed(3)}
           </span>
+
+          {onToggleSimulatedMic && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={onToggleSimulatedMic}
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  isSimulatedMic
+                    ? 'bg-[#FBECE7] dark:bg-[#FF6363]/15 border-[#D97757] dark:border-[#FF6363]/60 text-[#C66343] dark:text-[#FF6363] font-semibold'
+                    : 'obsidian-inset text-[#57534E] dark:text-[#9CA3AF] hover:text-[#191919] dark:hover:text-[#F4F5F7]'
+                }`}
+              >
+                {isSimulatedMic ? t('practice.simMicOn') : t('practice.simMicOff')}
+              </button>
+
+              {isSimulatedMic && onToggleSimulatingSilence && (
+                <button
+                  type="button"
+                  onClick={onToggleSimulatingSilence}
+                  className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                    isSimulatingSilence
+                      ? 'bg-[#FEF3C7] dark:bg-[#F59E0B]/15 border-[#D97706] dark:border-[#F59E0B] text-[#B45309] dark:text-[#F59E0B] font-semibold'
+                      : 'obsidian-inset text-[#57534E] dark:text-[#9CA3AF] hover:text-[#191919] dark:hover:text-[#F4F5F7]'
+                  }`}
+                >
+                  {isSimulatingSilence ? t('practice.simSilenceOn') : t('practice.simSilenceOff')}
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 w-full lg:w-auto">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-4 w-full lg:w-auto">
           {onChangeSpeechLang && (
             <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
               <label
                 htmlFor="speech-lang-select"
-                className="text-xs font-medium text-[#9CA3AF] whitespace-nowrap"
+                className="text-xs font-medium text-[#57534E] dark:text-[#9CA3AF] whitespace-nowrap"
               >
                 {t('audio.speechLangLabel')}
               </label>
@@ -105,7 +139,7 @@ function AudioVisualizer({
                 id="speech-lang-select"
                 value={speechLang}
                 onChange={(e) => onChangeSpeechLang(e.target.value)}
-                className="min-h-[44px] rounded-lg obsidian-inset px-2.5 py-1.5 text-xs text-[#F4F5F7] focus:outline-none focus:border-[#FF6363] cursor-pointer"
+                className="min-h-[44px] rounded-lg obsidian-inset px-2.5 py-1.5 text-xs text-[#191919] dark:text-[#F4F5F7] focus:outline-none focus:border-[#D97757] dark:focus:border-[#FF6363] cursor-pointer"
               >
                 <option value="uk-UA">{t('audio.speechLangUk')}</option>
                 <option value="en-US">{t('audio.speechLangEn')}</option>
@@ -113,20 +147,20 @@ function AudioVisualizer({
             </div>
           )}
 
-          <div className="flex flex-col gap-1 w-full sm:min-w-[220px] sm:flex-1 lg:w-64">
+          <div className="flex flex-col gap-0.5 w-full sm:min-w-[200px] sm:flex-1 lg:w-56">
             <div
               data-testid="noise-gate-header"
               className="flex items-center justify-between gap-2"
             >
               <label
                 htmlFor="noise-gate-slider"
-                className="text-xs font-mono text-[#9CA3AF] tabular-nums"
+                className="text-xs font-mono text-[#57534E] dark:text-[#9CA3AF] tabular-nums"
               >
                 {t('audio.noiseGate')}
               </label>
               <span
                 data-testid="noise-gate-value"
-                className="text-xs font-mono font-semibold text-[#F4F5F7] tabular-nums shrink-0"
+                className="text-xs font-mono font-semibold text-[#191919] dark:text-[#F4F5F7] tabular-nums shrink-0"
               >
                 {noiseThreshold.toFixed(3)}
               </span>
@@ -139,20 +173,20 @@ function AudioVisualizer({
               step="0.005"
               value={noiseThreshold}
               onChange={(e) => onChangeThreshold?.(parseFloat(e.target.value))}
-              className="w-full min-h-[44px] touch-none accent-[#FF6363] cursor-pointer"
+              className="w-full min-h-[44px] touch-none accent-[#D97757] dark:accent-[#FF6363] cursor-pointer"
             />
           </div>
         </div>
       </div>
 
-      <div className="h-20 sm:h-24 flex items-end justify-between gap-1 sm:gap-1.5 px-3 py-2.5 rounded-xl obsidian-inset">
+      <div className="h-14 sm:h-16 flex items-end justify-between gap-1 sm:gap-1.5 px-3 py-2 rounded-xl obsidian-inset">
         {frequencyBars.map((val, idx) => {
           const scale = Math.max(0.08, Math.min(1, Number(val ?? 0.05)));
           const barColor = !isRunning
-            ? 'bg-white/[0.12]'
+            ? 'bg-[#DCD9CE] dark:bg-white/[0.12]'
             : isSilentPause
-            ? 'bg-[#F59E0B]/75'
-            : 'bg-gradient-to-t from-[#FF6363] to-[#8B5CF6]';
+            ? 'bg-[#D97706] dark:bg-[#F59E0B]/75'
+            : 'bg-gradient-to-t from-[#D97757] to-[#EA580C] dark:from-[#FF6363] dark:to-[#8B5CF6]';
           return (
             <div
               key={idx}
