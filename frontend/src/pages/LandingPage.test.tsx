@@ -38,7 +38,7 @@ describe('LandingPage', () => {
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
 
-    expect(screen.getByText(/32МБ клієнтський Rust\/WASM нейронний рушій мовлення/i)).toBeInTheDocument();
+    expect(screen.getByText(/100% локально у браузері · Без передачі аудіо/i)).toBeInTheDocument();
     const firstCard = screen.getByText(/Локальний Silero VAD \+ TinyASR у WASM/i).closest('article');
     expect(firstCard).not.toBeNull();
     if (firstCard) {
