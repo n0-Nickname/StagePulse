@@ -363,7 +363,7 @@ export default function SlotMachineModal({ isOpen, onClose }: SlotMachineModalPr
             type="button"
             onClick={() => setMuted((prev) => !prev)}
             aria-label={muted ? 'Unmute sound' : 'Mute sound'}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-[#57534E] dark:text-[#9CA3AF] hover:bg-[#F3F1EA] dark:hover:bg-white/[0.08] hover:text-[#191919] dark:hover:text-[#F4F5F7] transition-colors cursor-pointer"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-[#5C574F] dark:text-[#9CA3AF] hover:bg-[#E5E1D8] dark:hover:bg-white/[0.08] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] transition-colors cursor-pointer"
           >
             {muted ? (
               <VolumeX className="h-4 w-4" />
@@ -376,14 +376,14 @@ export default function SlotMachineModal({ isOpen, onClose }: SlotMachineModalPr
             onClick={onClose}
             disabled={isSpinning}
             aria-label={t('common.close')}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-[#57534E] dark:text-[#9CA3AF] hover:bg-[#F3F1EA] dark:hover:bg-white/[0.08] hover:text-[#191919] dark:hover:text-[#F4F5F7] transition-colors cursor-pointer disabled:opacity-40"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-[#5C574F] dark:text-[#9CA3AF] hover:bg-[#E5E1D8] dark:hover:bg-white/[0.08] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] transition-colors cursor-pointer disabled:opacity-40"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <div className="relative z-10 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBECE7] dark:bg-[#FF6363]/15 border border-[#D97757]/40 dark:border-[#FF6363]/35 text-[#D97757] dark:text-[#FF6363]">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#E8D6CE] dark:bg-[#FF6363]/15 border border-[#C96A4B]/40 dark:border-[#FF6363]/35 text-[#C96A4B] dark:text-[#FF6363]">
             {isMilestoneUnlocked ? (
               <Crown className="h-6 w-6 text-[#B45309] dark:text-[#F59E0B]" />
             ) : (
@@ -392,11 +392,11 @@ export default function SlotMachineModal({ isOpen, onClose }: SlotMachineModalPr
           </div>
           <h2
             id="slot-modal-title"
-            className="text-xl sm:text-2xl font-bold tracking-tight text-[#191919] dark:text-[#F4F5F7]"
+            className="text-xl sm:text-2xl font-bold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7]"
           >
             {isMilestoneUnlocked ? t('slots.milestoneTitle') : t('slots.title')}
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-[#57534E] dark:text-[#9CA3AF]">
+          <p className="mt-1 text-xs sm:text-sm text-[#5C574F] dark:text-[#9CA3AF]">
             {isMilestoneUnlocked ? t('slots.milestoneDesc') : t('slots.subtitle')}
           </p>
         </div>
@@ -411,10 +411,10 @@ export default function SlotMachineModal({ isOpen, onClose }: SlotMachineModalPr
             return (
               <div
                 key={idx}
-                className={`relative h-24 min-w-0 w-full overflow-hidden rounded-xl border bg-[#FFFFFF] dark:bg-[#121317] ${
+                className={`relative h-24 min-w-0 w-full overflow-hidden rounded-xl border bg-[#F7F5F0] dark:bg-[#121317] ${
                   isMilestoneUnlocked
                     ? 'border-[#F59E0B]/70 bg-[#FEF3C7]/40 dark:bg-[#F59E0B]/10'
-                    : 'border-[#DCD9CE] dark:border-white/[0.08]'
+                    : 'border-[#CFC9BC] dark:border-white/[0.08]'
                 }`}
               >
                 {isMilestoneUnlocked && (
@@ -453,7 +453,7 @@ export default function SlotMachineModal({ isOpen, onClose }: SlotMachineModalPr
                         >
                           {sym.emoji}
                         </span>
-                        <span className="mt-1.5 max-w-full truncate text-[clamp(9px,2.5vw,10px)] font-mono font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
+                        <span className="mt-1.5 max-w-full truncate text-[clamp(9px,2.5vw,10px)] font-mono font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
                           {sym.label}
                         </span>
                       </div>
@@ -480,7 +480,7 @@ export default function SlotMachineModal({ isOpen, onClose }: SlotMachineModalPr
             className={`relative z-10 mt-4 rounded-xl border px-3.5 py-2.5 text-center text-xs font-semibold ${
               isMilestoneUnlocked
                 ? 'badge-slam-in border-[#F59E0B]/60 bg-[#DCFCE7] dark:bg-[#10B981]/20 text-[#92400E] dark:text-[#FDE68A]'
-                : 'border-[#DCD9CE] dark:border-white/[0.08] bg-[#F3F1EA] dark:bg-[#0B0C10] text-[#57534E] dark:text-[#9CA3AF]'
+                : 'border-[#CFC9BC] dark:border-white/[0.08] bg-[#E5E1D8] dark:bg-[#0B0C10] text-[#5C574F] dark:text-[#9CA3AF]'
             }`}
           >
             {bannerMessage}

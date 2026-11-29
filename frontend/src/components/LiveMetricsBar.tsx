@@ -73,7 +73,7 @@ function LiveMetricsBar({
     warming_up: {
       label: t('metrics.warmingUp'),
       dot: 'bg-[#78716C] dark:bg-[#9CA3AF]',
-      text: 'text-[#57534E] dark:text-[#9CA3AF]',
+      text: 'text-[#5C574F] dark:text-[#9CA3AF]',
     },
     too_slow: {
       label: t('metrics.tooSlow'),
@@ -95,10 +95,10 @@ function LiveMetricsBar({
   const pace = PACING_STATES[pacingZone] || PACING_STATES.warming_up;
 
   return (
-    <div className="w-full obsidian-glass rounded-2xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#DCD9CE] dark:divide-white/[0.08]">
+    <div className="w-full obsidian-glass rounded-2xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#CFC9BC] dark:divide-white/[0.08]">
       <div className="p-2.5 sm:p-3 flex flex-col justify-between gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-[#57534E] dark:text-[#9CA3AF]">{t('metrics.speakingPace')}</span>
+          <span className="text-xs text-[#5C574F] dark:text-[#9CA3AF]">{t('metrics.speakingPace')}</span>
           <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold whitespace-nowrap ${pace.text}`}>
             <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${pace.dot}`} />
             {pace.label}
@@ -107,11 +107,11 @@ function LiveMetricsBar({
         <div className="flex items-baseline gap-1.5">
           <span
             data-testid="live-wpm-value"
-            className="text-xl sm:text-2xl font-bold font-mono text-[#191919] dark:text-[#F4F5F7] tabular-nums tracking-tight"
+            className="text-xl sm:text-2xl font-bold font-mono text-[#1F1E1C] dark:text-[#F4F5F7] tabular-nums tracking-tight"
           >
             {wpm}
           </span>
-          <span className="text-xs font-mono text-[#57534E] dark:text-[#9CA3AF]">{t('common.wpm')}</span>
+          <span className="text-xs font-mono text-[#5C574F] dark:text-[#9CA3AF]">{t('common.wpm')}</span>
           {rollingWpm > 0 && (
             <span
               data-testid="rolling-wpm-value"
@@ -125,26 +125,26 @@ function LiveMetricsBar({
 
       <div className="p-2.5 sm:p-3 flex flex-col justify-between gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-[#57534E] dark:text-[#9CA3AF]">{t('metrics.words')}</span>
+          <span className="text-xs text-[#5C574F] dark:text-[#9CA3AF]">{t('metrics.words')}</span>
           <span className="text-[11px] font-mono font-semibold dark:font-normal text-[#6D28D9] dark:text-[#8B5CF6]">
             {estimationMethod === 'speech_api' ? t('metrics.speechApi') : t('metrics.audioBurst')}
           </span>
         </div>
-        <div className="text-xl sm:text-2xl font-bold font-mono text-[#191919] dark:text-[#F4F5F7] tabular-nums tracking-tight">
+        <div className="text-xl sm:text-2xl font-bold font-mono text-[#1F1E1C] dark:text-[#F4F5F7] tabular-nums tracking-tight">
           {wordCount}
         </div>
       </div>
 
       <div className="p-2.5 sm:p-3 flex flex-col justify-between gap-1.5">
-        <span className="text-xs text-[#57534E] dark:text-[#9CA3AF]">{t('metrics.longPauses')}</span>
+        <span className="text-xs text-[#5C574F] dark:text-[#9CA3AF]">{t('metrics.longPauses')}</span>
         <div className="flex items-baseline gap-2">
           <span
             data-testid="live-pause-count"
-            className="text-xl sm:text-2xl font-bold font-mono text-[#191919] dark:text-[#F4F5F7] tabular-nums tracking-tight"
+            className="text-xl sm:text-2xl font-bold font-mono text-[#1F1E1C] dark:text-[#F4F5F7] tabular-nums tracking-tight"
           >
             {pauseCount}
           </span>
-          <span className="text-xs font-mono text-[#57534E] dark:text-[#9CA3AF] tabular-nums">
+          <span className="text-xs font-mono text-[#5C574F] dark:text-[#9CA3AF] tabular-nums">
             {Math.round(totalPauseSec)}
             {t('common.sec')} {t('metrics.total')}
           </span>
@@ -153,7 +153,7 @@ function LiveMetricsBar({
 
       <div className="p-2.5 sm:p-3 flex flex-col justify-between gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-[#57534E] dark:text-[#9CA3AF]">{t('metrics.fillers')}</span>
+          <span className="text-xs text-[#5C574F] dark:text-[#9CA3AF]">{t('metrics.fillers')}</span>
           {!isPro && (
             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#FEF3C7] dark:bg-[#F59E0B]/15 border border-[#FCD34D] dark:border-[#F59E0B]/40 text-[#B45309] dark:text-[#FDE68A]">
               {t('nav.proBadge')}
@@ -191,7 +191,7 @@ function LiveMetricsBar({
           isRunning && isSilentPause ? 'bg-[#FEF3C7]/70 dark:bg-[#F59E0B]/10' : ''
         }`}
       >
-        <span className="text-xs text-[#57534E] dark:text-[#9CA3AF]">{t('metrics.microphone')}</span>
+        <span className="text-xs text-[#5C574F] dark:text-[#9CA3AF]">{t('metrics.microphone')}</span>
         <div className="flex items-center gap-2">
           <span
             className={`h-2 w-2 rounded-full shrink-0 ${
@@ -202,7 +202,7 @@ function LiveMetricsBar({
                 : 'bg-[#15803D] dark:bg-[#10B981]'
             }`}
           />
-          <span className="text-xs sm:text-sm font-mono font-medium text-[#191919] dark:text-[#F4F5F7] tabular-nums">
+          <span className="text-xs sm:text-sm font-mono font-medium text-[#1F1E1C] dark:text-[#F4F5F7] tabular-nums">
             {!isRunning
               ? t('audio.micIdle')
               : isSilentPause

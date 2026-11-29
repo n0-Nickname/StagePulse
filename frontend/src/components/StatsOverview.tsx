@@ -36,18 +36,18 @@ export default function StatsOverview({ stats, isPro, onUnlockClick }: StatsOver
         className="stagger-item obsidian-glass rounded-2xl p-5 shadow-sm dark:shadow-lg"
       >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
             {t('dashboard.totalTime')}
           </span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FBECE7] dark:bg-[#FF6363]/15 border border-[#D97757]/40 dark:border-[#FF6363]/30 text-[#D97757] dark:text-[#FF6363]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E8D6CE] dark:bg-[#FF6363]/15 border border-[#C96A4B]/40 dark:border-[#FF6363]/30 text-[#C96A4B] dark:text-[#FF6363]">
             <Clock className="h-4 w-4" />
           </div>
         </div>
         <div className="mt-3 flex items-baseline gap-2.5">
-          <span className="font-mono text-3xl font-bold text-[#191919] dark:text-[#F4F5F7] tabular-nums">
+          <span className="font-mono text-3xl font-bold text-[#1F1E1C] dark:text-[#F4F5F7] tabular-nums">
             {formatTotalTime(totalPracticeSec, t)}
           </span>
-          <span className="text-xs font-mono text-[#57534E] dark:text-[#9CA3AF]">
+          <span className="text-xs font-mono text-[#5C574F] dark:text-[#9CA3AF]">
             {t('dashboard.totalSessions')}: {totalSessions}
           </span>
         </div>
@@ -59,7 +59,7 @@ export default function StatsOverview({ stats, isPro, onUnlockClick }: StatsOver
         className="stagger-item relative overflow-hidden obsidian-glass rounded-2xl p-5 shadow-sm dark:shadow-lg"
       >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
             {t('dashboard.avgWpm')}
           </span>
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#DCFCE7] dark:bg-[#10B981]/15 border border-[#86EFAC] dark:border-[#10B981]/30 text-[#15803D] dark:text-[#10B981]">
@@ -69,10 +69,10 @@ export default function StatsOverview({ stats, isPro, onUnlockClick }: StatsOver
         <div className="mt-3">
           {isPro ? (
             <div className="flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-bold text-[#191919] dark:text-[#F4F5F7] tabular-nums">
+              <span className="font-mono text-3xl font-bold text-[#1F1E1C] dark:text-[#F4F5F7] tabular-nums">
                 {avgWpm !== null && avgWpm !== undefined ? Math.round(avgWpm) : '—'}
               </span>
-              <span className="text-xs font-mono text-[#57534E] dark:text-[#9CA3AF]">{t('common.wpm')}</span>
+              <span className="text-xs font-mono text-[#5C574F] dark:text-[#9CA3AF]">{t('common.wpm')}</span>
             </div>
           ) : (
             <button
@@ -80,11 +80,11 @@ export default function StatsOverview({ stats, isPro, onUnlockClick }: StatsOver
               onClick={onUnlockClick}
               className="group flex items-center gap-2.5 text-left cursor-pointer"
             >
-              <span className="font-mono text-3xl font-bold text-[#191919]/20 dark:text-[#F4F5F7]/20 blur-[5px] select-none">
+              <span className="font-mono text-3xl font-bold text-[#1F1E1C]/20 dark:text-[#F4F5F7]/20 blur-[5px] select-none">
                 138
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#D97757]/40 dark:border-[#FF6363]/40 bg-[#FBECE7] dark:bg-[#FF6363]/15 px-2.5 py-0.5 text-xs font-medium text-[#9A3412] dark:text-[#FCA5A5] group-hover:bg-[#F8DBD1] dark:group-hover:bg-[#FF6363]/25 transition-colors">
-                <Lock className="h-3 w-3 text-[#D97757] dark:text-[#FF6363]" />
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#C96A4B]/40 dark:border-[#FF6363]/40 bg-[#E8D6CE] dark:bg-[#FF6363]/15 px-2.5 py-0.5 text-xs font-medium text-[#9A3412] dark:text-[#FCA5A5] group-hover:bg-[#DFC6BC] dark:group-hover:bg-[#FF6363]/25 transition-colors">
+                <Lock className="h-3 w-3 text-[#C96A4B] dark:text-[#FF6363]" />
                 {t('nav.unlockPro')}
               </span>
             </button>
@@ -98,7 +98,7 @@ export default function StatsOverview({ stats, isPro, onUnlockClick }: StatsOver
         className="stagger-item relative overflow-hidden obsidian-glass rounded-2xl p-5 shadow-sm dark:shadow-lg"
       >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
             {t('dashboard.avgPauses')}
           </span>
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EDE9FE] dark:bg-[#8B5CF6]/15 border border-[#C4B5FD] dark:border-[#8B5CF6]/30 text-[#6D28D9] dark:text-[#A78BFA]">
@@ -108,12 +108,12 @@ export default function StatsOverview({ stats, isPro, onUnlockClick }: StatsOver
         <div className="mt-3">
           {isPro ? (
             <div className="flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-bold text-[#191919] dark:text-[#F4F5F7] tabular-nums">
+              <span className="font-mono text-3xl font-bold text-[#1F1E1C] dark:text-[#F4F5F7] tabular-nums">
                 {avgPauses !== null && avgPauses !== undefined
                   ? Number(avgPauses).toFixed(1)
                   : '—'}
               </span>
-              <span className="text-xs font-mono text-[#57534E] dark:text-[#9CA3AF]">&gt;1.5{t('common.sec')}</span>
+              <span className="text-xs font-mono text-[#5C574F] dark:text-[#9CA3AF]">&gt;1.5{t('common.sec')}</span>
             </div>
           ) : (
             <button
@@ -121,11 +121,11 @@ export default function StatsOverview({ stats, isPro, onUnlockClick }: StatsOver
               onClick={onUnlockClick}
               className="group flex items-center gap-2.5 text-left cursor-pointer"
             >
-              <span className="font-mono text-3xl font-bold text-[#191919]/20 dark:text-[#F4F5F7]/20 blur-[5px] select-none">
+              <span className="font-mono text-3xl font-bold text-[#1F1E1C]/20 dark:text-[#F4F5F7]/20 blur-[5px] select-none">
                 2.4
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#D97757]/40 dark:border-[#FF6363]/40 bg-[#FBECE7] dark:bg-[#FF6363]/15 px-2.5 py-0.5 text-xs font-medium text-[#9A3412] dark:text-[#FCA5A5] group-hover:bg-[#F8DBD1] dark:group-hover:bg-[#FF6363]/25 transition-colors">
-                <Lock className="h-3 w-3 text-[#D97757] dark:text-[#FF6363]" />
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#C96A4B]/40 dark:border-[#FF6363]/40 bg-[#E8D6CE] dark:bg-[#FF6363]/15 px-2.5 py-0.5 text-xs font-medium text-[#9A3412] dark:text-[#FCA5A5] group-hover:bg-[#DFC6BC] dark:group-hover:bg-[#FF6363]/25 transition-colors">
+                <Lock className="h-3 w-3 text-[#C96A4B] dark:text-[#FF6363]" />
                 {t('nav.unlockPro')}
               </span>
             </button>

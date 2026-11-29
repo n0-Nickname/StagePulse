@@ -151,11 +151,11 @@ export default function HistoryTable({
   if (items.length === 0) {
     return (
       <div className="obsidian-glass rounded-2xl p-10 text-center shadow-sm dark:shadow-lg">
-        <Calendar className="mx-auto h-8 w-8 text-[#57534E]/60 dark:text-[#9CA3AF]/60" />
-        <h3 className="mt-3 text-xl font-semibold text-[#191919] dark:text-[#F4F5F7]">
+        <Calendar className="mx-auto h-8 w-8 text-[#5C574F]/60 dark:text-[#9CA3AF]/60" />
+        <h3 className="mt-3 text-xl font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
           {t('dashboard.historyTitle')}
         </h3>
-        <p className="mt-1 text-sm text-[#57534E] dark:text-[#9CA3AF]">
+        <p className="mt-1 text-sm text-[#5C574F] dark:text-[#9CA3AF]">
           {t('dashboard.emptyHistory')}
         </p>
       </div>
@@ -167,7 +167,7 @@ export default function HistoryTable({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#DCD9CE] dark:border-white/[0.08] bg-[#F3F1EA] dark:bg-[#0B0C10]/70 text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
+            <tr className="border-b border-[#CFC9BC] dark:border-white/[0.08] bg-[#E5E1D8] dark:bg-[#0B0C10]/70 text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
               <th className="px-5 py-3.5">{t('dashboard.colTitle')}</th>
               <th className="px-4 py-3.5">{t('dashboard.colDuration')}</th>
               <th className="px-4 py-3.5">{t('dashboard.colStatus')}</th>
@@ -176,7 +176,7 @@ export default function HistoryTable({
               <th className="px-5 py-3.5 text-right">{t('dashboard.colDate')}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#DCD9CE] dark:divide-white/[0.08]">
+          <tbody className="divide-y divide-[#CFC9BC] dark:divide-white/[0.08]">
             {items.map((item, idx) => {
               const timing =
                 (item.timing_status ? TIMING_BADGES[item.timing_status] : undefined) ??
@@ -197,26 +197,26 @@ export default function HistoryTable({
                   <tr
                     style={{ '--stagger-index': idx + 3 } as CSSProperties}
                     onClick={() => setExpandedId(isExpanded ? null : item.id)}
-                    className="stagger-item cursor-pointer transition-colors hover:bg-[#F3F1EA]/60 dark:hover:bg-white/[0.04]"
+                    className="stagger-item cursor-pointer transition-colors hover:bg-[#E5E1D8]/60 dark:hover:bg-white/[0.04]"
                   >
-                    <td className="px-5 py-4 font-medium text-[#191919] dark:text-[#F4F5F7]">
+                    <td className="px-5 py-4 font-medium text-[#1F1E1C] dark:text-[#F4F5F7]">
                       <div className="flex items-center gap-2">
                         {isExpanded ? (
-                          <ChevronDown className="h-4 w-4 shrink-0 text-[#57534E] dark:text-[#9CA3AF]" />
+                          <ChevronDown className="h-4 w-4 shrink-0 text-[#5C574F] dark:text-[#9CA3AF]" />
                         ) : (
-                          <ChevronRight className="h-4 w-4 shrink-0 text-[#57534E] dark:text-[#9CA3AF]" />
+                          <ChevronRight className="h-4 w-4 shrink-0 text-[#5C574F] dark:text-[#9CA3AF]" />
                         )}
                         <span>{item.title}</span>
                         {scoreVal !== null && (
-                          <span className="ml-1 inline-flex items-center rounded-md border border-[#DCD9CE] dark:border-white/[0.08] bg-[#F3F1EA] dark:bg-[#0B0C10] px-1.5 py-0.5 text-[11px] font-mono font-semibold text-[#191919] dark:text-[#F4F5F7]">
+                          <span className="ml-1 inline-flex items-center rounded-md border border-[#CFC9BC] dark:border-white/[0.08] bg-[#E5E1D8] dark:bg-[#0B0C10] px-1.5 py-0.5 text-[11px] font-mono font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
                             {scoreVal}/100
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-4 font-mono text-xs text-[#57534E] dark:text-[#9CA3AF]">
+                    <td className="px-4 py-4 font-mono text-xs text-[#5C574F] dark:text-[#9CA3AF]">
                       {formatDuration(item.actual_duration_sec)}{' '}
-                      <span className="text-[#57534E]/75 dark:text-[#6B7280]">
+                      <span className="text-[#5C574F]/75 dark:text-[#6B7280]">
                         / {formatDuration(item.target_duration_sec)}
                       </span>
                     </td>
@@ -235,14 +235,14 @@ export default function HistoryTable({
                             e.stopPropagation();
                             onUnlockClick?.();
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#57534E] dark:text-[#9CA3AF] hover:text-[#D97757] dark:hover:text-[#FF6363] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#C96A4B] dark:hover:text-[#FF6363] cursor-pointer"
                         >
                           <span className="font-mono blur-[4px] select-none">142</span>
-                          <Lock className="h-3 w-3 text-[#D97757] dark:text-[#FF6363]" />
+                          <Lock className="h-3 w-3 text-[#C96A4B] dark:text-[#FF6363]" />
                         </button>
                       ) : (
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-semibold text-[#191919] dark:text-[#F4F5F7]">
+                          <span className="font-mono font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
                             {item.wpm !== null && item.wpm !== undefined
                               ? Math.round(item.wpm)
                               : '—'}
@@ -265,69 +265,69 @@ export default function HistoryTable({
                             e.stopPropagation();
                             onUnlockClick?.();
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#57534E] dark:text-[#9CA3AF] hover:text-[#D97757] dark:hover:text-[#FF6363] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#C96A4B] dark:hover:text-[#FF6363] cursor-pointer"
                         >
                           <span className="font-mono blur-[4px] select-none">2 (4.1s)</span>
-                          <Lock className="h-3 w-3 text-[#D97757] dark:text-[#FF6363]" />
+                          <Lock className="h-3 w-3 text-[#C96A4B] dark:text-[#FF6363]" />
                         </button>
                       ) : (
-                        <span className="font-mono text-[#191919] dark:text-[#F4F5F7]">
+                        <span className="font-mono text-[#1F1E1C] dark:text-[#F4F5F7]">
                           {item.pause_count ?? 0}{' '}
-                          <span className="text-xs text-[#57534E] dark:text-[#9CA3AF]">
+                          <span className="text-xs text-[#5C574F] dark:text-[#9CA3AF]">
                             ({Number(item.total_pause_sec ?? 0).toFixed(1)}{t('common.sec')})
                           </span>
                         </span>
                       )}
                     </td>
-                    <td className="px-5 py-4 text-right font-mono text-xs text-[#57534E] dark:text-[#9CA3AF]">
+                    <td className="px-5 py-4 text-right font-mono text-xs text-[#5C574F] dark:text-[#9CA3AF]">
                       {formatDate(item.created_at, lang)}
                     </td>
                   </tr>
 
                   {isExpanded && (
-                    <tr className="bg-[#F3F1EA]/70 dark:bg-[#0B0C10]/65">
+                    <tr className="bg-[#E5E1D8]/70 dark:bg-[#0B0C10]/65">
                       <td colSpan={6} className="px-5 py-4">
                         <div className="space-y-4">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#DCD9CE] dark:border-white/[0.08] bg-[#FFFFFF] dark:bg-[#121317]/90 p-3.5">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#CFC9BC] dark:border-white/[0.08] bg-[#F7F5F0] dark:bg-[#121317]/90 p-3.5">
                             <div className="space-y-1">
                               <div className="text-xs font-semibold uppercase tracking-wider text-[#B45309] dark:text-[#F59E0B]">
                                 {t('dashboard.verdictTitle')}
                               </div>
-                              <p className="text-sm text-[#191919] dark:text-[#F4F5F7]">
+                              <p className="text-sm text-[#1F1E1C] dark:text-[#F4F5F7]">
                                 {item.verdict || t('dashboard.noVerdict')}
                               </p>
                             </div>
                             {scoreVal !== null && (
                               <div className="shrink-0 text-right">
-                                <div className="text-xs uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
+                                <div className="text-xs uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
                                   {t('dashboard.scoreTitle')}
                                 </div>
-                                <div className="font-mono text-2xl font-bold text-[#D97757] dark:text-[#FF6363]">
+                                <div className="font-mono text-2xl font-bold text-[#C96A4B] dark:text-[#FF6363]">
                                   {scoreVal}
-                                  <span className="text-xs font-normal text-[#57534E] dark:text-[#9CA3AF]">/100</span>
+                                  <span className="text-xs font-normal text-[#5C574F] dark:text-[#9CA3AF]">/100</span>
                                 </div>
                               </div>
                             )}
                           </div>
 
-                          <div className="relative rounded-xl border border-[#DCD9CE] dark:border-white/[0.08] bg-[#FFFFFF] dark:bg-[#121317]/75 p-3.5">
+                          <div className="relative rounded-xl border border-[#CFC9BC] dark:border-white/[0.08] bg-[#F7F5F0] dark:bg-[#121317]/75 p-3.5">
                             <div
                               className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${
                                 locked ? 'blur-[5px] select-none pointer-events-none' : ''
                               }`}
                             >
                               <div>
-                                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
+                                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
                                   {t('dashboard.pacingCurveTitle')}
                                 </div>
                                 <PacingCurveSvg timeline={locked ? [] : timeline} />
                               </div>
 
                               <div>
-                                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3AF]">
+                                <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
                                   {t('dashboard.fillersTitle')}
                                   {!locked && item.filler_count !== null && item.filler_count !== undefined && (
-                                    <span className="ml-2 font-mono text-[#191919] dark:text-[#F4F5F7]">({item.filler_count})</span>
+                                    <span className="ml-2 font-mono text-[#1F1E1C] dark:text-[#F4F5F7]">({item.filler_count})</span>
                                   )}
                                 </div>
                                 {fillerEntries.length > 0 ? (
@@ -335,10 +335,10 @@ export default function HistoryTable({
                                     {fillerEntries.map(([word, count]) => (
                                       <span
                                         key={word}
-                                        className="inline-flex items-center gap-1.5 rounded-full border border-[#D97757]/40 dark:border-[#FF6363]/40 bg-[#FBECE7] dark:bg-[#FF6363]/15 px-2.5 py-1 text-xs font-medium text-[#191919] dark:text-[#F4F5F7]"
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-[#C96A4B]/40 dark:border-[#FF6363]/40 bg-[#E8D6CE] dark:bg-[#FF6363]/15 px-2.5 py-1 text-xs font-medium text-[#1F1E1C] dark:text-[#F4F5F7]"
                                       >
                                         <span>{word}</span>
-                                        <span className="font-mono text-[#D97757] dark:text-[#FF6363]">×{count}</span>
+                                        <span className="font-mono text-[#C96A4B] dark:text-[#FF6363]">×{count}</span>
                                       </span>
                                     ))}
                                   </div>
@@ -351,7 +351,7 @@ export default function HistoryTable({
                             </div>
 
                             {locked && (
-                              <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-[#FAF9F5]/65 dark:bg-[#07080A]/55 backdrop-blur-[2px]">
+                              <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-[#EFECE6]/65 dark:bg-[#07080A]/55 backdrop-blur-[2px]">
                                 <button
                                   type="button"
                                   onClick={onUnlockClick}
@@ -375,11 +375,11 @@ export default function HistoryTable({
       </div>
 
       {!isPro && lockedHistoryCount > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#DCD9CE] dark:border-white/[0.08] bg-[#F3F1EA] dark:bg-[#0B0C10]/70 px-5 py-4">
-          <div className="flex items-center gap-2.5 text-sm text-[#57534E] dark:text-[#9CA3AF]">
-            <Lock className="h-4 w-4 text-[#D97757] dark:text-[#FF6363] shrink-0" />
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#CFC9BC] dark:border-white/[0.08] bg-[#E5E1D8] dark:bg-[#0B0C10]/70 px-5 py-4">
+          <div className="flex items-center gap-2.5 text-sm text-[#5C574F] dark:text-[#9CA3AF]">
+            <Lock className="h-4 w-4 text-[#C96A4B] dark:text-[#FF6363] shrink-0" />
             <span>
-              <strong className="font-mono font-semibold text-[#191919] dark:text-[#F4F5F7]">
+              <strong className="font-mono font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
                 +{lockedHistoryCount}
               </strong>{' '}
               {t('slots.subtitle')}

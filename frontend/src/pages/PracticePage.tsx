@@ -214,13 +214,13 @@ export default function PracticePage() {
   );
 
   return (
-    <div className="w-full max-w-5xl mx-auto overflow-x-hidden px-3 sm:px-4 py-3 sm:py-3.5 pb-24 sm:pb-4 space-y-2.5 sm:space-y-3 text-[#191919] dark:text-[#F4F5F7]">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pb-2.5 border-b border-[#DCD9CE] dark:border-white/[0.08]">
+    <div className="w-full max-w-5xl mx-auto overflow-x-hidden px-3 sm:px-4 py-3 sm:py-3.5 pb-24 sm:pb-4 space-y-2.5 sm:space-y-3 text-[#1F1E1C] dark:text-[#F4F5F7]">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pb-2.5 border-b border-[#CFC9BC] dark:border-white/[0.08]">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#191919] dark:text-[#F4F5F7]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7]">
             {t('practice.title')}
           </h1>
-          <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#9CA3AF] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#5C574F] dark:text-[#9CA3AF] mt-0.5">
             {t('practice.subtitle')}
           </p>
         </div>
@@ -229,7 +229,7 @@ export default function PracticePage() {
       {/* Rust/WASM Local Speech Engine Status & Progress Bar */}
       <div className="obsidian-glass rounded-xl px-3.5 py-2 space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 text-[#191919] dark:text-[#C4B5FD] font-medium">
+          <div className="flex items-center gap-2 text-[#1F1E1C] dark:text-[#C4B5FD] font-medium">
             <Cpu className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#8B5CF6]" />
             <span>{t('practice.wasmEngineLabel')}</span>
             <span
@@ -252,7 +252,7 @@ export default function PracticePage() {
           className="h-1.5 w-full rounded-full obsidian-inset overflow-hidden"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#6D28D9] via-[#D97757] to-[#15803D] dark:from-[#8B5CF6] dark:via-[#FF6363] dark:to-[#10B981] transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-[#6D28D9] via-[#C96A4B] to-[#15803D] dark:from-[#8B5CF6] dark:via-[#FF6363] dark:to-[#10B981] transition-all duration-500"
             style={{ width: `${sessionStatus.modelProgress.percent}%` }}
           />
         </div>
@@ -324,7 +324,7 @@ export default function PracticePage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Tag className="h-4 w-4 text-[#6D28D9] dark:text-[#8B5CF6]" />
-            <h2 className="text-sm font-semibold text-[#191919] dark:text-[#F4F5F7]">
+            <h2 className="text-sm font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
               {t('practice.fillerDictTitle')}
             </h2>
             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#FEF3C7] dark:bg-[#F59E0B]/15 border border-[#FCD34D] dark:border-[#F59E0B]/40 text-[#B45309] dark:text-[#FDE68A]">
@@ -332,7 +332,7 @@ export default function PracticePage() {
             </span>
           </div>
           {isPro && (
-            <span className="text-xs text-[#57534E] dark:text-[#9CA3AF]">{t('practice.fillerDictDesc')}</span>
+            <span className="text-xs text-[#5C574F] dark:text-[#9CA3AF]">{t('practice.fillerDictDesc')}</span>
           )}
         </div>
 
@@ -341,7 +341,7 @@ export default function PracticePage() {
             data-testid="filler-dict-locked"
             className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl obsidian-inset p-3"
           >
-            <div className="flex items-center gap-2.5 text-xs text-[#57534E] dark:text-[#9CA3AF]">
+            <div className="flex items-center gap-2.5 text-xs text-[#5C574F] dark:text-[#9CA3AF]">
               <Lock className="h-4 w-4 shrink-0 text-[#B45309] dark:text-[#F59E0B]" />
               <span>{t('practice.fillerDictLockedDesc')}</span>
             </div>
@@ -363,12 +363,12 @@ export default function PracticePage() {
                 value={fillerInput}
                 onChange={(e) => setFillerInput(e.target.value)}
                 placeholder={t('practice.fillerDictPlaceholder')}
-                className="flex-1 min-h-[44px] rounded-xl obsidian-inset px-3.5 py-2 text-sm text-[#191919] dark:text-[#F4F5F7] placeholder-[#57534E] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#D97757] dark:focus:border-[#8B5CF6]"
+                className="flex-1 min-h-[44px] rounded-xl obsidian-inset px-3.5 py-2 text-sm text-[#1F1E1C] dark:text-[#F4F5F7] placeholder-[#5C574F] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#8B5CF6]"
               />
               <button
                 type="submit"
                 disabled={isSyncingDict}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#FBECE7] dark:bg-[#8B5CF6]/20 border border-[#D97757]/45 dark:border-[#8B5CF6]/45 text-[#9A3412] dark:text-[#C4B5FD] hover:bg-[#F8DBD1] dark:hover:bg-[#8B5CF6]/30 disabled:opacity-50 transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#E8D6CE] dark:bg-[#8B5CF6]/20 border border-[#C96A4B]/45 dark:border-[#8B5CF6]/45 text-[#9A3412] dark:text-[#C4B5FD] hover:bg-[#DFC6BC] dark:hover:bg-[#8B5CF6]/30 disabled:opacity-50 transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {t('practice.fillerDictAdd')}
@@ -386,13 +386,13 @@ export default function PracticePage() {
             )}
 
             {userFillerWords.length === 0 ? (
-              <p className="text-xs text-[#57534E] dark:text-[#9CA3AF]">{t('practice.fillerDictEmpty')}</p>
+              <p className="text-xs text-[#5C574F] dark:text-[#9CA3AF]">{t('practice.fillerDictEmpty')}</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {userFillerWords.map((word) => (
                   <span
                     key={word}
-                    className="inline-flex items-center gap-1 pl-3 pr-1 rounded-full text-xs font-medium bg-[#F3F1EA] dark:bg-[#121317] border border-[#DCD9CE] dark:border-white/[0.1] text-[#191919] dark:text-[#F4F5F7]"
+                    className="inline-flex items-center gap-1 pl-3 pr-1 rounded-full text-xs font-medium bg-[#E5E1D8] dark:bg-[#121317] border border-[#CFC9BC] dark:border-white/[0.1] text-[#1F1E1C] dark:text-[#F4F5F7]"
                   >
                     <span>{word}</span>
                     <button
@@ -400,7 +400,7 @@ export default function PracticePage() {
                       onClick={() => void handleRemoveFillerWord(word)}
                       disabled={isSyncingDict}
                       aria-label={`${t('practice.fillerDictRemove')} ${word}`}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#57534E] dark:text-[#9CA3AF] hover:text-[#DC2626] dark:hover:text-[#FF6363] disabled:opacity-50 transition-colors cursor-pointer"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#DC2626] dark:hover:text-[#FF6363] disabled:opacity-50 transition-colors cursor-pointer"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>

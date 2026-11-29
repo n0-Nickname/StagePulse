@@ -189,12 +189,12 @@ function LiveTranscriptPanel({
   return (
     <div className="obsidian-glass rounded-2xl p-4 space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-medium text-[#57534E] dark:text-[#9CA3AF]">{title}</div>
+        <div className="text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF]">{title}</div>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium obsidian-inset text-[#57534E] dark:text-[#D1D5DB] hover:text-[#191919] dark:hover:text-[#F4F5F7] hover:bg-[#E7E4DA] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium obsidian-inset text-[#5C574F] dark:text-[#D1D5DB] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] hover:bg-[#E7E4DA] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             {copied ? (
               <>
@@ -211,7 +211,7 @@ function LiveTranscriptPanel({
           <button
             type="button"
             onClick={handleExportTxt}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium obsidian-inset text-[#57534E] dark:text-[#D1D5DB] hover:text-[#191919] dark:hover:text-[#F4F5F7] hover:bg-[#E7E4DA] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium obsidian-inset text-[#5C574F] dark:text-[#D1D5DB] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] hover:bg-[#E7E4DA] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
             {t('transcript.exportTxt')}
@@ -224,7 +224,7 @@ function LiveTranscriptPanel({
           ref={scrollContainerRef}
           data-testid="transcript-scroll-container"
           onScroll={handleScroll}
-          className="max-h-56 sm:max-h-64 overflow-y-auto pr-1 text-sm text-[#191919] dark:text-[#F4F5F7] leading-relaxed"
+          className="max-h-56 sm:max-h-64 overflow-y-auto pr-1 text-sm text-[#1F1E1C] dark:text-[#F4F5F7] leading-relaxed"
         >
           {hasBlocks &&
             committedBlocks.map((block, idx) => (
@@ -247,7 +247,7 @@ function LiveTranscriptPanel({
           <button
             type="button"
             onClick={scrollToBottom}
-            className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFFFFF] dark:bg-[#181920]/95 border border-[#DCD9CE] dark:border-white/[0.14] text-[#191919] dark:text-[#F4F5F7] shadow-md dark:shadow-lg hover:bg-[#F3F1EA] dark:hover:bg-[#232530] cursor-pointer"
+            className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F7F5F0] dark:bg-[#181920]/95 border border-[#CFC9BC] dark:border-white/[0.14] text-[#1F1E1C] dark:text-[#F4F5F7] shadow-md dark:shadow-lg hover:bg-[#E5E1D8] dark:hover:bg-[#232530] cursor-pointer"
           >
             <ArrowDown className="h-3 w-3 text-[#6D28D9] dark:text-[#8B5CF6]" />
             {t('transcript.jumpToLatest')}
