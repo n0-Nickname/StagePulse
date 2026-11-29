@@ -80,7 +80,7 @@ function renderHighlightedPhrases(text: string, highlights: HighlightSpec[]) {
         ? 'text-[#C96A4B] dark:text-[#FF6363] font-medium'
         : match.tone === 'black'
           ? 'text-[#1F1E1C] dark:text-black font-semibold'
-          : 'text-[#1F1E1C] dark:text-zinc-100 font-medium';
+          : 'text-[#1F1E1C] dark:text-[#E6E2DC] font-medium';
     return (
       <span key={idx} className={cls}>
         {part}
@@ -151,11 +151,11 @@ export default function LandingPage() {
       <main className="relative flex-1 overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] hidden dark:block bg-[radial-gradient(ellipse_65%_55%_at_28%_42%,rgba(255,99,99,0.14),rgba(255,99,99,0.03)_50%,transparent_75%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] hidden dark:block bg-[radial-gradient(ellipse_45%_40%_at_26%_45%,rgba(255,99,99,0.065),transparent_70%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] hidden dark:block opacity-[0.04] bg-[radial-gradient(rgba(255,255,255,0.85)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:radial-gradient(ellipse_70%_65%_at_32%_40%,black,transparent_75%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] hidden dark:block opacity-[0.055] bg-[radial-gradient(rgba(255,255,255,0.85)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:radial-gradient(ellipse_70%_65%_at_32%_40%,black,transparent_75%)]"
         />
         {/* Hero Section */}
         <section className="relative mx-auto max-w-7xl px-4 pt-6 pb-2 sm:px-6 sm:pt-9 sm:pb-4">
@@ -166,7 +166,7 @@ export default function LandingPage() {
                 <span>{t('landing.heroBadge')}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[2.25rem] font-semibold tracking-[-0.03em] text-[#1F1E1C] dark:text-white leading-[1.15] max-w-2xl">
+              <h1 className="text-3xl sm:text-4xl lg:text-[2.25rem] font-semibold tracking-[-0.03em] text-[#1F1E1C] dark:text-[#F2EFEA] leading-[1.15] max-w-2xl">
                 {renderHighlightedTitle(t('landing.heroTitle'), t('landing.heroTitleAccent'))}
               </h1>
 
@@ -212,8 +212,8 @@ export default function LandingPage() {
                 <div className="flex items-baseline justify-between gap-2">
                   <div>
                     <div className="text-[11px] font-mono text-[#5C574F] dark:text-[#9CA3AF]">02:48 / 05:00</div>
-                    <div className="mt-1 text-3xl font-bold text-[#1F1E1C] dark:text-[#F4F5F7]">
-                      <span className="font-mono text-[#C96A4B] dark:bg-gradient-to-r dark:from-[#FF6363] dark:to-[#F4F5F7] dark:bg-clip-text dark:text-transparent">
+                    <div className="mt-1 text-3xl font-bold text-[#1F1E1C] dark:text-[#F2EFEA]">
+                      <span className="font-mono text-[#C96A4B] dark:bg-gradient-to-r dark:from-[#FF6363] dark:to-[#F2EFEA] dark:bg-clip-text dark:text-transparent">
                         136
                       </span>{' '}
                       {t('common.wpm')}
@@ -262,7 +262,7 @@ export default function LandingPage() {
           <div className="mb-4 max-w-2xl">
             <h2
               id="bento-heading"
-              className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1F1E1C] dark:text-[#F4F5F7]"
+              className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1F1E1C] dark:text-[#F2EFEA]"
             >
               {t('landing.bentoHeading')}
             </h2>
@@ -280,12 +280,12 @@ export default function LandingPage() {
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
                   <Cpu className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-300">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/30 bg-[#CE7355]/10 dark:bg-[#FF6363]/10 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FF8585]">
                   {t('landing.bento1Tag')}
                 </span>
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-white">
+                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-[#F2EFEA]">
                   {t('landing.bento1Title')}
                 </h3>
                 <p className="mt-2 text-sm text-[#5C574F] dark:text-zinc-400 leading-relaxed">
@@ -304,12 +304,12 @@ export default function LandingPage() {
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
                   <Timer className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-300">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/30 bg-[#CE7355]/10 dark:bg-[#FF6363]/10 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FF8585]">
                   {t('landing.bento2Tag')}
                 </span>
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-white">
+                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-[#F2EFEA]">
                   {t('landing.bento2Title')}
                 </h3>
                 <p className="mt-2 text-sm text-[#5C574F] dark:text-zinc-400 leading-relaxed">
@@ -328,12 +328,12 @@ export default function LandingPage() {
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
                   <Activity className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-300">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/30 bg-[#CE7355]/10 dark:bg-[#FF6363]/10 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FF8585]">
                   {t('landing.bento3Tag')}
                 </span>
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-white">
+                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-[#F2EFEA]">
                   {t('landing.bento3Title')}
                 </h3>
                 <p className="mt-2 text-sm text-[#5C574F] dark:text-zinc-400 leading-relaxed">
@@ -352,12 +352,12 @@ export default function LandingPage() {
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
                   <Sparkles className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/30 bg-[#CE7355]/10 dark:bg-[#FF6363]/12 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FF8585]">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/50 bg-[#CE7355]/10 dark:bg-[#FF6363]/20 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FFA3A3]">
                   {t('landing.bento4Tag')}
                 </span>
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-white">
+                <h3 className="text-xl font-semibold text-[#1F1E1C] dark:text-[#F2EFEA]">
                   {t('landing.bento4Title')}
                 </h3>
                 <p className="mt-2 text-sm text-[#5C574F] dark:text-zinc-400 leading-relaxed">
