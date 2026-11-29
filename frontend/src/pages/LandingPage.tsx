@@ -96,8 +96,8 @@ export default function LandingPage() {
   const primaryCtaTo = user ? '/practice' : '/auth?mode=register';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EFECE6] dark:bg-[#07080A] text-[#1F1E1C] dark:text-[#F4F5F7]">
-      <header className="sticky top-0 z-40 border-b border-[#CFC9BC] dark:border-white/[0.08] bg-[#EFECE6]/95 dark:bg-[#07080A]/80 backdrop-blur-xl">
+    <div className="min-h-screen flex flex-col bg-[#EFECE6] dark:bg-[#090A0F] text-[#1F1E1C] dark:text-[#F4F5F7]">
+      <header className="sticky top-0 z-40 border-b border-[#CFC9BC] dark:border-white/[0.08] bg-[#EFECE6]/95 dark:bg-[#090A0F]/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <Link
             to="/"
@@ -148,9 +148,13 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main className="relative flex-1 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] hidden dark:block bg-[radial-gradient(ellipse_75%_55%_at_50%_-5%,rgba(255,99,99,0.08),transparent_70%)]"
+        />
         {/* Hero Section */}
-        <section className="mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 sm:pt-12 sm:pb-6">
+        <section className="relative mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 sm:pt-12 sm:pb-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#CFC9BC] dark:border-white/[0.1] bg-[#FAF8F4] dark:bg-white/[0.04] px-3.5 py-1 text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF]">
@@ -169,7 +173,7 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center gap-3.5 pt-1">
                 <Link
                   to={primaryCtaTo}
-                  className="crimson-glow-btn inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
+                  className="crimson-glow-btn dark:shadow-[0_0_28px_-4px_rgba(255,99,99,0.55)] inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
                 >
                   <span>{t('landing.ctaPrimary')}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -188,7 +192,7 @@ export default function LandingPage() {
 
             {/* Telemetry Preview Panel */}
             <div className="lg:col-span-5">
-              <div className="obsidian-glass dark:bg-[#0D0E12] dark:border-[#FF6363]/20 rounded-2xl p-5 shadow-sm dark:shadow-2xl space-y-4 relative overflow-hidden">
+              <div className="obsidian-glass dark:bg-[#13151C]/90 dark:backdrop-blur-md dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_12px_32px_-12px_rgba(0,0,0,0.7)] rounded-2xl p-5 shadow-sm space-y-4 relative overflow-hidden">
                 <div className="flex items-center justify-between border-b border-[#CFC9BC] dark:border-white/[0.08] pb-3">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-[#78716C] dark:bg-[#9CA3AF]/60" />
@@ -226,7 +230,7 @@ export default function LandingPage() {
                     (height, idx) => (
                       <div
                         key={idx}
-                        className="flex-1 rounded-full bg-gradient-to-t from-[#C96A4B] to-[#EA580C] dark:from-[#FF6363] dark:to-[#8B5CF6]/80"
+                        className="flex-1 rounded-full bg-gradient-to-t from-[#C96A4B] to-[#EA580C] dark:from-[#E11D48]/80 dark:to-[#FF7575]"
                         style={{ height: `${height}%`, opacity: 0.72 + (idx % 3) * 0.1 }}
                       />
                     )
@@ -267,12 +271,12 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <BentoCard index={0} className="dark:bg-[#0B0C10] dark:border-[#FF6363]/35 dark:hover:border-[#FF6363]/70 dark:shadow-[inset_0_1px_0_0_rgba(255,99,99,0.28)] transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={0} className="dark:bg-[#13151C]/90 dark:backdrop-blur-md dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_12px_32px_-12px_rgba(0,0,0,0.7)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(255,99,99,0.09),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/15 border border-[#CE7355]/35 dark:border-[#FF6363]/40 text-[#B5583A] dark:text-[#FF6363]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
                   <Cpu className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.12] bg-[#CE7355]/10 dark:bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-200">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-300">
                   {t('landing.bento1Tag')}
                 </span>
               </div>
@@ -291,12 +295,12 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={1} className="dark:bg-[#0B0C10] dark:border-[#FF6363]/35 dark:hover:border-[#FF6363]/70 dark:shadow-[inset_0_1px_0_0_rgba(255,99,99,0.28)] transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={1} className="dark:bg-[#13151C]/90 dark:backdrop-blur-md dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_12px_32px_-12px_rgba(0,0,0,0.7)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(255,99,99,0.09),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/15 border border-[#CE7355]/35 dark:border-[#FF6363]/40 text-[#B5583A] dark:text-[#FF6363]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
                   <Timer className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.12] bg-[#CE7355]/10 dark:bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-200">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-300">
                   {t('landing.bento2Tag')}
                 </span>
               </div>
@@ -315,12 +319,12 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={2} className="dark:bg-[#0B0C10] dark:border-[#FF6363]/35 dark:hover:border-[#FF6363]/70 dark:shadow-[inset_0_1px_0_0_rgba(255,99,99,0.28)] transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={2} className="dark:bg-[#13151C]/90 dark:backdrop-blur-md dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_12px_32px_-12px_rgba(0,0,0,0.7)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(255,99,99,0.09),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/15 border border-[#CE7355]/35 dark:border-[#FF6363]/40 text-[#B5583A] dark:text-[#FF6363]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
                   <Activity className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.12] bg-[#CE7355]/10 dark:bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-200">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-white/[0.08] bg-[#CE7355]/10 dark:bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-zinc-300">
                   {t('landing.bento3Tag')}
                 </span>
               </div>
@@ -339,12 +343,12 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={3} className="dark:bg-[#0B0C10] dark:border-[#FF6363]/35 dark:hover:border-[#FF6363]/70 dark:shadow-[inset_0_1px_0_0_rgba(255,99,99,0.28)] transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={3} className="dark:bg-[#13151C]/90 dark:backdrop-blur-md dark:border-white/[0.09] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_12px_32px_-12px_rgba(0,0,0,0.7)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(255,99,99,0.09),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/15 border border-[#CE7355]/35 dark:border-[#FF6363]/40 text-[#B5583A] dark:text-[#FF6363]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
                   <Sparkles className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/45 bg-[#CE7355]/10 dark:bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FF7A7A]">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/30 bg-[#CE7355]/10 dark:bg-[#FF6363]/12 px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FF8585]">
                   {t('landing.bento4Tag')}
                 </span>
               </div>
