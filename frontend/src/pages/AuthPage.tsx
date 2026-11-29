@@ -61,7 +61,7 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen bg-[#EFECE6] dark:bg-[#09090B] text-[#1F1E1C] dark:text-[#F3EFEA] flex flex-col">
       <header className="border-b border-[#CFC9BC] dark:border-white/[0.08] bg-[#EFECE6]/95 dark:bg-[#09090B]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <div className="w-full max-w-6xl mx-auto flex items-center justify-between px-6 py-3.5">
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F3EFEA] transition-colors"
