@@ -30,6 +30,7 @@ vi.mock('../api/client.js', async () => {
 describe('DashboardPage, StatsOverview, and HistoryTable', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('pt_lang', 'en');
     vi.clearAllMocks();
     authState.user.is_pro = false;
   });

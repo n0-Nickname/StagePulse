@@ -7,6 +7,7 @@ import { LanguageProvider } from '../context/LanguageContext.jsx';
 describe('Footer', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('pt_lang', 'en');
   });
 
   it('renders GPL-3.0 and dkaraush/tinyasr attribution in English and Ukrainian', () => {

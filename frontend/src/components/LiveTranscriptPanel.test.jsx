@@ -8,6 +8,7 @@ import { createSpeechStore, buildCommittedBlocks } from '../stores/speechStore.j
 describe('LiveTranscriptPanel', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('pt_lang', 'en');
   });
 
   afterEach(() => {

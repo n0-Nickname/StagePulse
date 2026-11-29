@@ -42,6 +42,7 @@ vi.mock('../api/client.js', async () => {
 describe('PracticePage', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('pt_lang', 'en');
     vi.clearAllMocks();
     authState.user = { id: 1, email: 'speaker@stagepulse.dev', is_pro: true };
     mockGetFillerDictionary.mockResolvedValue({ words: [] });
@@ -97,8 +98,13 @@ describe('PracticePage', () => {
     fireEvent.change(screen.getByLabelText(/Mic sensitivity/i), { target: { value: '0.060' } });
     expect(screen.getByTestId('noise-gate-value')).toHaveTextContent('0.060');
 
+    // Mic status sync: both top visualizer badge and bottom mic card show idle before Start
+    expect(screen.getAllByText('Microphone idle')).toHaveLength(2);
+
     // Start, Pause, Resume, Finish & Save
     fireEvent.click(screen.getByRole('button', { name: /Start rehearsal/i }));
+    expect(screen.queryByText('Microphone idle')).not.toBeInTheDocument();
+    expect(screen.getByTestId('live-mic-status-card')).toHaveTextContent('Listening');
     fireEvent.click(screen.getByRole('button', { name: /^Pause$/i }));
     fireEvent.click(screen.getByRole('button', { name: /Resume/i }));
     fireEvent.click(screen.getByRole('button', { name: /Finish & save/i }));

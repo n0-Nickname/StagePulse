@@ -33,6 +33,7 @@ vi.mock('../api/client.js', async () => {
 describe('App routing, ProtectedRoute, Navbar, and LiveMetricsBar', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('pt_lang', 'en');
     vi.clearAllMocks();
   });
 

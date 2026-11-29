@@ -52,29 +52,29 @@ describe('LanguageContext & translations', () => {
     expect(enKeys).toEqual(ukKeys);
   });
 
-  it('defaults to en, loads saved uk, falls back gracefully, and ignores storage errors', () => {
+  it('defaults to uk, loads saved en, falls back gracefully, and ignores storage errors', () => {
     render(
       <LanguageProvider>
         <LangProbe />
       </LanguageProvider>
     );
 
-    expect(screen.getByTestId('active-lang').textContent).toBe('en');
+    expect(screen.getByTestId('active-lang').textContent).toBe('uk');
     expect(screen.getByTestId('fallback-val').textContent).toBe('Custom Fallback');
     expect(screen.getByTestId('key-val').textContent).toBe('nonexistent.key');
 
-    fireEvent.click(screen.getByRole('button', { name: 'UA' }));
-    expect(screen.getByTestId('active-lang').textContent).toBe('uk');
-    expect(localStorage.getItem('pt_lang')).toBe('uk');
-    expect(document.documentElement.lang).toBe('uk');
+    fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    expect(screen.getByTestId('active-lang').textContent).toBe('en');
+    expect(localStorage.getItem('pt_lang')).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
 
-    // Mounting a fresh LanguageProvider reads 'uk' from localStorage
+    // Mounting a fresh LanguageProvider reads 'en' from localStorage
     render(
       <LanguageProvider>
         <LangProbe />
       </LanguageProvider>
     );
-    expect(screen.getAllByTestId('active-lang')[1].textContent).toBe('uk');
+    expect(screen.getAllByTestId('active-lang')[1].textContent).toBe('en');
 
     // Verify storage error resilience on mount and setLang
     const origStorage = window.localStorage;
@@ -96,7 +96,7 @@ describe('LanguageContext & translations', () => {
         <LangProbe />
       </LanguageProvider>
     );
-    const buttons = screen.getAllByRole('button', { name: 'EN' });
+    const buttons = screen.getAllByRole('button', { name: 'UA' });
     fireEvent.click(buttons[buttons.length - 1]);
 
     Object.defineProperty(window, 'localStorage', {

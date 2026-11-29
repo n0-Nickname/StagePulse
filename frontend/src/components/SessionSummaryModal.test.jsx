@@ -37,6 +37,7 @@ const baseSummary = {
 describe('SessionSummaryModal', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('pt_lang', 'en');
     vi.clearAllMocks();
     authState.user.is_pro = false;
   });

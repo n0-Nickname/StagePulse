@@ -31,6 +31,7 @@ describe('SlotMachineModal', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
+    localStorage.setItem('pt_lang', 'en');
     vi.clearAllMocks();
     authState.user = {
       id: 1,

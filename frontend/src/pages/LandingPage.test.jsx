@@ -30,26 +30,27 @@ describe('LandingPage', () => {
     authState.user = null;
   });
 
-  it('renders semantic landmarks, Rust/WASM hero, 4 Bento cards with mouse spotlight, and guest CTAs', () => {
+  it('renders semantic landmarks, Ukrainian default copy, 4 Bento cards with mouse spotlight, and single header Log In CTA', () => {
     renderLanding();
 
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
 
-    expect(screen.getByText(/32MB Client-Side Rust\/WASM Neural Speech Engine/i)).toBeInTheDocument();
-    const firstCard = screen.getByText(/Local Rust\/WASM Neural STT/i).closest('article');
+    expect(screen.getByText(/32МБ клієнтський Rust\/WASM нейронний рушій мовлення/i)).toBeInTheDocument();
+    const firstCard = screen.getByText(/Локальне Rust\/WASM нейронне розпізнавання/i).closest('article');
     fireEvent.mouseMove(firstCard, { clientX: 120, clientY: 60 });
     expect(firstCard.style.getPropertyValue('--mouse-x')).toBeTruthy();
 
-    expect(screen.getByText(/Timestamp-Accurate Pause Detection/i)).toBeInTheDocument();
-    expect(screen.getByText(/Filler Word & Pacing Analysis/i)).toBeInTheDocument();
-    expect(screen.getByText(/PRO Pace Mastery Milestones/i)).toBeInTheDocument();
+    expect(screen.getByText(/Точне виявлення пауз із мітками часу/i)).toBeInTheDocument();
+    expect(screen.getByText(/Аналіз слів-паразитів і темпу/i)).toBeInTheDocument();
+    expect(screen.getByText(/PRO-досягнення та майстерність темпу/i)).toBeInTheDocument();
 
-    const startCta = screen.getByRole('link', { name: /Start Practicing/i });
+    const startCta = screen.getByRole('link', { name: /Почати репетицію/i });
     expect(startCta).toHaveAttribute('href', '/auth?mode=register');
 
-    const loginLinks = screen.getAllByRole('link', { name: /Log In/i });
+    const loginLinks = screen.getAllByRole('link', { name: /Увійти/i });
+    expect(loginLinks).toHaveLength(1);
     expect(loginLinks[0]).toHaveAttribute('href', '/auth?mode=login');
   });
 
@@ -57,19 +58,20 @@ describe('LandingPage', () => {
     authState.user = { id: 1, email: 'speaker@stagepulse.dev', is_pro: false };
     renderLanding();
 
-    expect(screen.getByRole('link', { name: /Start Practicing/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Почати репетицію/i })).toHaveAttribute(
       'href',
       '/practice'
     );
-    expect(screen.getByRole('link', { name: /Open Dashboard/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Відкрити статистику/i })).toHaveAttribute(
       'href',
       '/dashboard'
     );
   });
 
-  it('switches copy to Ukrainian via UA | EN pill', () => {
+  it('switches copy to English via UA | EN pill', () => {
     renderLanding();
-    fireEvent.click(screen.getByRole('button', { name: 'UA' }));
-    expect(screen.getByRole('link', { name: /Почати репетицію/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    expect(screen.getByRole('link', { name: /Start Practicing/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Log In/i })).toHaveLength(1);
   });
 });

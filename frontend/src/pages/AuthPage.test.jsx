@@ -39,6 +39,7 @@ function renderAuth(initialEntry = '/auth?mode=login') {
 describe('AuthPage', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.setItem('pt_lang', 'en');
     vi.clearAllMocks();
   });
 
