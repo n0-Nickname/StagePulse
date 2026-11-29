@@ -51,7 +51,7 @@ const en = {
       bento2Tag: '≥ 1.5s Silence Gate',
       bento3Title: 'Filler Word & Pacing Analysis',
       bento3Desc:
-        'Detects your custom Ukrainian and English filler words in real time, charts 10-second WPM curves, and delivers a Strict Professor verdict.',
+        'Detects common Ukrainian and English filler words in real time, charts 10-second WPM curves, and delivers a Strict Professor verdict.',
       bento3Tag: '110–160 WPM Target',
       bento4Title: 'Custom Filler-Word Dictionary',
       bento4Desc:
@@ -255,7 +255,7 @@ const uk: TranslationDictionary = {
     },
     landing: {
       heroBadge: '100% локально у браузері · Без передачі аудіо',
-      heroTitle: 'Репетируйте з хірургічною точністю. Контролюйте кожну секунду.',
+      heroTitle: 'Відточуйте виступи з хірургічною точністю. Контролюйте кожну секунду.',
       heroTitleAccent: 'хірургічною точністю',
       heroSubtitle:
         'Приватна телеметрія мовлення без затримок прямо у браузері. Відстежуйте темп у словах за хвилину, фіксуйте довгі паузи та позбавляйтесь слів-паразитів.',
@@ -280,7 +280,7 @@ const uk: TranslationDictionary = {
       bento2Tag: 'Поріг тиші ≥ 1,5 с',
       bento3Title: 'Аналіз слів-паразитів і темпу',
       bento3Desc:
-        'Розпізнає ваші власні слова-паразити українською та англійською наживо, будує криву темпу по 10 секунд і видає вердикт Суворого професора.',
+        'Розпізнає типові слова-паразити українською та англійською наживо, будує криву темпу по 10 секунд і видає вердикт Суворого професора.',
       bento3Tag: 'Ціль 110–160 сл/хв',
       bento4Title: 'Власний словник слів-паразитів',
       bento4Desc:
