@@ -1,22 +1,24 @@
 import React from 'react';
+import logoDarkUi from '../assets/logo-dark-ui.svg';
+import logoSiteDark from '../assets/logo-site-dark.svg';
 
 export interface BrandLogoProps {
   className?: string | undefined;
 }
 
 /** Theme-aware StagePulse waveform mark (switches via Tailwind dark class). */
-export default function BrandLogo({ className = 'h-8 w-8' }: BrandLogoProps) {
+export default function BrandLogo({ className = 'h-6 w-6' }: BrandLogoProps) {
   return (
     <span className={`inline-flex shrink-0 items-center justify-center ${className}`} aria-hidden="true">
       <img
-        src="/logo-dark-ui.svg"
+        src={logoDarkUi}
         alt=""
-        className="h-full w-full object-contain dark:hidden"
+        className="w-6 h-6 object-contain dark:hidden"
       />
       <img
-        src="/logo-site-dark.svg"
+        src={logoSiteDark}
         alt=""
-        className="hidden h-full w-full object-contain dark:block"
+        className="hidden w-6 h-6 object-contain dark:block"
       />
     </span>
   );
