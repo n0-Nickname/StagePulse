@@ -306,10 +306,6 @@ export default function PracticePage() {
         onChangeThreshold={analytics.setNoiseThreshold}
         speechLang={speechLang}
         onChangeSpeechLang={setSpeechLang}
-        isSimulatedMic={analytics.isSimulatedMic}
-        onToggleSimulatedMic={() => analytics.setIsSimulatedMic((v) => !v)}
-        isSimulatingSilence={analytics.isSimulatingSilence}
-        onToggleSimulatingSilence={() => analytics.setIsSimulatingSilence((v) => !v)}
         store={speechStore}
       />
 

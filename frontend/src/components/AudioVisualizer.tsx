@@ -14,10 +14,6 @@ export interface AudioVisualizerProps {
   onChangeThreshold?: ((nextThreshold: number) => void) | undefined;
   speechLang?: SpeechLang | undefined;
   onChangeSpeechLang?: ((nextLang: SpeechLang) => void) | undefined;
-  isSimulatedMic?: boolean | undefined;
-  onToggleSimulatedMic?: (() => void) | undefined;
-  isSimulatingSilence?: boolean | undefined;
-  onToggleSimulatingSilence?: (() => void) | undefined;
   store?: SpeechStore | undefined;
 }
 
@@ -32,10 +28,6 @@ function AudioVisualizer({
   onChangeThreshold,
   speechLang = 'uk-UA',
   onChangeSpeechLang,
-  isSimulatedMic = false,
-  onToggleSimulatedMic,
-  isSimulatingSilence = false,
-  onToggleSimulatingSilence,
   store = speechStore,
 }: AudioVisualizerProps) {
   const { t } = useTranslation();
@@ -112,36 +104,6 @@ function AudioVisualizer({
           >
             RMS {rmsLevel.toFixed(3)}
           </span>
-
-          {onToggleSimulatedMic && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={onToggleSimulatedMic}
-                className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                  isSimulatedMic
-                    ? 'bg-[#CE7355] hover:bg-[#BC6144] dark:bg-[#F46B52]/15 dark:hover:bg-[#F46B52]/20 border-[#B85D40]/40 dark:border-[#F46B52]/50 text-white dark:text-[#F46B52] font-semibold shadow-sm dark:shadow-none'
-                    : 'bg-[#FAF8F4] dark:bg-white/[0.04] border-[#C8C1B4] dark:border-white/[0.1] text-[#5C574F] dark:text-zinc-300 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] dark:hover:border-[#F46B52]/40 hover:text-[#1F1E1C] dark:hover:text-[#F3EFEA]'
-                }`}
-              >
-                {isSimulatedMic ? t('practice.simMicOn') : t('practice.simMicOff')}
-              </button>
-
-              {isSimulatedMic && onToggleSimulatingSilence && (
-                <button
-                  type="button"
-                  onClick={onToggleSimulatingSilence}
-                  className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                    isSimulatingSilence
-                      ? 'bg-[#FEF3C7] dark:bg-[#F46B52]/15 border-[#D97706] dark:border-[#F46B52]/50 text-[#B45309] dark:text-[#F46B52] font-semibold'
-                      : 'bg-[#FAF8F4] dark:bg-white/[0.04] border-[#C8C1B4] dark:border-white/[0.1] text-[#5C574F] dark:text-zinc-300 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] dark:hover:border-[#F46B52]/40 hover:text-[#1F1E1C] dark:hover:text-[#F3EFEA]'
-                  }`}
-                >
-                  {isSimulatingSilence ? t('practice.simSilenceOn') : t('practice.simSilenceOff')}
-                </button>
-              )}
-            </div>
-          )}
         </div>
 
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-4 w-full lg:w-auto ml-auto">
