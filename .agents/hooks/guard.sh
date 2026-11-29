@@ -6,6 +6,9 @@ if ! REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null); then
 fi
 cd "$REPO_ROOT"
 
+HOOK_PAYLOAD="$(cat || true)"
+export HOOK_PAYLOAD
+
 python3 - <<'PY'
 import json
 import os
@@ -20,7 +23,7 @@ def allow() -> None:
     print('{"decision": "allow"}')
     sys.exit(0)
 
-raw = sys.stdin.read()
+raw = os.environ.get("HOOK_PAYLOAD", "")
 try:
     data = json.loads(raw or "{}")
     tc = data.get("toolCall") if isinstance(data.get("toolCall"), dict) else data
