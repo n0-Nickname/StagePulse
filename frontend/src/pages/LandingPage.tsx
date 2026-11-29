@@ -47,7 +47,9 @@ function renderHighlightedTitle(title: string, accent: string) {
   return (
     <>
       {title.slice(0, idx)}
-      <span className="text-[#C96A4B] dark:text-[#FF6363]">{accent}</span>
+      <span className="text-[#C96A4B] dark:bg-gradient-to-r dark:from-[#FF6363] dark:via-[#F25FA0] dark:to-[#D966B8] dark:bg-clip-text dark:text-transparent">
+        {accent}
+      </span>
       {title.slice(idx + accent.length)}
     </>
   );
@@ -57,6 +59,23 @@ function renderMonoNumbers(text: string) {
   return text.split(/(\d+(?:[.,]\d+)?(?:\s*(?:с|s)(?=\b|$))?)/g).map((part, idx) =>
     /^\d/.test(part) ? (
       <span key={idx} className="font-mono">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+}
+
+function renderTranscriptFiller(text: string, filler: string) {
+  const escaped = filler.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}_])(${escaped})(?![\\p{L}\\p{N}_])`, 'iu');
+  return text.split(pattern).map((part, idx) =>
+    part.toLowerCase() === filler.toLowerCase() ? (
+      <span
+        key={idx}
+        className="rounded bg-[#CE7355]/15 dark:bg-gradient-to-r dark:from-[#FF5C5C]/25 dark:to-[#D966B8]/25 border border-[#CE7355]/35 dark:border-[#E879B9]/40 px-1.5 py-0.5 font-medium text-[#9A3412] dark:text-[#FF9AC8]"
+      >
         {part}
       </span>
     ) : (
@@ -77,7 +96,7 @@ function renderHighlightedPhrases(text: string, highlights: HighlightSpec[]) {
     if (!match) return part;
     const cls =
       match.tone === 'coral'
-        ? 'text-[#C96A4B] dark:text-[#FF6363] font-medium'
+        ? 'text-[#C96A4B] dark:text-[#FF6B8B] font-medium'
         : match.tone === 'black'
           ? 'text-[#1F1E1C] dark:text-black font-semibold'
           : 'text-[#1F1E1C] dark:text-[#E6E2DC] font-medium';
@@ -105,7 +124,7 @@ export default function LandingPage() {
           >
             <BrandLogo className="h-9 w-9" />
             <span className="text-lg font-semibold tracking-tight">
-              Stage<span className="text-[#C96A4B] dark:text-[#FF6363]">Pulse</span>
+              Stage<span className="text-[#C96A4B] dark:bg-gradient-to-r dark:from-[#FF5C5C] dark:to-[#D966B8] dark:bg-clip-text dark:text-transparent">Pulse</span>
             </span>
           </Link>
 
@@ -123,7 +142,7 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   to="/practice"
-                  className="crimson-glow-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold"
+                  className="crimson-glow-btn dark:bg-gradient-to-r dark:from-[#FF5C5C] dark:to-[#D966B8] dark:border-transparent dark:shadow-[0_0_24px_-4px_rgba(217,102,184,0.45)] inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold"
                 >
                   {t('nav.openStudio')}
                 </Link>
@@ -138,7 +157,7 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   to="/auth?mode=register"
-                  className="crimson-glow-btn inline-flex h-9 items-center justify-center rounded-lg px-3.5 text-xs font-semibold"
+                  className="crimson-glow-btn dark:bg-gradient-to-r dark:from-[#FF5C5C] dark:to-[#D966B8] dark:border-transparent dark:shadow-[0_0_24px_-4px_rgba(217,102,184,0.45)] inline-flex h-9 items-center justify-center rounded-lg px-3.5 text-xs font-semibold"
                 >
                   {t('nav.signup')}
                 </Link>
@@ -151,7 +170,7 @@ export default function LandingPage() {
       <main className="relative flex-1 overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] hidden dark:block bg-[radial-gradient(100%_60%_at_35%_0%,rgba(255,99,99,0.045),transparent_70%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] hidden dark:block bg-[radial-gradient(100%_60%_at_35%_0%,rgba(217,102,184,0.045),transparent_70%)]"
         />
         <div
           aria-hidden="true"
@@ -161,8 +180,8 @@ export default function LandingPage() {
         <section className="relative mx-auto max-w-7xl px-4 pt-6 pb-2 sm:px-6 sm:pt-9 sm:pb-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-7 space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#CFC9BC] dark:border-[#FF6363]/35 bg-[#FAF8F4] dark:bg-[#170D10] px-3.5 py-1 text-xs font-medium text-[#5C574F] dark:text-[#FF9494]">
-                <Cpu className="h-3.5 w-3.5 text-[#5C574F] dark:text-[#FF9494] shrink-0" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#CFC9BC] dark:border-[#E879B9]/35 bg-[#FAF8F4] dark:bg-[#150E16] px-3.5 py-1 text-xs font-medium text-[#5C574F] dark:text-[#F5A8D0]">
+                <Cpu className="h-3.5 w-3.5 text-[#5C574F] dark:text-[#FF6B8B] shrink-0" />
                 <span>{t('landing.heroBadge')}</span>
               </div>
 
@@ -177,7 +196,7 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center gap-3.5 pt-1">
                 <Link
                   to={primaryCtaTo}
-                  className="crimson-glow-btn dark:shadow-[0_0_28px_-4px_rgba(255,99,99,0.55)] inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
+                  className="crimson-glow-btn dark:bg-gradient-to-r dark:from-[#FF5C5C] dark:to-[#D966B8] dark:border-transparent dark:shadow-[0_0_24px_-4px_rgba(217,102,184,0.45)] inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
                 >
                   <span>{t('landing.ctaPrimary')}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -196,10 +215,10 @@ export default function LandingPage() {
 
             {/* Telemetry Preview Panel */}
             <div className="lg:col-span-5">
-              <div className="obsidian-glass dark:bg-[#0D0F14] dark:backdrop-blur-md dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(255,99,99,0.045),transparent_55%)] rounded-2xl p-5 shadow-sm space-y-4 relative overflow-hidden">
+              <div className="obsidian-glass dark:bg-[#0D0F14] dark:backdrop-blur-md dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(217,102,184,0.05),transparent_55%)] rounded-2xl p-5 shadow-sm space-y-4 relative overflow-hidden">
                 <div className="flex items-center justify-between border-b border-[#CFC9BC] dark:border-white/[0.08] pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-[#C96A4B] dark:bg-[#FF6363]" />
+                    <span className="h-2 w-2 rounded-full bg-[#C96A4B] dark:bg-[#FF6B8B]" />
                     <span className="text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF]">
                       {t('landing.telemetryLabel')}
                     </span>
@@ -213,14 +232,14 @@ export default function LandingPage() {
                   <div>
                     <div className="text-[11px] font-mono text-[#5C574F] dark:text-[#9CA3AF]">02:48 / 05:00</div>
                     <div className="mt-1 text-3xl font-bold text-[#1F1E1C] dark:text-[#F2EFEA]">
-                      <span className="font-mono text-[#C96A4B] dark:bg-gradient-to-r dark:from-[#FF6363] dark:to-[#F2EFEA] dark:bg-clip-text dark:text-transparent">
+                      <span className="font-mono text-[#C96A4B] dark:bg-gradient-to-r dark:from-[#FF5C5C] dark:to-[#D966B8] dark:bg-clip-text dark:text-transparent">
                         136
                       </span>{' '}
                       {t('common.wpm')}
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] dark:bg-[#170D10] border border-[#86EFAC] dark:border-[#FF6363]/40 px-3 py-1 text-xs font-medium text-[#15803D] dark:text-[#FF9494] whitespace-nowrap">
-                    <Activity className="h-3.5 w-3.5 shrink-0" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] dark:bg-[#150E16] border border-[#86EFAC] dark:border-[#E879B9]/40 px-3 py-1 text-xs font-medium text-[#15803D] dark:text-[#F5A8D0] whitespace-nowrap">
+                    <Activity className="h-3.5 w-3.5 shrink-0 text-[#15803D] dark:text-[#FF6B8B]" />
                     {renderMonoNumbers(t('landing.telemetryWpm'))}
                   </span>
                 </div>
@@ -234,10 +253,22 @@ export default function LandingPage() {
                     (height, idx) => (
                       <div
                         key={idx}
-                        className="flex-1 rounded-full bg-gradient-to-t from-[#C96A4B] to-[#EA580C] dark:from-[#E11D48]/80 dark:to-[#FF7575]"
+                        className={`flex-1 rounded-full bg-gradient-to-t from-[#C96A4B] to-[#EA580C] ${
+                          idx % 2 === 0
+                            ? 'dark:from-[#FF5C5C] dark:to-[#F25FA0]'
+                            : 'dark:from-[#F25FA0] dark:to-[#D966B8]'
+                        }`}
                         style={{ height: `${height}%`, opacity: 0.72 + (idx % 3) * 0.1 }}
                       />
                     )
+                  )}
+                </div>
+
+                {/* Live Transcript Snippet */}
+                <div className="obsidian-inset rounded-xl px-3.5 py-2.5 text-xs text-[#5C574F] dark:text-zinc-300 leading-relaxed">
+                  {renderTranscriptFiller(
+                    t('landing.telemetryTranscript'),
+                    t('landing.telemetryTranscriptFiller')
                   )}
                 </div>
 
@@ -275,12 +306,12 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <BentoCard index={0} className="dark:bg-[#0D0F14] dark:backdrop-blur-md dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(255,99,99,0.045),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={0} className="dark:bg-[#0D0F14] dark:backdrop-blur-md dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(232,121,185,0.05),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6B8B]/14 border border-[#CE7355]/35 dark:border-[#E879B9]/25 text-[#B5583A] dark:text-[#FF6B8B] dark:shadow-[0_0_24px_-4px_rgba(232,121,185,0.3)]">
                   <Cpu className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/35 bg-[#CE7355]/10 dark:bg-[#170D10] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FF9494]">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#E879B9]/35 bg-[#CE7355]/10 dark:bg-[#150E16] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#F5A8D0]">
                   {t('landing.bento1Tag')}
                 </span>
               </div>
@@ -299,12 +330,12 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={1} className="dark:bg-[#0D0F14] dark:backdrop-blur-md dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(255,99,99,0.045),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={1} className="dark:bg-[#0D0F14] dark:backdrop-blur-md dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(232,121,185,0.05),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6B8B]/14 border border-[#CE7355]/35 dark:border-[#E879B9]/25 text-[#B5583A] dark:text-[#FF6B8B] dark:shadow-[0_0_24px_-4px_rgba(232,121,185,0.3)]">
                   <Timer className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/35 bg-[#CE7355]/10 dark:bg-[#170D10] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FF9494]">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#E879B9]/35 bg-[#CE7355]/10 dark:bg-[#150E16] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#F5A8D0]">
                   {t('landing.bento2Tag')}
                 </span>
               </div>
@@ -323,12 +354,12 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={2} className="dark:bg-[#0D0F14] dark:backdrop-blur-md dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(255,99,99,0.045),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={2} className="dark:bg-[#0D0F14] dark:backdrop-blur-md dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(232,121,185,0.05),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6B8B]/14 border border-[#CE7355]/35 dark:border-[#E879B9]/25 text-[#B5583A] dark:text-[#FF6B8B] dark:shadow-[0_0_24px_-4px_rgba(232,121,185,0.3)]">
                   <Activity className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/35 bg-[#CE7355]/10 dark:bg-[#170D10] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FF9494]">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#E879B9]/35 bg-[#CE7355]/10 dark:bg-[#150E16] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#F5A8D0]">
                   {t('landing.bento3Tag')}
                 </span>
               </div>
@@ -347,12 +378,12 @@ export default function LandingPage() {
               </div>
             </BentoCard>
 
-            <BentoCard index={3} className="dark:bg-[#0D0F14] dark:backdrop-blur-md dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(255,99,99,0.045),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
+            <BentoCard index={3} className="dark:bg-[#0D0F14] dark:backdrop-blur-md dark:border-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:bg-[radial-gradient(circle_at_0%_0%,rgba(232,121,185,0.05),transparent_55%)] transition-colors flex flex-col justify-between gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6363]/14 border border-[#CE7355]/35 dark:border-[#FF6363]/25 text-[#B5583A] dark:text-[#FF7575] dark:shadow-[0_0_24px_-4px_rgba(255,99,99,0.35)]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#CE7355]/12 dark:bg-[#FF6B8B]/14 border border-[#CE7355]/35 dark:border-[#E879B9]/25 text-[#B5583A] dark:text-[#FF6B8B] dark:shadow-[0_0_24px_-4px_rgba(232,121,185,0.3)]">
                   <Sparkles className="h-5 w-5" />
                 </div>
-                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#FF6363]/55 bg-[#CE7355]/10 dark:bg-[#1F1014] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#FFB0B0]">
+                <span className="rounded-full border border-[#CE7355]/35 dark:border-[#E879B9]/55 bg-[#CE7355]/10 dark:bg-[#1D101B] px-2.5 py-1 text-[11px] font-medium text-[#9A3412] dark:text-[#F9B4DA]">
                   {t('landing.bento4Tag')}
                 </span>
               </div>
