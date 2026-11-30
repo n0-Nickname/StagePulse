@@ -59,9 +59,9 @@ export default function DashboardPage() {
           )}
           <Link
             to="/practice"
-            className="inline-flex items-center gap-1.5 rounded-xl obsidian-glass hover:bg-[#E5E1D8] dark:hover:bg-white/[0.06] px-4 py-2.5 text-xs font-medium text-[#1F1E1C] dark:text-[#F4F5F7] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl obsidian-glass hover:bg-[#E5E1D8] dark:hover:bg-white/[0.06] px-4 py-2.5 text-xs font-medium text-[#1F1E1C] dark:text-[#F3EFEA] transition-colors cursor-pointer"
           >
-            <Mic className="h-4 w-4 text-[#C96A4B] dark:text-[#FF6363]" />
+            <Mic className="h-4 w-4 text-[#C96A4B] dark:text-[#F46B52]" />
             {t('dashboard.newSession')}
           </Link>
         </div>
@@ -70,7 +70,7 @@ export default function DashboardPage() {
       {error && (
         <div
           role="alert"
-          className="mb-6 flex items-center justify-between rounded-xl border border-[#FCA5A5] dark:border-[#FF6363]/50 bg-[#FEE2E2] dark:bg-[#FF6363]/12 px-4 py-3 text-sm text-[#991B1B] dark:text-[#FCA5A5]"
+          className="mb-6 flex items-center justify-between rounded-xl border border-[#FCA5A5] dark:border-[#F46B52]/40 bg-[#FEE2E2] dark:bg-[#F46B52]/12 px-4 py-3 text-sm text-[#991B1B] dark:text-[#FFB399]"
         >
           <span>{error}</span>
           <button

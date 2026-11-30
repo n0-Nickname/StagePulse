@@ -76,12 +76,12 @@ function PacingCurveSvg({ timeline }: { timeline: PacingPoint[] }) {
         y={optTop}
         width={width - padX * 2}
         height={Math.max(0, optBottom - optTop)}
-        fill="#10B981"
-        fillOpacity="0.14"
+        fill="#F46B52"
+        fillOpacity="0.08"
       />
       <polyline
         fill="none"
-        stroke="#FF6363"
+        stroke="#F46B52"
         strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -93,8 +93,8 @@ function PacingCurveSvg({ timeline }: { timeline: PacingPoint[] }) {
           cx={toX(i)}
           cy={toY(p.wpm || 0)}
           r="2.8"
-          fill="#F4F5F7"
-          stroke="#FF6363"
+          fill="#F3EFEA"
+          stroke="#F46B52"
           strokeWidth="1.5"
         />
       ))}
@@ -121,38 +121,38 @@ export default function HistoryTable({
   const TIMING_BADGES: Record<string, { label: string; cls: string }> = {
     on_time: {
       label: t('dashboard.onTime'),
-      cls: 'bg-[#DCFCE7] dark:bg-[#10B981]/15 text-[#15803D] dark:text-[#10B981] border-[#86EFAC] dark:border-[#10B981]/30',
+      cls: 'bg-[#DCFCE7] dark:bg-white/[0.04] text-[#15803D] dark:text-zinc-300 border-[#86EFAC] dark:border-white/[0.1]',
     },
     under_time: {
       label: t('dashboard.onTime'),
-      cls: 'bg-[#FEF3C7] dark:bg-[#F59E0B]/15 text-[#B45309] dark:text-[#F59E0B] border-[#FCD34D] dark:border-[#F59E0B]/30',
+      cls: 'bg-[#FEF3C7] dark:bg-white/[0.04] text-[#B45309] dark:text-zinc-400 border-[#FCD34D] dark:border-white/[0.1]',
     },
     overtime: {
       label: t('dashboard.overtime'),
-      cls: 'bg-[#FEE2E2] dark:bg-[#FF6363]/15 text-[#DC2626] dark:text-[#FF6363] border-[#FCA5A5] dark:border-[#FF6363]/30',
+      cls: 'bg-[#FEE2E2] dark:bg-[#F46B52]/12 text-[#DC2626] dark:text-[#F46B52] border-[#FCA5A5] dark:border-[#F46B52]/30',
     },
   };
 
   const PACING_BADGES: Record<string, { label: string; cls: string }> = {
     optimal: {
       label: t('dashboard.paceOptimal'),
-      cls: 'bg-[#DCFCE7] dark:bg-[#10B981]/15 text-[#15803D] dark:text-[#10B981] border-[#86EFAC] dark:border-[#10B981]/30',
+      cls: 'bg-[#DCFCE7] dark:bg-white/[0.04] text-[#15803D] dark:text-zinc-300 border-[#86EFAC] dark:border-white/[0.1]',
     },
     too_slow: {
       label: t('dashboard.paceSlow'),
-      cls: 'bg-[#FEF3C7] dark:bg-[#F59E0B]/15 text-[#B45309] dark:text-[#F59E0B] border-[#FCD34D] dark:border-[#F59E0B]/30',
+      cls: 'bg-[#FEF3C7] dark:bg-white/[0.04] text-[#B45309] dark:text-zinc-400 border-[#FCD34D] dark:border-white/[0.1]',
     },
     too_fast: {
       label: t('dashboard.paceFast'),
-      cls: 'bg-[#FEE2E2] dark:bg-[#FF6363]/15 text-[#DC2626] dark:text-[#FF6363] border-[#FCA5A5] dark:border-[#FF6363]/30',
+      cls: 'bg-[#FEE2E2] dark:bg-[#F46B52]/12 text-[#DC2626] dark:text-[#F46B52] border-[#FCA5A5] dark:border-[#F46B52]/30',
     },
   };
 
   if (items.length === 0) {
     return (
-      <div className="obsidian-glass rounded-2xl p-10 text-center shadow-sm dark:shadow-lg">
+      <div className="obsidian-glass dark:bg-[#0E0E10] dark:border-white/[0.07] dark:shadow-none rounded-2xl p-10 text-center shadow-sm">
         <Calendar className="mx-auto h-8 w-8 text-[#5C574F]/60 dark:text-[#9CA3AF]/60" />
-        <h3 className="mt-3 text-xl font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
+        <h3 className="mt-3 text-xl font-semibold text-[#1F1E1C] dark:text-[#F3EFEA]">
           {t('dashboard.historyTitle')}
         </h3>
         <p className="mt-1 text-sm text-[#5C574F] dark:text-[#9CA3AF]">
@@ -163,11 +163,11 @@ export default function HistoryTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl obsidian-glass shadow-sm dark:shadow-lg">
+    <div className="overflow-hidden rounded-2xl obsidian-glass dark:bg-[#0E0E10] dark:border-white/[0.07] dark:shadow-none shadow-sm">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#CFC9BC] dark:border-white/[0.08] bg-[#E5E1D8] dark:bg-[#0B0C10]/70 text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
+            <tr className="border-b border-[#CFC9BC] dark:border-white/[0.07] bg-[#E5E1D8] dark:bg-white/[0.02] text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
               <th className="px-5 py-3.5">{t('dashboard.colTitle')}</th>
               <th className="px-4 py-3.5">{t('dashboard.colDuration')}</th>
               <th className="px-4 py-3.5">{t('dashboard.colStatus')}</th>
@@ -285,15 +285,15 @@ export default function HistoryTable({
                   </tr>
 
                   {isExpanded && (
-                    <tr className="bg-[#E5E1D8]/70 dark:bg-[#0B0C10]/65">
+                    <tr className="bg-[#E5E1D8]/70 dark:bg-white/[0.02]">
                       <td colSpan={6} className="px-5 py-4">
                         <div className="space-y-4">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#CFC9BC] dark:border-white/[0.08] bg-[#F7F5F0] dark:bg-[#121317]/90 p-3.5">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#CFC9BC] dark:border-white/[0.07] bg-[#F7F5F0] dark:bg-[#0E0E10] p-3.5">
                             <div className="space-y-1">
-                              <div className="text-xs font-semibold uppercase tracking-wider text-[#B45309] dark:text-[#F59E0B]">
+                              <div className="text-xs font-semibold uppercase tracking-wider text-[#B45309] dark:text-[#F46B52]">
                                 {t('dashboard.verdictTitle')}
                               </div>
-                              <p className="text-sm text-[#1F1E1C] dark:text-[#F4F5F7]">
+                              <p className="text-sm text-[#1F1E1C] dark:text-[#F3EFEA]">
                                 {item.verdict || t('dashboard.noVerdict')}
                               </p>
                             </div>
@@ -302,7 +302,7 @@ export default function HistoryTable({
                                 <div className="text-xs uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
                                   {t('dashboard.scoreTitle')}
                                 </div>
-                                <div className="font-mono text-2xl font-bold text-[#C96A4B] dark:text-[#FF6363]">
+                                <div className="font-mono text-2xl font-bold text-[#C96A4B] dark:text-[#F46B52]">
                                   {scoreVal}
                                   <span className="text-xs font-normal text-[#5C574F] dark:text-[#9CA3AF]">/100</span>
                                 </div>
@@ -310,7 +310,7 @@ export default function HistoryTable({
                             )}
                           </div>
 
-                          <div className="relative rounded-xl border border-[#CFC9BC] dark:border-white/[0.08] bg-[#F7F5F0] dark:bg-[#121317]/75 p-3.5">
+                          <div className="relative rounded-xl border border-[#CFC9BC] dark:border-white/[0.07] bg-[#F7F5F0] dark:bg-[#0E0E10] p-3.5">
                             <div
                               className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${
                                 locked ? 'blur-[5px] select-none pointer-events-none' : ''
@@ -335,15 +335,15 @@ export default function HistoryTable({
                                     {fillerEntries.map(([word, count]) => (
                                       <span
                                         key={word}
-                                        className="inline-flex items-center gap-1.5 rounded-full border border-[#C96A4B]/40 dark:border-[#FF6363]/40 bg-[#E8D6CE] dark:bg-[#FF6363]/15 px-2.5 py-1 text-xs font-medium text-[#1F1E1C] dark:text-[#F4F5F7]"
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-[#C96A4B]/40 dark:border-[#F46B52]/30 bg-[#E8D6CE] dark:bg-[#F46B52]/10 px-2.5 py-1 text-xs font-medium text-[#1F1E1C] dark:text-[#F3EFEA]"
                                       >
                                         <span>{word}</span>
-                                        <span className="font-mono text-[#C96A4B] dark:text-[#FF6363]">×{count}</span>
+                                        <span className="font-mono text-[#C96A4B] dark:text-[#F46B52]">×{count}</span>
                                       </span>
                                     ))}
                                   </div>
                                 ) : (
-                                  <p className="text-xs text-[#15803D] dark:text-[#10B981]">
+                                  <p className="text-xs text-[#15803D] dark:text-zinc-300">
                                     {t('dashboard.noFillers')}
                                   </p>
                                 )}
@@ -375,9 +375,9 @@ export default function HistoryTable({
       </div>
 
       {!isPro && lockedHistoryCount > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#CFC9BC] dark:border-white/[0.08] bg-[#E5E1D8] dark:bg-[#0B0C10]/70 px-5 py-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#CFC9BC] dark:border-white/[0.07] bg-[#E5E1D8] dark:bg-white/[0.02] px-5 py-4">
           <div className="flex items-center gap-2.5 text-sm text-[#5C574F] dark:text-[#9CA3AF]">
-            <Lock className="h-4 w-4 text-[#C96A4B] dark:text-[#FF6363] shrink-0" />
+            <Lock className="h-4 w-4 text-[#C96A4B] dark:text-[#F46B52] shrink-0" />
             <span>
               <strong className="font-mono font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
                 +{lockedHistoryCount}
