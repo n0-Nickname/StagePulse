@@ -17,6 +17,7 @@ const en = {
     nav: {
       practice: 'Studio',
       dashboard: 'Dashboard',
+      dictionary: 'Dictionary',
       proBadge: 'PRO',
       unlockPro: 'Unlock PRO',
       signOut: 'Sign out',
@@ -138,10 +139,12 @@ const en = {
       stageCueArmed: 'PRO · Stage Cue armed',
       stageCueFastPace: 'PRO · Fast pace — slow down slightly',
       stageCueFinal30: 'PRO · Final 30s — wrap up',
+      stageCueOvertime: 'PRO · Overtime',
       stageCueCmdFastPace: 'Too fast ({wpm} WPM) — exhale and pause for 1s',
       stageCueCmdFillerBurst: 'Filler words spiking — replace them with a brief pause',
       stageCueCmdLongSilence: 'Long pause — move to your next point',
       stageCueCmdFinal30: 'Final {sec}s — wrap up with your key takeaway',
+      stageCueCmdOvertime: "Time's up ({overtime}) — wrap up now",
       stageCueGaugeLabel: 'Live pace',
       stageCueGaugeTarget: '110–160 target',
       presets: {
@@ -266,6 +269,7 @@ const uk: TranslationDictionary = {
     nav: {
       practice: 'Студія',
       dashboard: 'Статистика',
+      dictionary: 'Словник',
       proBadge: 'PRO',
       unlockPro: 'Отримати PRO',
       signOut: 'Вийти',
@@ -387,10 +391,12 @@ const uk: TranslationDictionary = {
       stageCueArmed: 'PRO · Суфлер активний',
       stageCueFastPace: 'PRO · Високий темп — знизьте швидкість',
       stageCueFinal30: 'PRO · Фінішна пряма — 30 с',
+      stageCueOvertime: 'PRO · Понад час',
       stageCueCmdFastPace: 'Зашвидко ({wpm} сл/хв) — зробіть видих і паузу на 1 с',
       stageCueCmdFillerBurst: 'Пішли слова-паразити — замініть їх короткою тишею',
       stageCueCmdLongSilence: 'Довга пауза — переходьте до наступної тези',
       stageCueCmdFinal30: 'Фінішна пряма ({sec} с) — переходьте до висновку',
+      stageCueCmdOvertime: 'Час вийшов ({overtime}) — завершуйте виступ',
       stageCueGaugeLabel: 'Живий темп',
       stageCueGaugeTarget: '110–160 ціль',
       presets: {

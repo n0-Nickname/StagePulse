@@ -77,6 +77,7 @@ function TimerControls({
   const [isFillerBurst, setIsFillerBurst] = useState(false);
 
   const isCueMonitoring = isPro && isRunning && !isPaused;
+  const isOvertime = isCueMonitoring && targetDurationSec > 0 && remainingSec <= 0;
   const isLongSilence = isCueMonitoring && wordCount > 0 && currentSilenceSec >= LONG_SILENCE_SEC;
   const isFinal30 =
     isCueMonitoring && targetDurationSec > 30 && remainingSec > 0 && remainingSec <= 30;
@@ -121,7 +122,9 @@ function TimerControls({
     setIsFillerBurst(fillerTimesRef.current.length >= FILLER_BURST_COUNT);
   }, [isCueMonitoring, fillerCount, elapsedSec]);
 
-  const activeCue = isFastPace
+  const activeCue = isOvertime
+    ? 'overtime'
+    : isFastPace
     ? 'fast_pace'
     : isFillerBurst
     ? 'filler_burst'
@@ -132,8 +135,11 @@ function TimerControls({
     : null;
   const isStageCueTriggered = isCueMonitoring && activeCue !== null;
 
+  const overtimeText = `+${formatTime(Math.abs(remainingSec))}`;
   const activeCommandText =
-    activeCue === 'fast_pace'
+    activeCue === 'overtime'
+      ? t('timer.stageCueCmdOvertime').replace('{overtime}', overtimeText)
+      : activeCue === 'fast_pace'
       ? t('timer.stageCueCmdFastPace').replace('{wpm}', String(Math.round(rollingWpm)))
       : activeCue === 'filler_burst'
       ? t('timer.stageCueCmdFillerBurst')
@@ -214,7 +220,9 @@ function TimerControls({
             >
               <Radio className="h-3 w-3 shrink-0" />
               <span>
-                {activeCue === 'fast_pace'
+                {activeCue === 'overtime'
+                  ? t('timer.stageCueOvertime')
+                  : activeCue === 'fast_pace'
                   ? t('timer.stageCueFastPace')
                   : activeCue === 'final_30'
                   ? t('timer.stageCueFinal30')
@@ -356,51 +364,54 @@ function TimerControls({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[#CFC9BC] dark:border-white/[0.08]">
-        <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-          {PRESET_MINUTES.map((mins) => {
-            const sec = mins * 60;
-            const active = targetDurationSec === sec;
-            return (
-              <button
-                key={sec}
-                type="button"
-                disabled={isRunning}
-                onClick={() => onSetTargetDuration(sec)}
-                className={`flex-1 sm:flex-none min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-mono font-medium border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-                  active
-                    ? 'bg-[#CE7355] hover:bg-[#BC6144] dark:bg-[#F46B52]/15 dark:hover:bg-[#F46B52]/20 border-[#B85D40]/40 dark:border-[#F46B52]/50 text-white dark:text-[#F46B52] font-semibold shadow-sm dark:shadow-none'
-                    : 'bg-[#FAF8F4] dark:bg-white/[0.04] border-[#C8C1B4] dark:border-white/[0.1] text-[#5C574F] dark:text-zinc-300 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] dark:hover:border-[#F46B52]/40 hover:text-[#1F1E1C] dark:hover:text-[#F3EFEA]'
-                }`}
-              >
-                {t(`timer.presets.${mins}`)}
-              </button>
-            );
-          })}
-        </div>
+      {!isRunning && !isPaused && (
+        <div
+          data-testid="timer-presets-row"
+          className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[#CFC9BC] dark:border-white/[0.08]"
+        >
+          <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+            {PRESET_MINUTES.map((mins) => {
+              const sec = mins * 60;
+              const active = targetDurationSec === sec;
+              return (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => onSetTargetDuration(sec)}
+                  className={`flex-1 sm:flex-none min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-mono font-medium border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#CE7355] hover:bg-[#BC6144] dark:bg-[#F46B52]/15 dark:hover:bg-[#F46B52]/20 border-[#B85D40]/40 dark:border-[#F46B52]/50 text-white dark:text-[#F46B52] font-semibold shadow-sm dark:shadow-none'
+                      : 'bg-[#FAF8F4] dark:bg-white/[0.04] border-[#C8C1B4] dark:border-white/[0.1] text-[#5C574F] dark:text-zinc-300 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.06] dark:hover:border-[#F46B52]/40 hover:text-[#1F1E1C] dark:hover:text-[#F3EFEA]'
+                  }`}
+                >
+                  {t(`timer.presets.${mins}`)}
+                </button>
+              );
+            })}
+          </div>
 
-        <form onSubmit={handleCustomSubmit} className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-          <input
-            type="number"
-            min="0.5"
-            max="120"
-            step="0.5"
-            disabled={isRunning}
-            value={customMin}
-            onChange={(e) => setCustomMin(e.target.value)}
-            placeholder={t('timer.customMinPlaceholder')}
-            aria-label={t('timer.customMinPlaceholder')}
-            className="flex-1 min-w-[9.5rem] sm:flex-none sm:w-44 min-h-[44px] rounded-lg obsidian-inset px-3 py-1.5 text-xs font-mono text-[#1F1E1C] dark:text-[#F3EFEA] placeholder-[#5C574F] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#F46B52] disabled:opacity-50"
-          />
-          <button
-            type="submit"
-            disabled={isRunning || !customMin}
-            className="min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[#C8C1B4] dark:border-white/[0.12] bg-[#FAF8F4] dark:bg-white/[0.06] text-[#1F1E1C] dark:text-zinc-200 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.09] dark:hover:border-[#F46B52]/40 disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
-          >
-            {t('timer.set')}
-          </button>
-        </form>
-      </div>
+          <form onSubmit={handleCustomSubmit} className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+            <input
+              type="number"
+              min="0.5"
+              max="120"
+              step="0.5"
+              value={customMin}
+              onChange={(e) => setCustomMin(e.target.value)}
+              placeholder={t('timer.customMinPlaceholder')}
+              aria-label={t('timer.customMinPlaceholder')}
+              className="flex-1 min-w-[9.5rem] sm:flex-none sm:w-44 min-h-[44px] rounded-lg obsidian-inset px-3 py-1.5 text-xs font-mono text-[#1F1E1C] dark:text-[#F3EFEA] placeholder-[#5C574F] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#F46B52]"
+            />
+            <button
+              type="submit"
+              disabled={!customMin}
+              className="min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[#C8C1B4] dark:border-white/[0.12] bg-[#FAF8F4] dark:bg-white/[0.06] text-[#1F1E1C] dark:text-zinc-200 hover:bg-[#ECE7DD] dark:hover:bg-white/[0.09] dark:hover:border-[#F46B52]/40 disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
+            >
+              {t('timer.set')}
+            </button>
+          </form>
+        </div>
+      )}
       </div>
     </>
   );
