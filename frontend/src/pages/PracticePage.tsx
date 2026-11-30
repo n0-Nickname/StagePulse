@@ -195,8 +195,8 @@ export default function PracticePage() {
         </div>
       </div>
 
-      {/* Rust/WASM Local Speech Engine Status & Progress Bar (only while loading) */}
-      {!sessionStatus.modelProgress.ready && sessionStatus.modelProgress.percent < 100 && (
+      {/* Rust/WASM Local Speech Engine Status & Progress Bar (only while loading or on error) */}
+      {(sessionStatus.isWarmingUp || Boolean(sessionStatus.engineError)) && (
         <div className="obsidian-glass rounded-xl px-3.5 py-2 space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 text-[#1F1E1C] dark:text-[#F3EFEA] font-medium">

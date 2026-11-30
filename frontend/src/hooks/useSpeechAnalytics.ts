@@ -448,6 +448,7 @@ export function useSpeechAnalytics(
   const hasPartialStreamingRef = useRef(false);
   const loggedGapCountRef = useRef(0);
   const warmedEngineRef = useRef<WarmedEngineState | null>(null);
+  const loadedLangRef = useRef<'uk' | 'en' | null>(null);
   const liveCallbacksRef = useRef<LiveCallbacks>({
     onProgress: null,
     onTranscript: null,
@@ -1064,6 +1065,9 @@ export function useSpeechAnalytics(
 
     let cancelled = false;
     const activeLang: 'uk' | 'en' = speechLang.startsWith('uk') ? 'uk' : 'en';
+    if (loadedLangRef.current === activeLang) {
+      return undefined;
+    }
     void verifyModelCache();
 
     const adapter = engineFactoryRef.current
@@ -1083,6 +1087,7 @@ export function useSpeechAnalytics(
             liveCallbacksRef.current.onProgress({ percent, cached });
           } else if (!cancelled) {
             const ready = percent >= 100;
+            if (ready) loadedLangRef.current = activeLang;
             store.patch({
               modelProgress: { percent, cached, ready },
               isWarmingUp: !ready,
@@ -1109,6 +1114,7 @@ export function useSpeechAnalytics(
       })
       .then(() => {
         if (!cancelled && !liveCallbacksRef.current.onProgress) {
+          loadedLangRef.current = activeLang;
           const prev = store.getState().modelProgress;
           store.patch({
             modelProgress: { ...prev, percent: 100, ready: true },
@@ -1215,7 +1221,8 @@ export function useSpeechAnalytics(
         }
 
         asrEngineRef.current = adapter;
-        if (!canReuseWarmed) {
+        const alreadyLoadedSameLang = loadedLangRef.current === activeLang;
+        if (!canReuseWarmed && !alreadyLoadedSameLang) {
           store.patch({
             modelProgress: { percent: 0, cached: false, ready: false },
             isWarmingUp: true,
@@ -1225,6 +1232,8 @@ export function useSpeechAnalytics(
         const onProgressCb = ({ percent, cached }: { percent: number; cached: boolean }) => {
           if (!cancelled) {
             const ready = percent >= 100;
+            if (ready) loadedLangRef.current = activeLang;
+            if (alreadyLoadedSameLang && !ready) return;
             store.patch({
               modelProgress: { percent, cached, ready },
               isWarmingUp: !ready,
@@ -1268,6 +1277,7 @@ export function useSpeechAnalytics(
             return;
           }
 
+          loadedLangRef.current = activeLang;
           const prevProg = store.getState().modelProgress;
           store.patch({
             modelProgress: { ...prevProg, percent: 100, ready: true },
