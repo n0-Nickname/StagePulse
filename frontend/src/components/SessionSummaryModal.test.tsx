@@ -141,4 +141,67 @@ describe('SessionSummaryModal', () => {
       notes: null,
     });
   });
+
+  it('displays em-dash score and neutral verdict for short/silent sessions (<10s or 0 words)', () => {
+    render(
+      <LanguageProvider>
+        <SessionSummaryModal
+          isOpen={true}
+          onClose={vi.fn()}
+          onSave={vi.fn()}
+          summary={{
+            ...baseSummary,
+            actualDurationSec: 5,
+            wordCount: 12,
+            score: 30,
+          }}
+        />
+      </LanguageProvider>
+    );
+
+    expect(screen.getByTestId('summary-score-value')).toHaveTextContent('—/100');
+    expect(screen.getByTestId('summary-verdict-text')).toHaveTextContent(
+      'Recording too short to score — speak for at least 10 seconds.'
+    );
+  });
+
+  it('renders highlighted transcript preview and copies formatted report with 2s feedback', async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+
+    render(
+      <LanguageProvider>
+        <SessionSummaryModal
+          isOpen={true}
+          onClose={vi.fn()}
+          onSave={vi.fn()}
+          summary={baseSummary}
+        />
+      </LanguageProvider>
+    );
+
+    expect(screen.getByTestId('summary-transcript-preview')).toBeInTheDocument();
+
+    const copyBtn = screen.getByTestId('copy-report-btn');
+    expect(copyBtn).toHaveTextContent('Copy report');
+
+    await vi.waitFor(async () => {
+      fireEvent.click(copyBtn);
+    });
+
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copiedText = writeText.mock.calls[0]?.[0] as string;
+    expect(copiedText).toContain('Q3 Product Pitch');
+    expect(copiedText).toContain('88/100');
+    expect(copiedText).toContain('134 wpm');
+    expect(copiedText).toContain('Hello um world basically');
+    expect(copyBtn).toHaveTextContent('Copied');
+
+    vi.advanceTimersByTime(2000);
+    await vi.waitFor(() => {
+      expect(copyBtn).toHaveTextContent('Copy report');
+    });
+    vi.useRealTimers();
+  });
 });
