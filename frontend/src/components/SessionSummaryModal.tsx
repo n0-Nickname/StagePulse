@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo, type FormEvent } from 'react';
-import { Sparkles, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useRef, type FormEvent } from 'react';
+import { Sparkles, AlertCircle, Copy, Check } from 'lucide-react';
 import { useTranslation } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { segmentTextByFillers } from '../stores/speechStore';
@@ -123,12 +123,12 @@ function AnnotatedTranscript({
   );
 
   return (
-    <p className="text-xs text-[#1F1E1C] dark:text-[#F4F5F7] leading-relaxed obsidian-inset rounded-xl p-3 max-h-28 overflow-y-auto">
+    <p className="max-h-28 overflow-y-auto bg-[#FAF8F4] dark:bg-white/[0.02] border border-[#CFC9BC] dark:border-white/[0.07] rounded-xl p-3 text-sm text-[#1F1E1C] dark:text-zinc-300 leading-relaxed">
       {segments.map((seg, idx) =>
         seg.isFiller ? (
           <mark
             key={idx}
-            className="bg-[#FF6363]/25 text-[#991B1B] dark:text-[#FCA5A5] px-1 rounded font-medium"
+            className="bg-[#F46B52]/15 text-[#F46B52] px-1.5 py-0.5 rounded font-medium"
           >
             {seg.text}
           </mark>
@@ -154,12 +154,20 @@ export default function SessionSummaryModal({
 
   const [title, setTitle] = useState(summary?.defaultTitle || t('summary.defaultTitle'));
   const [notes, setNotes] = useState('');
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (summary?.defaultTitle) {
       setTitle(summary.defaultTitle);
     }
   }, [summary?.defaultTitle]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -174,9 +182,40 @@ export default function SessionSummaryModal({
 
   if (!isOpen || !summary) return null;
 
+  const isTooShort = summary.actualDurationSec < 10 || summary.wordCount === 0;
+  const displayScore = isTooShort ? '—' : (summary.score ?? 0);
+  const displayVerdict = isTooShort ? t('summary.tooShortVerdict') : summary.verdict;
+
   const topFillers = Object.entries(summary.fillerBreakdown || {}).sort(
     (a, b) => b[1] - a[1]
   );
+
+  const handleCopyReport = async () => {
+    const resolvedTitle = title.trim() || t('summary.defaultTitle');
+    const fillersLine =
+      topFillers.length > 0
+        ? topFillers.map(([w, c]) => `${w} (×${c})`).join(', ')
+        : t('summary.noFillers');
+    const lines = [
+      `${resolvedTitle}`,
+      `${t('summary.scoreLabel')}: ${displayScore}/100`,
+      `${t('summary.duration')}: ${formatDuration(summary.actualDurationSec)} (${t('summary.target')} ${formatDuration(summary.targetDurationSec)})`,
+      `${t('summary.avgPace')}: ${summary.wpm} ${t('common.wpm')}`,
+      `${t('summary.pauses')}: ${summary.pauseCount} (${Math.round(summary.totalPauseSec)}${t('common.sec')})`,
+      `${t('summary.fillersTitle')}: ${fillersLine}`,
+    ];
+    if (summary.transcript.trim()) {
+      lines.push('', `${t('summary.annotatedTranscriptTitle')}:`, summary.transcript.trim());
+    }
+    try {
+      await navigator.clipboard?.writeText(lines.join('\n'));
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard may be unavailable in restricted contexts
+    }
+  };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -214,17 +253,22 @@ export default function SessionSummaryModal({
               <span className="text-[11px] uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
                 {t('summary.scoreLabel')}
               </span>
-              <span className="text-3xl font-bold font-mono text-[#C96A4B] dark:text-[#FF6363] tabular-nums">
-                {summary.score ?? 0}
+              <span
+                data-testid="summary-score-value"
+                className={`text-3xl font-bold font-mono tabular-nums ${
+                  isTooShort ? 'text-zinc-400' : 'text-[#F46B52]'
+                }`}
+              >
+                {displayScore}
                 <span className="text-sm text-[#5C574F] dark:text-[#9CA3AF]">/100</span>
               </span>
             </div>
             <div className="flex-1">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#B45309] dark:text-[#F59E0B] mb-1">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#F46B52] mb-1">
                 {t('summary.verdictLabel')}
               </div>
-              <p className="text-sm text-[#1F1E1C] dark:text-[#F4F5F7] leading-relaxed">
-                {summary.verdict}
+              <p data-testid="summary-verdict-text" className="text-sm text-[#1F1E1C] dark:text-[#F4F5F7] leading-relaxed">
+                {displayVerdict}
               </p>
             </div>
           </div>
@@ -283,34 +327,21 @@ export default function SessionSummaryModal({
                   {t('summary.fillersTitle')} ({summary.fillerCount || 0})
                 </div>
                 {topFillers.length === 0 ? (
-                  <p className="text-xs text-[#15803D] dark:text-[#10B981]">{t('summary.noFillers')}</p>
+                  <p className="text-xs text-[#5C574F] dark:text-zinc-300">{t('summary.noFillers')}</p>
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
                     {topFillers.map(([word, count]) => (
                       <span
                         key={word}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-[#F7F5F0] dark:bg-[#121317] border border-[#CFC9BC] dark:border-white/[0.08] text-[#1F1E1C] dark:text-[#F4F5F7]"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-[#F46B52]/15 border border-[#F46B52]/30 text-[#F46B52]"
                       >
                         <span>{word}</span>
-                        <span className="font-mono text-[#C96A4B] dark:text-[#FF6363] font-semibold">×{count}</span>
+                        <span className="font-mono font-semibold">×{count}</span>
                       </span>
                     ))}
                   </div>
                 )}
               </div>
-
-              {summary.transcript && (
-                <div>
-                  <div className="text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF] mb-2">
-                    {t('summary.annotatedTranscriptTitle')}
-                  </div>
-                  <AnnotatedTranscript
-                    transcript={summary.transcript}
-                    userFillerWords={summary.userFillerWords || []}
-                    isPro={isPro}
-                  />
-                </div>
-              )}
             </div>
 
             {!isPro && (
@@ -329,6 +360,19 @@ export default function SessionSummaryModal({
               </div>
             )}
           </div>
+
+          {summary.transcript.trim().length > 0 && (
+            <div data-testid="summary-transcript-preview">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF] mb-1.5">
+                {t('summary.annotatedTranscriptTitle')}
+              </div>
+              <AnnotatedTranscript
+                transcript={summary.transcript}
+                userFillerWords={summary.userFillerWords || []}
+                isPro={isPro}
+              />
+            </div>
+          )}
 
           <div>
             <label
@@ -375,22 +419,33 @@ export default function SessionSummaryModal({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#CFC9BC] dark:border-white/[0.08]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#CFC9BC] dark:border-white/[0.08]">
             <button
               type="button"
-              onClick={onClose}
-              disabled={isSaving}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] hover:bg-[#E5E1D8] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+              onClick={handleCopyReport}
+              data-testid="copy-report-btn"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-[#FAF8F4] dark:bg-white/[0.04] hover:bg-[#ECE7DD] dark:hover:bg-white/[0.08] border border-[#C8C1B4] dark:border-white/[0.1] text-[#1F1E1C] dark:text-zinc-200 transition-colors cursor-pointer"
             >
-              {t('common.discard')}
+              {copied ? <Check className="h-3.5 w-3.5 text-[#F46B52]" /> : <Copy className="h-3.5 w-3.5" />}
+              <span>{copied ? t('summary.copiedReport') : t('summary.copyReport')}</span>
             </button>
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="crimson-glow-btn px-5 py-2 rounded-xl text-sm font-semibold disabled:opacity-50 cursor-pointer"
-            >
-              {isSaving ? t('common.saving') : t('summary.saveSession')}
-            </button>
+            <div className="flex items-center gap-3 ml-auto">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isSaving}
+                className="px-4 py-2 rounded-xl text-sm font-medium text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] hover:bg-[#E5E1D8] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+              >
+                {t('common.discard')}
+              </button>
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="crimson-glow-btn px-5 py-2 rounded-xl text-sm font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                {isSaving ? t('common.saving') : t('summary.saveSession')}
+              </button>
+            </div>
           </div>
         </form>
       </div>

@@ -189,6 +189,9 @@ const en = {
       annotatedTranscriptTitle: 'Annotated transcript',
       proLockedTitle: 'Detailed analytics require PRO',
       proUnlockBtn: 'Unlock PRO',
+      tooShortVerdict: 'Recording too short to score — speak for at least 10 seconds.',
+      copyReport: 'Copy report',
+      copiedReport: 'Copied',
     },
     dashboard: {
       title: 'Presentation analytics',
@@ -424,6 +427,9 @@ const uk: TranslationDictionary = {
       annotatedTranscriptTitle: 'Транскрипція з підсвіткою',
       proLockedTitle: 'Детальна аналітика доступна у PRO',
       proUnlockBtn: 'Отримати PRO',
+      tooShortVerdict: 'Занадто короткий запис для оцінки — проговоріть хоча б 10 секунд.',
+      copyReport: 'Копіювати звіт',
+      copiedReport: 'Скопійовано',
     },
     dashboard: {
       title: 'Аналітика виступів',
