@@ -204,4 +204,27 @@ describe('SessionSummaryModal', () => {
     });
     vi.useRealTimers();
   });
+
+  it('renders read-only title and notes and hides Save button when viewOnly is true', () => {
+    render(
+      <LanguageProvider>
+        <SessionSummaryModal
+          isOpen={true}
+          viewOnly={true}
+          onClose={vi.fn()}
+          summary={{
+            ...baseSummary,
+            notes: 'Keep eye contact on slide 3',
+          }}
+        />
+      </LanguageProvider>
+    );
+
+    expect(screen.getByTestId('summary-readonly-meta')).toHaveTextContent('Q3 Product Pitch');
+    expect(screen.getByTestId('summary-readonly-meta')).toHaveTextContent('Keep eye contact on slide 3');
+    expect(screen.queryByLabelText(/Presentation title/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Save session/i })).not.toBeInTheDocument();
+    expect(screen.getByTestId('copy-report-btn')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Close/i })).toBeInTheDocument();
+  });
 });

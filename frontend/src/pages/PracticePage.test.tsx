@@ -403,4 +403,28 @@ describe('PracticePage', () => {
     );
     await waitFor(() => expect(screen.getByText('arrayword')).toBeInTheDocument());
   });
+
+  it('toggles collapsible Speaker Notes drawer, persists to stagepulse_speaker_notes, and clears', () => {
+    localStorage.setItem('pt_lang', 'en');
+    render(
+      <MemoryRouter initialEntries={['/practice']}>
+        <LanguageProvider>
+          <PracticePage />
+        </LanguageProvider>
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByTestId('speaker-notes-textarea')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('speaker-notes-toggle'));
+
+    const textarea = screen.getByTestId('speaker-notes-textarea');
+    fireEvent.change(textarea, { target: { value: 'Hook audience with demo' } });
+
+    expect(localStorage.getItem('stagepulse_speaker_notes')).toBe('Hook audience with demo');
+    expect(screen.getByTestId('speaker-notes-badge')).toHaveTextContent('4 words');
+
+    fireEvent.click(screen.getByTestId('speaker-notes-clear'));
+    expect(localStorage.getItem('stagepulse_speaker_notes')).toBeNull();
+    expect(screen.queryByTestId('speaker-notes-badge')).not.toBeInTheDocument();
+  });
 });
