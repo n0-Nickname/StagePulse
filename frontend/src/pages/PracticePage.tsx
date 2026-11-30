@@ -1,6 +1,17 @@
 import React, { lazy, Suspense, useState, useEffect, useCallback, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Cpu, AlertCircle, Lock, Plus, Sparkles, Tag, X } from 'lucide-react';
+import {
+  Cpu,
+  AlertCircle,
+  Lock,
+  Plus,
+  Sparkles,
+  Tag,
+  X,
+  FileText,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import { useTimer } from '../hooks/useTimer';
 import { useSpeechAnalytics } from '../hooks/useSpeechAnalytics';
 import { useTranslation } from '../context/LanguageContext';
@@ -26,11 +37,23 @@ import type { SpeechLang, TimingStatus } from '../types/domain';
 
 const SessionSummaryModal = lazy(() => import('../components/SessionSummaryModal'));
 
+const SPEAKER_NOTES_KEY = 'stagepulse_speaker_notes';
+
+function loadSpeakerNotes(): string {
+  try {
+    return localStorage.getItem(SPEAKER_NOTES_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
 export default function PracticePage() {
   const navigate = useNavigate();
   const { lang, t } = useTranslation();
   const { user, openSlotModal } = useAuth();
   const isPro = Boolean(user?.is_pro);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [speakerNotes, setSpeakerNotes] = useState<string>(loadSpeakerNotes);
   const [speechLang, setSpeechLang] = useState<SpeechLang>(() =>
     lang === 'uk' ? 'uk-UA' : 'en-US'
   );
@@ -195,7 +218,7 @@ export default function PracticePage() {
           pause_count: summaryData.pauseCount,
           total_pause_sec: Number(summaryData.totalPauseSec.toFixed(1)),
           estimation_method: summaryData.estimationMethod,
-          score: summaryData.score,
+          score: summaryData.score ?? 0,
           filler_count: summaryData.fillerCount,
           top_fillers_json: JSON.stringify(summaryData.fillerBreakdown),
           pacing_timeline_json: JSON.stringify(summaryData.pacingTimeline),
@@ -299,6 +322,82 @@ export default function PracticePage() {
         onFinish={handleFinishSession}
         onSetTargetDuration={timer.setTargetDurationSec}
       />
+
+      <section
+        data-testid="speaker-notes-card"
+        className="bg-[#FAF8F4] dark:bg-[#0E0E10] border border-[#CFC9BC] dark:border-white/[0.07] rounded-2xl px-5 py-3.5 space-y-3"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setNotesOpen((prev) => !prev)}
+            aria-expanded={notesOpen}
+            data-testid="speaker-notes-toggle"
+            className="flex flex-1 items-center justify-between gap-3 text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <FileText className="h-4 w-4 shrink-0 text-[#F46B52]/85" />
+              <span className="text-sm font-semibold text-[#1F1E1C] dark:text-[#F3EFEA] truncate">
+                {t('practice.speakerNotesTitle')}
+              </span>
+              {speakerNotes.trim().length > 0 && (
+                <span
+                  data-testid="speaker-notes-badge"
+                  className="inline-flex items-center rounded-full bg-[#F46B52]/10 border border-[#F46B52]/30 px-2 py-0.5 text-[11px] font-mono text-[#F46B52] shrink-0"
+                >
+                  {speakerNotes.trim().split(/\s+/).length} {t('practice.speakerNotesWords')}
+                </span>
+              )}
+            </div>
+            {notesOpen ? (
+              <ChevronUp className="h-4 w-4 shrink-0 text-[#5C574F] dark:text-zinc-400" />
+            ) : (
+              <ChevronDown className="h-4 w-4 shrink-0 text-[#5C574F] dark:text-zinc-400" />
+            )}
+          </button>
+        </div>
+
+        {notesOpen && (
+          <div className="space-y-2">
+            <textarea
+              rows={4}
+              value={speakerNotes}
+              onChange={(e) => {
+                const next = e.target.value;
+                setSpeakerNotes(next);
+                try {
+                  localStorage.setItem(SPEAKER_NOTES_KEY, next);
+                } catch {
+                  // Ignore storage quota / private mode errors
+                }
+              }}
+              placeholder={t('practice.speakerNotesPlaceholder')}
+              aria-label={t('practice.speakerNotesTitle')}
+              data-testid="speaker-notes-textarea"
+              className="w-full bg-[#F7F5F0] dark:bg-white/[0.02] border border-[#CFC9BC] dark:border-white/[0.08] focus:border-[#F46B52]/60 focus:outline-none rounded-xl p-3.5 text-sm text-[#1F1E1C] dark:text-[#F3EFEA] placeholder:text-[#5C574F] dark:placeholder:text-zinc-500 resize-y"
+            />
+            {speakerNotes.length > 0 && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSpeakerNotes('');
+                    try {
+                      localStorage.removeItem(SPEAKER_NOTES_KEY);
+                    } catch {
+                      // Ignore storage errors
+                    }
+                  }}
+                  data-testid="speaker-notes-clear"
+                  className="text-xs text-[#5C574F] dark:text-zinc-400 hover:text-[#F46B52] transition-colors cursor-pointer"
+                >
+                  {t('practice.speakerNotesClear')}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
 
       <AudioVisualizer
         frequencyBars={analytics.frequencyBars}

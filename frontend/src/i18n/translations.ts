@@ -113,6 +113,10 @@ const en = {
       fillerDictLockedDesc:
         'Custom filler-word detection is available exclusively on PRO. Define your own words or phrases to track live.',
       upgradePro: 'Upgrade to PRO',
+      speakerNotesTitle: 'Speaker Notes / Script',
+      speakerNotesPlaceholder: 'Jot down key talking points, opening hook, or reminders...',
+      speakerNotesClear: 'Clear',
+      speakerNotesWords: 'words',
     },
     transcript: {
       copy: 'Copy',
@@ -227,6 +231,7 @@ const en = {
       pacingCurveTitle: 'Pacing Curve (WPM)',
       fillersTitle: 'Top Filler Words',
       noFillers: 'No filler words detected.',
+      viewReport: 'View report →',
     },
     slots: {
       title: 'Unlock PRO analytics',
@@ -357,6 +362,10 @@ const uk: TranslationDictionary = {
       fillerDictLockedDesc:
         'Відстеження власних слів-паразитів доступне лише у PRO. Створіть свій список для аналізу наживо.',
       upgradePro: 'Перейти на PRO',
+      speakerNotesTitle: 'Тези виступу / Нотатки',
+      speakerNotesPlaceholder: 'Запишіть ключові тези, вступний гачок або нагадування...',
+      speakerNotesClear: 'Очистити',
+      speakerNotesWords: 'слів',
     },
     transcript: {
       copy: 'Копіювати',
@@ -471,6 +480,7 @@ const uk: TranslationDictionary = {
       pacingCurveTitle: 'Крива темпу (WPM)',
       fillersTitle: 'Слова-паразити',
       noFillers: 'Слів-паразитів не виявлено.',
+      viewReport: 'Переглянути звіт →',
     },
     slots: {
       title: 'Отримайте PRO-аналітику',
