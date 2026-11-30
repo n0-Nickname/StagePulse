@@ -149,7 +149,7 @@ describe('TimerControls Stage Cue (PRO)', () => {
     expect(screen.getByTestId('stage-cue-armed-chip')).toBeInTheDocument();
   });
 
-  it('triggers fast-pace cue after >=8s above 165 WPM, prioritizes it over final-30s, and resets on drop or pause', () => {
+  it('triggers fast-pace cue after >=5s above 165 WPM with banner & vignette, prioritizes it over final-30s, and resets on drop or pause', () => {
     const store = createSpeechStore();
     act(() => {
       store.patch({ rollingWpm: 172, wpm: 170 });
@@ -170,7 +170,10 @@ describe('TimerControls Stage Cue (PRO)', () => {
       </LanguageProvider>
     );
 
-    // 7s elapsed since WPM > 165 -> still armed
+    expect(screen.getByTestId('pro-pace-gauge')).toBeInTheDocument();
+    expect(screen.getByTestId('pro-pace-gauge-marker')).toBeInTheDocument();
+
+    // 4s elapsed since WPM > 165 -> still armed
     rerender(
       <LanguageProvider>
         <TimerControls
@@ -178,16 +181,17 @@ describe('TimerControls Stage Cue (PRO)', () => {
             isPro: true,
             isRunning: true,
             targetDurationSec: 180,
-            elapsedSec: 17,
-            remainingSec: 163,
+            elapsedSec: 14,
+            remainingSec: 166,
             store,
           })}
         />
       </LanguageProvider>
     );
     expect(screen.getByTestId('stage-cue-armed-chip')).toBeInTheDocument();
+    expect(screen.queryByTestId('stage-cue-vignette')).not.toBeInTheDocument();
 
-    // 8s elapsed since WPM > 165 -> fast pace triggers
+    // 5s elapsed since WPM > 165 -> fast pace triggers
     rerender(
       <LanguageProvider>
         <TimerControls
@@ -195,7 +199,7 @@ describe('TimerControls Stage Cue (PRO)', () => {
             isPro: true,
             isRunning: true,
             targetDurationSec: 180,
-            elapsedSec: 18,
+            elapsedSec: 15,
             remainingSec: 25,
             store,
           })}
@@ -207,6 +211,10 @@ describe('TimerControls Stage Cue (PRO)', () => {
     expect(screen.getByTestId('stage-cue-active-pill')).toHaveTextContent(
       'PRO · Fast pace — slow down slightly'
     );
+    expect(screen.getByTestId('stage-cue-command-banner')).toHaveTextContent(
+      'Too fast (172 WPM) — exhale and pause for 1s'
+    );
+    expect(screen.getByTestId('stage-cue-vignette')).toBeInTheDocument();
     expect(screen.getByTestId('timer-card').className).toContain('stage-cue-breathe');
 
     // Dropping WPM <= 165 clears fast-pace (falls back to final 30s here)
@@ -220,7 +228,7 @@ describe('TimerControls Stage Cue (PRO)', () => {
             isPro: true,
             isRunning: true,
             targetDurationSec: 180,
-            elapsedSec: 19,
+            elapsedSec: 16,
             remainingSec: 24,
             store,
           })}
@@ -228,6 +236,9 @@ describe('TimerControls Stage Cue (PRO)', () => {
       </LanguageProvider>
     );
     expect(screen.getByTestId('stage-cue-active-pill')).toHaveTextContent('PRO · Final 30s — wrap up');
+    expect(screen.getByTestId('stage-cue-command-banner')).toHaveTextContent(
+      'Final 24s — wrap up with your key takeaway'
+    );
 
     // Pausing disables active cues and returns to armed chip
     rerender(
@@ -238,7 +249,7 @@ describe('TimerControls Stage Cue (PRO)', () => {
             isRunning: false,
             isPaused: true,
             targetDurationSec: 180,
-            elapsedSec: 19,
+            elapsedSec: 16,
             remainingSec: 24,
             store,
           })}
@@ -246,6 +257,111 @@ describe('TimerControls Stage Cue (PRO)', () => {
       </LanguageProvider>
     );
     expect(screen.getByTestId('stage-cue-armed-chip')).toBeInTheDocument();
+    expect(screen.queryByTestId('stage-cue-vignette')).not.toBeInTheDocument();
     expect(screen.getByTestId('timer-card').className).not.toContain('stage-cue-breathe');
+  });
+
+  it('triggers filler-burst cue on >=2 fillers within 12s and long-silence cue after speech starts', () => {
+    const store = createSpeechStore();
+    act(() => {
+      store.patch({ isPro: true, wordCount: 0, currentSilenceSec: 4.0, fillerCount: 0 });
+    });
+
+    const { rerender } = render(
+      <LanguageProvider>
+        <TimerControls
+          {...buildProps({
+            isPro: true,
+            isRunning: true,
+            targetDurationSec: 180,
+            elapsedSec: 5,
+            remainingSec: 175,
+            store,
+          })}
+        />
+      </LanguageProvider>
+    );
+
+    // Silence before any speech (wordCount === 0) does not trigger long silence
+    expect(screen.getByTestId('stage-cue-armed-chip')).toBeInTheDocument();
+
+    // Speech starts, silence >= 3.5s -> triggers long silence
+    act(() => {
+      store.patch({ wordCount: 15, currentSilenceSec: 3.6 });
+    });
+    rerender(
+      <LanguageProvider>
+        <TimerControls
+          {...buildProps({
+            isPro: true,
+            isRunning: true,
+            targetDurationSec: 180,
+            elapsedSec: 10,
+            remainingSec: 170,
+            store,
+          })}
+        />
+      </LanguageProvider>
+    );
+    expect(screen.getByTestId('stage-cue-command-banner')).toHaveTextContent(
+      'Long pause — move to your next point'
+    );
+
+    // 2 fillers within 12s -> filler burst takes priority over long silence
+    act(() => {
+      store.patch({ fillerCount: 1 });
+    });
+    rerender(
+      <LanguageProvider>
+        <TimerControls
+          {...buildProps({
+            isPro: true,
+            isRunning: true,
+            targetDurationSec: 180,
+            elapsedSec: 12,
+            remainingSec: 168,
+            store,
+          })}
+        />
+      </LanguageProvider>
+    );
+    act(() => {
+      store.patch({ fillerCount: 2, currentSilenceSec: 0 });
+    });
+    rerender(
+      <LanguageProvider>
+        <TimerControls
+          {...buildProps({
+            isPro: true,
+            isRunning: true,
+            targetDurationSec: 180,
+            elapsedSec: 16,
+            remainingSec: 164,
+            store,
+          })}
+        />
+      </LanguageProvider>
+    );
+    expect(screen.getByTestId('stage-cue-command-banner')).toHaveTextContent(
+      'Filler words spiking — replace them with a brief pause'
+    );
+
+    // After >12s from last filler, filler burst clears
+    rerender(
+      <LanguageProvider>
+        <TimerControls
+          {...buildProps({
+            isPro: true,
+            isRunning: true,
+            targetDurationSec: 180,
+            elapsedSec: 29,
+            remainingSec: 151,
+            store,
+          })}
+        />
+      </LanguageProvider>
+    );
+    expect(screen.queryByTestId('stage-cue-command-banner')).not.toBeInTheDocument();
+    expect(screen.getByTestId('stage-cue-armed-chip')).toBeInTheDocument();
   });
 });
