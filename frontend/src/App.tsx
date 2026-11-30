@@ -9,6 +9,7 @@ import PracticePage from './pages/PracticePage';
 
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const DictionaryPage = lazy(() => import('./pages/DictionaryPage'));
 const SlotMachineModal = lazy(() => import('./components/SlotMachineModal'));
 
 function PageSpinner() {
@@ -65,6 +66,14 @@ function AppShell() {
               element={
                 <ProtectedRoute>
                   <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dictionary"
+              element={
+                <ProtectedRoute>
+                  <DictionaryPage />
                 </ProtectedRoute>
               }
             />

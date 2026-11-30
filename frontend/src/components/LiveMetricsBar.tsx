@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import { Link } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import { useTranslation } from '../context/LanguageContext';
 import {
@@ -161,7 +162,7 @@ function LiveMetricsBar({
           )}
         </div>
         {isPro ? (
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline justify-between gap-2">
             <span
               data-testid="live-filler-count"
               className={`text-xl sm:text-2xl font-bold font-mono tabular-nums tracking-tight ${
@@ -170,6 +171,13 @@ function LiveMetricsBar({
             >
               {fillerCount}
             </span>
+            <Link
+              to="/dictionary"
+              data-testid="live-filler-dict-link"
+              className="text-[11px] font-medium text-[#5C574F] dark:text-zinc-400 hover:text-[#F46B52] transition-colors"
+            >
+              {t('nav.dictionary')} →
+            </Link>
           </div>
         ) : (
           <div data-testid="live-filler-locked" className="flex items-center gap-2">

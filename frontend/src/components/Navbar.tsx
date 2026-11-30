@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Mic, BarChart3, Crown, Sparkles, LogOut } from 'lucide-react';
+import { Mic, BarChart3, Crown, Sparkles, LogOut, Tag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/LanguageContext';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -18,6 +18,7 @@ export default function Navbar() {
 
   const isPractice = location.pathname === '/practice';
   const isDashboard = location.pathname === '/dashboard';
+  const isDictionary = location.pathname === '/dictionary';
 
   return (
     <header className="sticky top-0 z-40 overflow-x-hidden border-b border-[#CFC9BC] dark:border-white/[0.08] bg-[#EFECE6]/95 dark:bg-[#07080A]/80 backdrop-blur-xl">
@@ -58,6 +59,17 @@ export default function Navbar() {
             >
               <BarChart3 className="h-3.5 w-3.5 text-[#6D28D9] dark:text-zinc-400" />
               {t('nav.dashboard')}
+            </Link>
+            <Link
+              to="/dictionary"
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                isDictionary
+                  ? 'bg-[#F7F5F0] dark:bg-white/[0.08] text-[#1F1E1C] dark:text-[#F4F5F7] border border-[#CFC9BC] dark:border-white/[0.1]'
+                  : 'text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7]'
+              }`}
+            >
+              <Tag className="h-3.5 w-3.5 text-[#C96A4B] dark:text-[#F46B52]" />
+              {t('nav.dictionary')}
             </Link>
           </nav>
         </div>
@@ -124,6 +136,17 @@ export default function Navbar() {
         >
           <BarChart3 className="h-3.5 w-3.5 text-[#6D28D9] dark:text-zinc-400" />
           {t('nav.dashboard')}
+        </Link>
+        <Link
+          to="/dictionary"
+          className={`flex-1 min-h-[44px] flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium cursor-pointer ${
+            isDictionary
+              ? 'bg-[#F7F5F0] dark:bg-white/[0.08] text-[#1F1E1C] dark:text-[#F4F5F7] border border-[#CFC9BC] dark:border-white/[0.1]'
+              : 'text-[#5C574F] dark:text-[#9CA3AF]'
+          }`}
+        >
+          <Tag className="h-3.5 w-3.5 text-[#C96A4B] dark:text-[#F46B52]" />
+          {t('nav.dictionary')}
         </Link>
       </div>
     </header>
