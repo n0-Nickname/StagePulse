@@ -191,8 +191,12 @@ export default function HistoryTable({
               const fillerEntries = Object.entries(fillersObj || {}).sort(
                 (a, b) => b[1] - a[1]
               );
-              const scoreVal =
-                item.score !== null && item.score !== undefined ? item.score : null;
+              const isUnscored =
+                (item.word_count ?? 0) === 0 ||
+                (item.actual_duration_sec ?? 0) < 10 ||
+                !item.score ||
+                item.score <= 0;
+              const scoreVal = isUnscored ? null : item.score;
 
               return (
                 <React.Fragment key={item.id}>
@@ -215,11 +219,13 @@ export default function HistoryTable({
                           <ChevronRight className="h-4 w-4 shrink-0 text-[#5C574F] dark:text-[#9CA3AF]" />
                         )}
                         <span>{item.title}</span>
-                        {scoreVal !== null && (
-                          <span className="ml-1 inline-flex items-center rounded-md border border-[#CFC9BC] dark:border-white/[0.08] bg-[#E5E1D8] dark:bg-[#0B0C10] px-1.5 py-0.5 text-[11px] font-mono font-semibold text-[#1F1E1C] dark:text-[#F4F5F7]">
-                            {scoreVal}/100
-                          </span>
-                        )}
+                        <span
+                          className={`ml-1 inline-flex items-center rounded-md border border-[#CFC9BC] dark:border-white/[0.08] bg-[#E5E1D8] dark:bg-[#0B0C10] px-1.5 py-0.5 text-[11px] font-mono font-semibold ${
+                            scoreVal !== null ? 'text-[#1F1E1C] dark:text-[#F4F5F7]' : 'text-zinc-400'
+                          }`}
+                        >
+                          {scoreVal !== null ? `${scoreVal}/100` : '—/100'}
+                        </span>
                       </div>
                     </td>
                     <td className="px-4 py-4 font-mono text-xs text-[#5C574F] dark:text-[#9CA3AF]">
@@ -312,17 +318,19 @@ export default function HistoryTable({
                                 {item.verdict || t('dashboard.noVerdict')}
                               </p>
                             </div>
-                            {scoreVal !== null && (
-                              <div className="shrink-0 text-right">
-                                <div className="text-xs uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
-                                  {t('dashboard.scoreTitle')}
-                                </div>
-                                <div className="font-mono text-2xl font-bold text-[#C96A4B] dark:text-[#F46B52]">
-                                  {scoreVal}
-                                  <span className="text-xs font-normal text-[#5C574F] dark:text-[#9CA3AF]">/100</span>
-                                </div>
+                            <div className="shrink-0 text-right">
+                              <div className="text-xs uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
+                                {t('dashboard.scoreTitle')}
                               </div>
-                            )}
+                              <div
+                                className={`font-mono text-2xl font-bold ${
+                                  scoreVal !== null ? 'text-[#C96A4B] dark:text-[#F46B52]' : 'text-zinc-400'
+                                }`}
+                              >
+                                {scoreVal !== null ? scoreVal : '—'}
+                                <span className="text-xs font-normal text-[#5C574F] dark:text-[#9CA3AF]">/100</span>
+                              </div>
+                            </div>
                           </div>
 
                           <div className="relative rounded-xl border border-[#CFC9BC] dark:border-white/[0.07] bg-[#F7F5F0] dark:bg-[#0E0E10] p-3.5">
