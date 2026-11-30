@@ -161,7 +161,7 @@ describe('SessionSummaryModal', () => {
 
     expect(screen.getByTestId('summary-score-value')).toHaveTextContent('—/100');
     expect(screen.getByTestId('summary-verdict-text')).toHaveTextContent(
-      'Recording too short to score — speak for at least 10 seconds.'
+      'Not enough speech to score — speak a few phrases into the mic.'
     );
   });
 
