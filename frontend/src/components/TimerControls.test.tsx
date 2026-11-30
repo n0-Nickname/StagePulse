@@ -364,4 +364,49 @@ describe('TimerControls Stage Cue (PRO)', () => {
     expect(screen.queryByTestId('stage-cue-command-banner')).not.toBeInTheDocument();
     expect(screen.getByTestId('stage-cue-armed-chip')).toBeInTheDocument();
   });
+
+  it('hides timer presets when running or paused and keeps PRO Stage Cue active in overtime', () => {
+    const store = createSpeechStore();
+    const { rerender } = render(
+      <LanguageProvider>
+        <TimerControls
+          {...buildProps({
+            isPro: true,
+            isRunning: false,
+            isPaused: false,
+            targetDurationSec: 180,
+            elapsedSec: 0,
+            remainingSec: 180,
+            store,
+          })}
+        />
+      </LanguageProvider>
+    );
+
+    expect(screen.getByTestId('timer-presets-row')).toBeInTheDocument();
+
+    rerender(
+      <LanguageProvider>
+        <TimerControls
+          {...buildProps({
+            isPro: true,
+            isRunning: true,
+            isPaused: false,
+            targetDurationSec: 180,
+            elapsedSec: 185,
+            remainingSec: -5,
+            timerStatus: 'overtime',
+            store,
+          })}
+        />
+      </LanguageProvider>
+    );
+
+    expect(screen.queryByTestId('timer-presets-row')).not.toBeInTheDocument();
+    expect(screen.getByTestId('stage-cue-active-pill')).toHaveTextContent('PRO · Overtime');
+    expect(screen.getByTestId('stage-cue-command-banner')).toHaveTextContent(
+      "Time's up (+0:05) — wrap up now"
+    );
+    expect(screen.getByTestId('stage-cue-vignette')).toBeInTheDocument();
+  });
 });

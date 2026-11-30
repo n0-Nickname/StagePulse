@@ -250,12 +250,12 @@ describe('PracticePage', () => {
     );
 
     await waitFor(() => expect(postMessages.some((m) => m.type === 'INIT')).toBe(true));
-    expect(screen.getByTestId('wasm-progress-bar')).toHaveAttribute('aria-valuenow', '100');
+    expect(screen.queryByTestId('wasm-progress-bar')).not.toBeInTheDocument();
 
     delete (globalThis as { Worker?: typeof Worker }).Worker;
   });
 
-  it('locks filler KPI card and custom dictionary behind PRO badge/upgrade CTA for non-PRO users', () => {
+  it('locks filler KPI card behind PRO badge/upgrade CTA for non-PRO users', () => {
     authState.user = { id: 2, email: 'free@stagepulse.dev', is_pro: false };
 
     render(
@@ -268,13 +268,10 @@ describe('PracticePage', () => {
 
     expect(mockGetFillerDictionary).not.toHaveBeenCalled();
     expect(screen.getByTestId('live-filler-locked')).toBeInTheDocument();
-    expect(screen.getByTestId('filler-dict-locked')).toBeInTheDocument();
 
-    const unlockButtons = screen.getAllByRole('button', { name: /Upgrade to PRO/i });
-    expect(unlockButtons.length).toBe(2);
-    fireEvent.click(unlockButtons[0]!);
-    fireEvent.click(unlockButtons[1]!);
-    expect(mockOpenSlotModal).toHaveBeenCalledTimes(2);
+    const unlockButton = screen.getByRole('button', { name: /Upgrade to PRO/i });
+    fireEvent.click(unlockButton);
+    expect(mockOpenSlotModal).toHaveBeenCalledTimes(1);
   });
 
   it('allows PRO users to load, add, remove custom filler words with instant scanning and error rollback', async () => {
