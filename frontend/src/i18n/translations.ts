@@ -130,6 +130,10 @@ const en = {
       finishAndSave: 'Finish & save',
       customMinPlaceholder: 'Custom min',
       set: 'Set',
+      stageCueLocked: 'PRO · Stage Cue',
+      stageCueArmed: 'PRO · Stage Cue armed',
+      stageCueFastPace: 'PRO · Fast pace — slow down slightly',
+      stageCueFinal30: 'PRO · Final 30s — wrap up',
       presets: {
         1: '1m',
         3: '3m',
@@ -361,6 +365,10 @@ const uk: TranslationDictionary = {
       finishAndSave: 'Завершити і зберегти',
       customMinPlaceholder: 'Свій час (хв)',
       set: 'Задати',
+      stageCueLocked: 'PRO · Сценічний суфлер',
+      stageCueArmed: 'PRO · Суфлер активний',
+      stageCueFastPace: 'PRO · Високий темп — знизьте швидкість',
+      stageCueFinal30: 'PRO · Фінішна пряма — 30 с',
       presets: {
         1: '1 хв',
         3: '3 хв',

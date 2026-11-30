@@ -1,10 +1,13 @@
-import React, { memo, useState, type FormEvent, type RefObject } from 'react';
-import { Play, Pause, RotateCcw, CheckCircle2 } from 'lucide-react';
+import React, { memo, useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
+import { Play, Pause, RotateCcw, CheckCircle2, Lock, Radio } from 'lucide-react';
 import { useTranslation } from '../context/LanguageContext';
 import { formatTime } from '../hooks/useTimer';
+import { speechStore, useWpmMetrics, type SpeechStore } from '../stores/speechStore';
 import type { TimerStatus } from '../types/domain';
 
 const PRESET_MINUTES = [1, 3, 5, 10] as const;
+const FAST_PACE_WPM_THRESHOLD = 165;
+const FAST_PACE_SUSTAIN_SEC = 8;
 
 export interface TimerControlsProps {
   targetDurationSec: number;
@@ -14,6 +17,9 @@ export interface TimerControlsProps {
   timerStatus: Exclude<TimerStatus, 'idle'>;
   isRunning: boolean;
   isPaused: boolean;
+  isPro?: boolean;
+  store?: SpeechStore;
+  onUnlockClick?: () => void;
   remainingDisplayRef: RefObject<HTMLDivElement>;
   elapsedDisplayRef: RefObject<HTMLSpanElement>;
   progressBarRef: RefObject<HTMLDivElement>;
@@ -33,6 +39,9 @@ function TimerControls({
   timerStatus,
   isRunning,
   isPaused,
+  isPro = false,
+  store = speechStore,
+  onUnlockClick,
   remainingDisplayRef,
   elapsedDisplayRef,
   progressBarRef,
@@ -45,6 +54,31 @@ function TimerControls({
 }: TimerControlsProps) {
   const { t } = useTranslation();
   const [customMin, setCustomMin] = useState('');
+  const { rollingWpm } = useWpmMetrics(store);
+  const fastStartSecRef = useRef<number | null>(null);
+  const [isFastPace, setIsFastPace] = useState(false);
+
+  const isCueMonitoring = isPro && isRunning && !isPaused;
+  const isFinal30 =
+    isCueMonitoring && targetDurationSec > 30 && remainingSec > 0 && remainingSec <= 30;
+
+  useEffect(() => {
+    if (!isCueMonitoring || rollingWpm <= FAST_PACE_WPM_THRESHOLD) {
+      fastStartSecRef.current = null;
+      setIsFastPace(false);
+      return;
+    }
+    if (fastStartSecRef.current === null) {
+      fastStartSecRef.current = elapsedSec;
+      return;
+    }
+    if (elapsedSec - fastStartSecRef.current >= FAST_PACE_SUSTAIN_SEC) {
+      setIsFastPace(true);
+    }
+  }, [isCueMonitoring, rollingWpm, elapsedSec]);
+
+  const activeCue = isFastPace ? 'fast_pace' : isFinal30 ? 'final_30' : null;
+  const isStageCueTriggered = isCueMonitoring && activeCue !== null;
 
   const handleCustomSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -72,16 +106,64 @@ function TimerControls({
   const progressScale = Math.min(1, Math.max(0, (progressPct || 0) / 100));
 
   return (
-    <div className="obsidian-glass rounded-2xl p-3 sm:p-4 space-y-3 sm:space-y-3.5">
+    <div
+      data-testid="timer-card"
+      className={`obsidian-glass rounded-2xl p-3 sm:p-4 space-y-3 sm:space-y-3.5 transition-colors duration-300 ${
+        isStageCueTriggered
+          ? 'border-[#F46B52]/65 shadow-[0_0_28px_-6px_rgba(244,107,82,0.4)] stage-cue-breathe'
+          : ''
+      }`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-xs font-medium uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
+          {t('timer.timeRemaining')}
+        </div>
+
+        {!isPro ? (
+          <button
+            type="button"
+            onClick={onUnlockClick}
+            data-testid="stage-cue-locked-pill"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F46B52]/10 border border-[#F46B52]/30 text-[#F46B52] hover:bg-[#F46B52]/15 transition-colors cursor-pointer"
+          >
+            <Lock className="h-3 w-3 shrink-0" />
+            <span>{t('timer.stageCueLocked')}</span>
+          </button>
+        ) : activeCue === 'fast_pace' ? (
+          <div
+            role="status"
+            data-testid="stage-cue-active-pill"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F46B52]/15 border border-[#F46B52]/45 text-[#F46B52]"
+          >
+            <Radio className="h-3 w-3 shrink-0" />
+            <span>{t('timer.stageCueFastPace')}</span>
+          </div>
+        ) : activeCue === 'final_30' ? (
+          <div
+            role="status"
+            data-testid="stage-cue-active-pill"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F46B52]/15 border border-[#F46B52]/45 text-[#F46B52]"
+          >
+            <Radio className="h-3 w-3 shrink-0" />
+            <span>{t('timer.stageCueFinal30')}</span>
+          </div>
+        ) : (
+          <div
+            data-testid="stage-cue-armed-chip"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FAF8F4] dark:bg-white/[0.03] border border-[#C8C1B4] dark:border-white/[0.08] text-[#5C574F] dark:text-zinc-400"
+          >
+            <Radio className="h-3 w-3 shrink-0 text-[#F46B52]/80" />
+            <span>{t('timer.stageCueArmed')}</span>
+          </div>
+        )}
+      </div>
+
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <div className="text-xs font-medium uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF]">
-            {t('timer.timeRemaining')}
-          </div>
           <div
             ref={remainingDisplayRef}
             data-testid="timer-display"
-            className={`mt-0.5 text-4xl sm:text-5xl font-bold font-mono tabular-nums tracking-tight ${statusColor}`}
+            className={`text-4xl sm:text-5xl font-bold font-mono tabular-nums tracking-tight ${statusColor}`}
           >
             {formatTime(remainingSec)}
           </div>

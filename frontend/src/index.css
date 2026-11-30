@@ -396,6 +396,21 @@
   animation: badgeSlamIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes stageCueBreathe {
+  0%, 100% {
+    border-color: rgba(244, 107, 82, 0.45);
+    box-shadow: 0 0 18px -6px rgba(244, 107, 82, 0.25);
+  }
+  50% {
+    border-color: rgba(244, 107, 82, 0.72);
+    box-shadow: 0 0 28px -6px rgba(244, 107, 82, 0.45);
+  }
+}
+
+.stage-cue-breathe {
+  animation: stageCueBreathe 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .modal-backdrop-in,
   .modal-spring-in,
@@ -408,7 +423,8 @@
   .milestone-sunburst,
   .winning-symbol-pop,
   .winning-shine-sweep,
-  .badge-slam-in {
+  .badge-slam-in,
+  .stage-cue-breathe {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;

@@ -286,6 +286,9 @@ export default function PracticePage() {
         timerStatus={timer.timerStatus}
         isRunning={timer.isRunning}
         isPaused={timer.isPaused}
+        isPro={isPro}
+        store={speechStore}
+        onUnlockClick={openSlotModal}
         remainingDisplayRef={timer.remainingDisplayRef}
         elapsedDisplayRef={timer.elapsedDisplayRef}
         progressBarRef={timer.progressBarRef}
