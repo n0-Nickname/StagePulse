@@ -18,16 +18,18 @@ export interface SessionSummaryData {
   userFillerWords: readonly string[];
   pacingTimeline: readonly PacingPoint[];
   transcript: string;
-  score: number;
+  score: number | null;
   verdict: string;
   defaultTitle: string;
+  notes?: string | null | undefined;
 }
 
 export interface SessionSummaryModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (payload: { title: string; notes: string | null }) => void | Promise<void>;
+  onSave?: ((payload: { title: string; notes: string | null }) => void | Promise<void>) | undefined;
   summary: SessionSummaryData | null;
+  viewOnly?: boolean | undefined;
   isSaving?: boolean | undefined;
   saveError?: string | null | undefined;
 }
@@ -145,6 +147,7 @@ export default function SessionSummaryModal({
   onClose,
   onSave,
   summary,
+  viewOnly = false,
   isSaving = false,
   saveError = null,
 }: SessionSummaryModalProps) {
@@ -182,9 +185,13 @@ export default function SessionSummaryModal({
 
   if (!isOpen || !summary) return null;
 
-  const isTooShort = summary.actualDurationSec < 10 || summary.wordCount === 0;
+  const isTooShort =
+    summary.actualDurationSec < 10 || summary.wordCount === 0 || summary.score === null;
   const displayScore = isTooShort ? '—' : (summary.score ?? 0);
-  const displayVerdict = isTooShort ? t('summary.tooShortVerdict') : summary.verdict;
+  const displayVerdict =
+    summary.actualDurationSec < 10 || summary.wordCount === 0
+      ? t('summary.tooShortVerdict')
+      : summary.verdict;
 
   const topFillers = Object.entries(summary.fillerBreakdown || {}).sort(
     (a, b) => b[1] - a[1]
@@ -219,6 +226,7 @@ export default function SessionSummaryModal({
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (viewOnly || !onSave) return;
     void onSave({
       title: title.trim() || t('summary.defaultTitle'),
       notes: notes.trim() || null,
@@ -374,40 +382,65 @@ export default function SessionSummaryModal({
             </div>
           )}
 
-          <div>
-            <label
-              htmlFor="summary-title-input"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF] mb-1.5"
-            >
-              {t('summary.presentationTitle')}
-            </label>
-            <input
-              id="summary-title-input"
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={t('summary.presentationPlaceholder')}
-              className="w-full rounded-xl obsidian-inset px-3.5 py-2.5 text-sm text-[#1F1E1C] dark:text-[#F4F5F7] placeholder-[#5C574F] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#FF6363]"
-              required
-            />
-          </div>
+          {viewOnly ? (
+            <div className="space-y-3" data-testid="summary-readonly-meta">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF] mb-1">
+                  {t('summary.presentationTitle')}
+                </div>
+                <p className="rounded-xl obsidian-inset px-3.5 py-2.5 text-sm font-medium text-[#1F1E1C] dark:text-[#F4F5F7]">
+                  {summary.defaultTitle || t('summary.defaultTitle')}
+                </p>
+              </div>
+              {summary.notes && summary.notes.trim().length > 0 && (
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF] mb-1">
+                    {t('summary.notes')}
+                  </div>
+                  <p className="rounded-xl obsidian-inset px-3.5 py-2.5 text-sm text-[#1F1E1C] dark:text-zinc-300 whitespace-pre-wrap">
+                    {summary.notes}
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <div>
+                <label
+                  htmlFor="summary-title-input"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF] mb-1.5"
+                >
+                  {t('summary.presentationTitle')}
+                </label>
+                <input
+                  id="summary-title-input"
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={t('summary.presentationPlaceholder')}
+                  className="w-full rounded-xl obsidian-inset px-3.5 py-2.5 text-sm text-[#1F1E1C] dark:text-[#F4F5F7] placeholder-[#5C574F] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#FF6363]"
+                  required
+                />
+              </div>
 
-          <div>
-            <label
-              htmlFor="summary-notes-input"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF] mb-1.5"
-            >
-              {t('summary.notes')}
-            </label>
-            <textarea
-              id="summary-notes-input"
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder={t('summary.notesPlaceholder')}
-              className="w-full rounded-xl obsidian-inset px-3.5 py-2.5 text-sm text-[#1F1E1C] dark:text-[#F4F5F7] placeholder-[#5C574F] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#FF6363] resize-none"
-            />
-          </div>
+              <div>
+                <label
+                  htmlFor="summary-notes-input"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#5C574F] dark:text-[#9CA3AF] mb-1.5"
+                >
+                  {t('summary.notes')}
+                </label>
+                <textarea
+                  id="summary-notes-input"
+                  rows={2}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder={t('summary.notesPlaceholder')}
+                  className="w-full rounded-xl obsidian-inset px-3.5 py-2.5 text-sm text-[#1F1E1C] dark:text-[#F4F5F7] placeholder-[#5C574F] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#C96A4B] dark:focus:border-[#FF6363] resize-none"
+                />
+              </div>
+            </>
+          )}
 
           {saveError && (
             <div
@@ -436,15 +469,17 @@ export default function SessionSummaryModal({
                 disabled={isSaving}
                 className="px-4 py-2 rounded-xl text-sm font-medium text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F4F5F7] hover:bg-[#E5E1D8] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
-                {t('common.discard')}
+                {viewOnly ? t('common.close') : t('common.discard')}
               </button>
-              <button
-                type="submit"
-                disabled={isSaving}
-                className="crimson-glow-btn px-5 py-2 rounded-xl text-sm font-semibold disabled:opacity-50 cursor-pointer"
-              >
-                {isSaving ? t('common.saving') : t('summary.saveSession')}
-              </button>
+              {!viewOnly && (
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="crimson-glow-btn px-5 py-2 rounded-xl text-sm font-semibold disabled:opacity-50 cursor-pointer"
+                >
+                  {isSaving ? t('common.saving') : t('summary.saveSession')}
+                </button>
+              )}
             </div>
           </div>
         </form>

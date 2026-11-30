@@ -107,6 +107,7 @@ export interface HistoryTableProps {
   isPro: boolean;
   lockedHistoryCount?: number | undefined;
   onUnlockClick?: (() => void) | undefined;
+  onSelectSession?: ((item: PresentationItem) => void) | undefined;
 }
 
 export default function HistoryTable({
@@ -114,6 +115,7 @@ export default function HistoryTable({
   isPro,
   lockedHistoryCount = 0,
   onUnlockClick,
+  onSelectSession,
 }: HistoryTableProps) {
   const { lang, t } = useTranslation();
   const [expandedId, setExpandedId] = useState<number | null>(null);
@@ -196,8 +198,14 @@ export default function HistoryTable({
                 <React.Fragment key={item.id}>
                   <tr
                     style={{ '--stagger-index': idx + 3 } as CSSProperties}
-                    onClick={() => setExpandedId(isExpanded ? null : item.id)}
-                    className="stagger-item cursor-pointer transition-colors hover:bg-[#E5E1D8]/60 dark:hover:bg-white/[0.04]"
+                    onClick={() => {
+                      if (onSelectSession) {
+                        onSelectSession(item);
+                      } else {
+                        setExpandedId(isExpanded ? null : item.id);
+                      }
+                    }}
+                    className="stagger-item group cursor-pointer transition-colors hover:bg-[#E5E1D8]/60 dark:hover:bg-white/[0.03]"
                   >
                     <td className="px-5 py-4 font-medium text-[#1F1E1C] dark:text-[#F4F5F7]">
                       <div className="flex items-center gap-2">
@@ -280,7 +288,14 @@ export default function HistoryTable({
                       )}
                     </td>
                     <td className="px-5 py-4 text-right font-mono text-xs text-[#5C574F] dark:text-[#9CA3AF]">
-                      {formatDate(item.created_at, lang)}
+                      <div className="flex items-center justify-end gap-3">
+                        <span>{formatDate(item.created_at, lang)}</span>
+                        {onSelectSession && (
+                          <span className="hidden sm:inline-block text-[11px] font-sans font-medium text-[#F46B52]/80 opacity-0 group-hover:opacity-100 transition-opacity">
+                            {t('dashboard.viewReport')}
+                          </span>
+                        )}
+                      </div>
                     </td>
                   </tr>
 

@@ -6,7 +6,18 @@ import { useAuth } from '../context/AuthContext';
 import { useTranslation } from '../context/LanguageContext';
 import StatsOverview from '../components/StatsOverview';
 import HistoryTable from '../components/HistoryTable';
-import type { DashboardResponse } from '../types/domain';
+import SessionSummaryModal, { type SessionSummaryData } from '../components/SessionSummaryModal';
+import type { DashboardResponse, FillerBreakdown, PacingPoint, PresentationItem } from '../types/domain';
+
+function safeJsonParse<T>(raw: string | T | null | undefined, fallback: T): T {
+  if (!raw) return fallback;
+  if (typeof raw !== 'string') return raw;
+  try {
+    return (JSON.parse(raw) as T) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export default function DashboardPage() {
   const { user, openSlotModal } = useAuth();
@@ -14,6 +25,7 @@ export default function DashboardPage() {
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedSession, setSelectedSession] = useState<PresentationItem | null>(null);
 
   const fetchPresentations = useCallback(async () => {
     setLoading(true);
@@ -108,8 +120,39 @@ export default function DashboardPage() {
             isPro={isPro}
             lockedHistoryCount={data?.locked_history_count || 0}
             onUnlockClick={openSlotModal}
+            onSelectSession={setSelectedSession}
           />
         </div>
+      )}
+
+      {selectedSession && (
+        <SessionSummaryModal
+          isOpen={true}
+          viewOnly={true}
+          onClose={() => setSelectedSession(null)}
+          summary={(() => {
+            const fillersObj = safeJsonParse<FillerBreakdown>(selectedSession.top_fillers_json, {});
+            const timeline = safeJsonParse<PacingPoint[]>(selectedSession.pacing_timeline_json, []);
+            const summaryData: SessionSummaryData = {
+              targetDurationSec: selectedSession.target_duration_sec,
+              actualDurationSec: selectedSession.actual_duration_sec,
+              wordCount: selectedSession.word_count,
+              wpm: selectedSession.wpm ?? 0,
+              pauseCount: selectedSession.pause_count ?? 0,
+              totalPauseSec: selectedSession.total_pause_sec ?? 0,
+              estimationMethod: selectedSession.estimation_method,
+              fillerCount: selectedSession.filler_count ?? 0,
+              fillerBreakdown: fillersObj,
+              userFillerWords: Object.keys(fillersObj),
+              pacingTimeline: timeline,
+              transcript: '',
+              score: selectedSession.score,
+              verdict: selectedSession.verdict || t('dashboard.noVerdict'),
+              defaultTitle: selectedSession.title,
+            };
+            return summaryData;
+          })()}
+        />
       )}
     </div>
   );
