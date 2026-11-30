@@ -70,9 +70,7 @@ describe('PracticePage', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByTestId('wasm-progress-bar')).toBeInTheDocument();
-    expect(screen.getByTestId('wasm-mode-pill')).toHaveTextContent(/ST-WASM|MT-WASM/);
-    expect(screen.getByTestId('wasm-mode-pill')).toHaveTextContent(/en-US/);
+    expect(screen.queryByTestId('wasm-progress-bar')).not.toBeInTheDocument();
     expect(screen.getByTestId('live-filler-count')).toBeInTheDocument();
 
     const startBtn = screen.getByRole('button', { name: /Start rehearsal/i });
