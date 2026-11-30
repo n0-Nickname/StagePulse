@@ -59,25 +59,21 @@ export default function AuthPage() {
   const inlineError = errorObj ? formatApiError(errorObj, t) : null;
 
   return (
-    <div className="min-h-screen bg-[#EFECE6] dark:bg-[#09090B] text-[#1F1E1C] dark:text-[#F3EFEA] flex flex-col">
-      <header className="border-b border-[#CFC9BC] dark:border-white/[0.08] bg-[#EFECE6]/95 dark:bg-[#09090B]/80 backdrop-blur-xl">
-        <div className="w-full max-w-6xl mx-auto flex items-center justify-between px-6 py-3.5">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F3EFEA] transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{t('auth.backHome')}</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <LanguageSwitcher />
-          </div>
-        </div>
-      </header>
+    <div className="relative min-h-screen w-full bg-[#EFECE6] dark:bg-[#09090B] text-[#1F1E1C] dark:text-[#F3EFEA] flex items-center justify-center px-4 py-16">
+      <Link
+        to="/"
+        className="absolute top-6 left-6 z-20 inline-flex items-center gap-2 text-xs font-medium text-[#5C574F] dark:text-[#9CA3AF] hover:text-[#1F1E1C] dark:hover:text-[#F3EFEA] transition-colors"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        <span>{t('auth.backHome')}</span>
+      </Link>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md obsidian-glass dark:bg-[#0E0E10] dark:border-white/[0.08] rounded-2xl p-7 sm:p-8 shadow-lg dark:shadow-none">
+      <div className="absolute top-6 right-6 z-20 flex items-center gap-2">
+        <ThemeToggle />
+        <LanguageSwitcher />
+      </div>
+
+      <div className="w-full max-w-md obsidian-glass dark:bg-[#0E0E10] dark:border-white/[0.08] rounded-2xl p-7 sm:p-8 shadow-lg dark:shadow-none">
           <div className="flex items-center justify-center gap-2.5 mb-6">
             <BrandLogo className="h-8 w-8" />
             <span className="text-lg font-semibold tracking-tight text-[#1F1E1C] dark:text-[#F3EFEA]">
@@ -183,8 +179,7 @@ export default function AuthPage() {
                 : t('auth.registerBtn')}
             </button>
           </form>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
